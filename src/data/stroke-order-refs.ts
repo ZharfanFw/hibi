@@ -35,6 +35,29 @@ const KANA_STROKE_ENTRIES: readonly (readonly [string, number])[] = [
   ["030ed", 3], ["030ef", 2], ["030f2", 3], ["030f3", 2],
 ];
 
+const N5_KANJI_STROKE_ENTRIES: readonly (readonly [string, number])[] = [
+  ["065e5", 4], // 日
+  ["06708", 4], // 月
+  ["0706b", 4], // 火
+  ["06c34", 4], // 水
+  ["06728", 4], // 木
+  ["091d1", 8], // 金
+  ["0571f", 3], // 土
+  ["04eba", 2], // 人
+  ["0672c", 5], // 本
+  ["08a9e", 14], // 語
+  ["05b66", 8], // 学
+  ["0751f", 5], // 生
+  ["05148", 6], // 先
+  ["05927", 3], // 大
+  ["05c0f", 3], // 小
+  ["0884c", 6], // 行
+  ["06765", 7], // 来
+  ["0898b", 7], // 見
+  ["098df", 9], // 食
+  ["098f2", 12], // 飲
+];
+
 export function strokeOrderRefIdForChar(char: string): string {
   const codePoint = char.codePointAt(0);
   if (codePoint === undefined) {
@@ -43,7 +66,10 @@ export function strokeOrderRefIdForChar(char: string): string {
   return `svg-${codePoint.toString(16).padStart(5, "0")}`;
 }
 
-export const STROKE_ORDER_REFS: readonly StrokeOrderRef[] = KANA_STROKE_ENTRIES.map(
+export const STROKE_ORDER_REFS: readonly StrokeOrderRef[] = [
+  ...KANA_STROKE_ENTRIES,
+  ...N5_KANJI_STROKE_ENTRIES,
+].map(
   ([codepoint, strokeCount]) => ({
     id: `svg-${codepoint}`,
     char: String.fromCodePoint(parseInt(codepoint, 16)),

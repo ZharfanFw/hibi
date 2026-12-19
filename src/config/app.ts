@@ -70,6 +70,7 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
       id: "~20 kanji, 50–100 kosakata, ~10 bunpou, 2–3 dokkai",
       en: "~20 kanji, 50–100 vocab, ~10 bunpou, 2–3 dokkai",
     },
+    href: "/n5",
     tier: "free",
   },
   {
@@ -190,8 +191,8 @@ export const LICENSE_SOURCES: readonly LicenseEntry[] = [
     author: "Ulrich Apel",
     url: "https://kanjivg.tagaini.net/",
     usage: {
-      id: "Digunakan untuk aset animasi urutan goresan (stroke order) SVG Hiragana dan Katakana (serta Kanji pada tahap berikutnya).",
-      en: "Used for Hiragana and Katakana SVG stroke-order animations (with Kanji to follow in later modules).",
+      id: "Digunakan untuk aset animasi urutan goresan (stroke order) SVG Hiragana, Katakana, dan Kanji N5.",
+      en: "Used for Hiragana, Katakana, and N5 Kanji SVG stroke-order animations.",
     },
     notes: {
       id: "Aset SVG turunan tetap dipisahkan dari konten orisinal Hibi dan mengikuti ketentuan atribusi serta share-alike CC BY-SA 3.0.",

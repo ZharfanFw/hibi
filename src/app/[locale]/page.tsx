@@ -11,7 +11,7 @@ import {
   type RoadmapModule,
   type RoadmapStatus,
 } from "@/config/app";
-import { ALL_KANA } from "@/data/kana";
+import { CONTENT_BUNDLE } from "@/data/bundle";
 import { defaultEntitlementChecker } from "@/lib/entitlement";
 import { isLocale, resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -159,8 +159,21 @@ export default async function LocaleHomePage({
   }
   const messages = getMessages(locale);
 
+  const n5Count =
+    CONTENT_BUNDLE.kanji.length +
+    CONTENT_BUNDLE.vocab.length +
+    CONTENT_BUNDLE.grammar.length +
+    CONTENT_BUNDLE.dokkai.length;
   const roadmapWithCounts: readonly RoadmapModule[] = ROADMAP_MODULES.map(
-    (mod) => (mod.id === "kana" ? { ...mod, itemCount: ALL_KANA.length } : mod),
+    (mod) => {
+      if (mod.id === "kana") {
+        return { ...mod, itemCount: CONTENT_BUNDLE.kana.length };
+      }
+      if (mod.id === "n5") {
+        return { ...mod, itemCount: n5Count };
+      }
+      return mod;
+    },
   );
   const foundationModules = roadmapWithCounts.filter(
     (m) => m.group === "foundation",

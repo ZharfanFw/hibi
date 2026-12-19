@@ -3,6 +3,7 @@ import type { Locale } from "./i18n";
 export interface UiMessages {
   nav: {
     kana: string;
+    n5: string;
     roadmap: string;
     licenses: string;
     primaryLabel: string;
@@ -126,6 +127,83 @@ export interface UiMessages {
     attributionLinkText: string;
     attributionSuffix: string;
   };
+  n5: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    kanjiTitle: string;
+    kanjiDesc: string;
+    vocabTitle: string;
+    vocabDesc: string;
+    bunpouTitle: string;
+    bunpouDesc: string;
+    dokkaiTitle: string;
+    dokkaiDesc: string;
+    openList: string;
+    comingSoon: string;
+    itemCountUnit: string;
+    verifiedSummary: string;
+  };
+  kanji: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToHub: string;
+    backToIndex: string;
+    countLabel: string;
+    emptyList: string;
+    onyomiLabel: string;
+    kunyomiLabel: string;
+    meaningLabel: string;
+    strokesLabel: string;
+    examplesLabel: string;
+    openVocabHint: string;
+    prevKanji: string;
+    nextKanji: string;
+    navLabel: string;
+    sourceOriginal: string;
+  };
+  vocab: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToHub: string;
+    backToIndex: string;
+    countLabel: string;
+    filterLabel: string;
+    filterAll: string;
+    emptyFilter: string;
+    resetFilter: string;
+    meaningLabel: string;
+    exampleLabel: string;
+    conjugationTitle: string;
+    conjugationSubtitle: string;
+    conjugationExceptionBadge: string;
+    conjugationFormColumn: string;
+    conjugationResultColumn: string;
+    conjugationRomajiColumn: string;
+    formDictionary: string;
+    formMasu: string;
+    formTe: string;
+    formNai: string;
+    formTa: string;
+    audioLabel: string;
+    prevVocab: string;
+    nextVocab: string;
+    navLabel: string;
+    posLabels: {
+      noun: string;
+      "godan-verb": string;
+      "ichidan-verb": string;
+      "irregular-verb": string;
+      "i-adjective": string;
+      "na-adjective": string;
+      adverb: string;
+      particle: string;
+      expression: string;
+      counter: string;
+    };
+  };
   licenses: {
     backHome: string;
     eyebrow: string;
@@ -150,6 +228,7 @@ export interface UiMessages {
 const ID_MESSAGES: UiMessages = {
   nav: {
     kana: "Kana",
+    n5: "N5",
     roadmap: "Peta Materi",
     licenses: "Sumber & Lisensi",
     primaryLabel: "Navigasi utama",
@@ -284,6 +363,91 @@ const ID_MESSAGES: UiMessages = {
     attributionLinkText: "KanjiVG (CC BY-SA 3.0)",
     attributionSuffix: "— terpisah dari penjelasan dan contoh orisinal Hibi.",
   },
+  n5: {
+    eyebrow: "Kurikulum JLPT N5",
+    title: "Fondasi N5",
+    subtitle:
+      "Paket dasar kanji dan kosakata N5 terverifikasi lengkap dengan animasi urutan goresan KanjiVG, kalimat contoh beranotasi, serta tabel konjugasi otomatis.",
+    kanjiTitle: "Kanji N5",
+    kanjiDesc:
+      "Karakter fondasi lengkap dengan onyomi, kunyomi, jumlah goresan, contoh kosakata tertaut, dan viewer urutan goresan.",
+    vocabTitle: "Kosakata N5",
+    vocabDesc:
+      "Kata kerja, kata sifat, dan kosakata harian bilingual dengan kalimat contoh beranotasi furigana/romaji serta konjugasi otomatis.",
+    bunpouTitle: "Tata Bahasa (Bunpou)",
+    bunpouDesc:
+      "Pola kalimat dasar N5 dengan penjelasan bilingual dan tautan silang ke kanji serta kosakata.",
+    dokkaiTitle: "Bacaan Pendek (Dokkai)",
+    dokkaiDesc:
+      "Teks pendek N5 dengan toggle furigana/romaji dan pertanyaan pemahaman singkat.",
+    openList: "Buka daftar",
+    comingSoon: "Segera Hadir",
+    itemCountUnit: "item",
+    verifiedSummary: "item fondasi terverifikasi",
+  },
+  kanji: {
+    eyebrow: "Fondasi JLPT N5",
+    title: "Daftar Kanji N5",
+    subtitle:
+      "Pilih karakter kanji untuk melihat bacaan onyomi/kunyomi, arti bilingual, contoh kosakata tertaut, dan animasi urutan goresan KanjiVG yang dimuat saat dibuka.",
+    backToHub: "Kembali ke Fondasi N5",
+    backToIndex: "Kembali ke Daftar Kanji",
+    countLabel: "kanji terverifikasi",
+    emptyList: "Belum ada entri kanji N5 yang tersedia.",
+    onyomiLabel: "Onyomi",
+    kunyomiLabel: "Kunyomi",
+    meaningLabel: "Arti",
+    strokesLabel: "goresan",
+    examplesLabel: "Contoh kosakata",
+    openVocabHint: "Lihat detail kosakata",
+    prevKanji: "Kanji sebelumnya",
+    nextKanji: "Kanji berikutnya",
+    navLabel: "Navigasi kanji N5",
+    sourceOriginal: "Penjelasan orisinal Hibi · SVG KanjiVG",
+  },
+  vocab: {
+    eyebrow: "Fondasi JLPT N5",
+    title: "Daftar Kosakata N5",
+    subtitle:
+      "Saring kosakata berdasarkan kelas kata. Halaman kata kerja dan kata sifat menampilkan tabel konjugasi otomatis untuk bentuk dasar N5.",
+    backToHub: "Kembali ke Fondasi N5",
+    backToIndex: "Kembali ke Daftar Kosakata",
+    countLabel: "kosakata terverifikasi",
+    filterLabel: "Saring berdasarkan kelas kata",
+    filterAll: "Semua",
+    emptyFilter: "Tidak ada kosakata pada kategori kelas kata ini.",
+    resetFilter: "Tampilkan semua",
+    meaningLabel: "Arti",
+    exampleLabel: "Contoh kalimat",
+    conjugationTitle: "Tabel Konjugasi Otomatis",
+    conjugationSubtitle:
+      "Bentuk dasar pembelajaran N5 yang dihasilkan secara otomatis. Gunakan tombol Furigana dan Romaji di bilah atas untuk menyesuaikan tampilan.",
+    conjugationExceptionBadge: "Pengecualian / Tidak beraturan",
+    conjugationFormColumn: "Bentuk",
+    conjugationResultColumn: "Perubahan",
+    conjugationRomajiColumn: "Romaji",
+    formDictionary: "Kamus",
+    formMasu: "Masu / Sopan",
+    formTe: "Te",
+    formNai: "Nai (Negatif)",
+    formTa: "Ta (Lampau)",
+    audioLabel: "Audio kosakata (opsional)",
+    prevVocab: "Sebelumnya",
+    nextVocab: "Berikutnya",
+    navLabel: "Navigasi kosakata N5",
+    posLabels: {
+      noun: "Kata benda",
+      "godan-verb": "Kata kerja godan",
+      "ichidan-verb": "Kata kerja ichidan",
+      "irregular-verb": "Kata kerja tidak beraturan",
+      "i-adjective": "Kata sifat -i",
+      "na-adjective": "Kata sifat -na",
+      adverb: "Kata keterangan",
+      particle: "Partikel",
+      expression: "Ungkapan",
+      counter: "Kata bantu bilangan",
+    },
+  },
   licenses: {
     backHome: "Kembali ke Beranda",
     eyebrow: "Transparansi data",
@@ -312,6 +476,7 @@ const ID_MESSAGES: UiMessages = {
 const EN_MESSAGES: UiMessages = {
   nav: {
     kana: "Kana",
+    n5: "N5",
     roadmap: "Roadmap",
     licenses: "Sources & Licenses",
     primaryLabel: "Primary navigation",
@@ -445,6 +610,91 @@ const EN_MESSAGES: UiMessages = {
     attributionPrefix: "Stroke-order SVG data is third-party:",
     attributionLinkText: "KanjiVG (CC BY-SA 3.0)",
     attributionSuffix: "— kept separate from original Hibi explanations and examples.",
+  },
+  n5: {
+    eyebrow: "JLPT N5 Curriculum",
+    title: "N5 Foundation",
+    subtitle:
+      "Verified N5 starter kanji and vocabulary with lazy-loaded KanjiVG stroke order, annotated example sentences, and automatic conjugation tables.",
+    kanjiTitle: "N5 Kanji",
+    kanjiDesc:
+      "Core characters with onyomi, kunyomi, stroke counts, linked example vocabulary, and step-by-step stroke order animations.",
+    vocabTitle: "N5 Vocabulary",
+    vocabDesc:
+      "Daily nouns, verbs, and adjectives with bilingual meanings, furigana/romaji annotated sentences, and automatic conjugation.",
+    bunpouTitle: "Grammar (Bunpou)",
+    bunpouDesc:
+      "Core N5 sentence patterns with bilingual explanations and cross-links to kanji and vocabulary.",
+    dokkaiTitle: "Short Reading (Dokkai)",
+    dokkaiDesc:
+      "Short N5 passages with furigana/romaji toggles and quick comprehension questions.",
+    openList: "Open list",
+    comingSoon: "Coming Soon",
+    itemCountUnit: "items",
+    verifiedSummary: "verified foundation items",
+  },
+  kanji: {
+    eyebrow: "JLPT N5 Foundation",
+    title: "N5 Kanji Index",
+    subtitle:
+      "Select any kanji to study its onyomi/kunyomi readings, bilingual meanings, linked vocabulary examples, and lazy-loaded KanjiVG stroke order.",
+    backToHub: "Back to N5 Foundation",
+    backToIndex: "Back to Kanji Index",
+    countLabel: "verified kanji",
+    emptyList: "No N5 kanji entries are available yet.",
+    onyomiLabel: "Onyomi",
+    kunyomiLabel: "Kunyomi",
+    meaningLabel: "Meaning",
+    strokesLabel: "strokes",
+    examplesLabel: "Example vocabulary",
+    openVocabHint: "View vocabulary detail",
+    prevKanji: "Previous kanji",
+    nextKanji: "Next kanji",
+    navLabel: "N5 kanji navigation",
+    sourceOriginal: "Original Hibi notes · KanjiVG SVG",
+  },
+  vocab: {
+    eyebrow: "JLPT N5 Foundation",
+    title: "N5 Vocabulary Index",
+    subtitle:
+      "Filter vocabulary by part of speech. Verb and adjective detail pages display automatic conjugation tables for core N5 forms.",
+    backToHub: "Back to N5 Foundation",
+    backToIndex: "Back to Vocabulary Index",
+    countLabel: "verified words",
+    filterLabel: "Filter by part of speech",
+    filterAll: "All",
+    emptyFilter: "No vocabulary entries match this part of speech.",
+    resetFilter: "Show all",
+    meaningLabel: "Meaning",
+    exampleLabel: "Example sentence",
+    conjugationTitle: "Automatic Conjugation Table",
+    conjugationSubtitle:
+      "Core N5 forms generated deterministically. Use the Furigana and Romaji toggles in the top bar to adjust reading aids.",
+    conjugationExceptionBadge: "Exception / Irregular",
+    conjugationFormColumn: "Form",
+    conjugationResultColumn: "Inflection",
+    conjugationRomajiColumn: "Romaji",
+    formDictionary: "Dictionary",
+    formMasu: "Masu / Polite",
+    formTe: "Te",
+    formNai: "Nai (Negative)",
+    formTa: "Ta (Past)",
+    audioLabel: "Vocabulary audio (optional)",
+    prevVocab: "Previous",
+    nextVocab: "Next",
+    navLabel: "N5 vocabulary navigation",
+    posLabels: {
+      noun: "Noun",
+      "godan-verb": "Godan verb",
+      "ichidan-verb": "Ichidan verb",
+      "irregular-verb": "Irregular verb",
+      "i-adjective": "i-Adjective",
+      "na-adjective": "na-Adjective",
+      adverb: "Adverb",
+      particle: "Particle",
+      expression: "Expression",
+      counter: "Counter",
+    },
   },
   licenses: {
     backHome: "Back to Home",

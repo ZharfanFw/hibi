@@ -65,17 +65,22 @@ export function AppHeader({ locale }: AppHeaderProps) {
   const themeLabel = themeLabels[preferences.theme];
   const ThemeIcon = THEME_ICON[preferences.theme];
 
-  const navItems = [
-    { href: `/${locale}/kana`, label: messages.nav.kana, match: `/${locale}/kana` },
-    { href: `/${locale}#roadmap`, label: messages.nav.roadmap, match: null },
-    { href: `/${locale}/licenses`, label: messages.nav.licenses, match: `/${locale}/licenses` },
+  const navItems: readonly { href: string; label: string; matches: readonly string[] }[] = [
+    { href: `/${locale}/kana`, label: messages.nav.kana, matches: [`/${locale}/kana`] },
+    {
+      href: `/${locale}/n5`,
+      label: messages.nav.n5,
+      matches: [`/${locale}/n5`, `/${locale}/kanji`, `/${locale}/vocab`],
+    },
+    { href: `/${locale}#roadmap`, label: messages.nav.roadmap, matches: [] },
+    { href: `/${locale}/licenses`, label: messages.nav.licenses, matches: [`/${locale}/licenses`] },
   ];
 
   const renderNavLinks = () =>
     navItems.map((item) => {
-      const isActive =
-        item.match !== null &&
-        (pathname === item.match || pathname.startsWith(`${item.match}/`));
+      const isActive = item.matches.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+      );
       return (
         <Link
           key={item.href}
