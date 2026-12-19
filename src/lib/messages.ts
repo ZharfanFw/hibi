@@ -139,10 +139,91 @@ export interface UiMessages {
     bunpouDesc: string;
     dokkaiTitle: string;
     dokkaiDesc: string;
+    choukaiTitle: string;
+    choukaiDesc: string;
     openList: string;
+    openSlot: string;
     comingSoon: string;
+    audioPendingBadge: string;
     itemCountUnit: string;
     verifiedSummary: string;
+  };
+  bunpou: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToHub: string;
+    backToIndex: string;
+    countLabel: string;
+    emptyList: string;
+    patternLabel: string;
+    explanationLabel: string;
+    notesLabel: string;
+    examplesLabel: string;
+    popoverHint: string;
+    prevGrammar: string;
+    nextGrammar: string;
+    navLabel: string;
+    sourceOriginal: string;
+  };
+  dokkai: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToHub: string;
+    backToIndex: string;
+    countLabel: string;
+    emptyList: string;
+    questionCountUnit: string;
+    passageLabel: string;
+    popoverHint: string;
+    showTranslation: string;
+    hideTranslation: string;
+    translationLabel: string;
+    quizTitle: string;
+    quizSubtitle: string;
+    quizEmpty: string;
+    quizKeyboardHint: string;
+    correctLabel: string;
+    incorrectLabel: string;
+    explanationLabel: string;
+    savedToWrongBank: string;
+    wrongBankError: string;
+    resetQuiz: string;
+    scoreLabel: string;
+    prevDokkai: string;
+    nextDokkai: string;
+    navLabel: string;
+    sourceOriginal: string;
+  };
+  choukai: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToHub: string;
+    emptyList: string;
+    statusBadge: string;
+    unavailableTitle: string;
+    unavailableBody: string;
+    showTranscript: string;
+    hideTranscript: string;
+    transcriptLabel: string;
+    translationLabel: string;
+    contextLabel: string;
+    durationLabel: string;
+  };
+  crossLink: {
+    closeLabel: string;
+    readingLabel: string;
+    meaningLabel: string;
+    openDetail: string;
+    openStrokeOrder: string;
+    strokeOrderKanjiLabel: string;
+    kindKana: string;
+    kindKanji: string;
+    kindVocab: string;
+    kindGrammar: string;
+    kindDokkai: string;
   };
   kanji: {
     eyebrow: string;
@@ -376,14 +457,100 @@ const ID_MESSAGES: UiMessages = {
       "Kata kerja, kata sifat, dan kosakata harian bilingual dengan kalimat contoh beranotasi furigana/romaji serta konjugasi otomatis.",
     bunpouTitle: "Tata Bahasa (Bunpou)",
     bunpouDesc:
-      "Pola kalimat dasar N5 dengan penjelasan bilingual dan tautan silang ke kanji serta kosakata.",
+      "Pola kalimat dasar N5 dengan penjelasan bilingual, catatan penggunaan, dan kalimat contoh bertautan silang.",
     dokkaiTitle: "Bacaan Pendek (Dokkai)",
     dokkaiDesc:
-      "Teks pendek N5 dengan toggle furigana/romaji dan pertanyaan pemahaman singkat.",
+      "Teks pendek N5 dengan toggle furigana/romaji, popover kosakata, dan kuis pemahaman langsung.",
+    choukaiTitle: "Latihan Dengar (Choukai)",
+    choukaiDesc:
+      "Slot listening jujur selama aset audio statis belum tersedia, lengkap dengan transkrip sementara.",
     openList: "Buka daftar",
+    openSlot: "Buka slot choukai",
     comingSoon: "Segera Hadir",
+    audioPendingBadge: "Audio ditunda",
     itemCountUnit: "item",
     verifiedSummary: "item fondasi terverifikasi",
+  },
+  bunpou: {
+    eyebrow: "Fondasi JLPT N5",
+    title: "Tata Bahasa (Bunpou) N5",
+    subtitle:
+      "10 pola kalimat inti N5 lengkap dengan penjelasan bilingual, catatan penggunaan, dan kalimat contoh beranotasi. Klik kosakata bergaris bawah untuk melihat arti singkat.",
+    backToHub: "Kembali ke Fondasi N5",
+    backToIndex: "Kembali ke Daftar Bunpou",
+    countLabel: "pola terverifikasi",
+    emptyList: "Belum ada pola bunpou N5 yang tersedia.",
+    patternLabel: "Pola kalimat",
+    explanationLabel: "Penjelasan",
+    notesLabel: "Catatan penggunaan",
+    examplesLabel: "Kalimat contoh",
+    popoverHint: "Klik kata bertanda titik-titik untuk membuka arti & tautan stroke order.",
+    prevGrammar: "Pola sebelumnya",
+    nextGrammar: "Pola berikutnya",
+    navLabel: "Navigasi bunpou N5",
+    sourceOriginal: "Penjelasan & contoh orisinal Hibi",
+  },
+  dokkai: {
+    eyebrow: "Fondasi JLPT N5",
+    title: "Bacaan Pendek (Dokkai) N5",
+    subtitle:
+      "Latih pemahaman paragraf pendek dengan toggle furigana/romaji, popover kosakata langsung, dan kuis pilihan ganda yang mencatat kesalahan ke Bank Soal Salah.",
+    backToHub: "Kembali ke Fondasi N5",
+    backToIndex: "Kembali ke Daftar Dokkai",
+    countLabel: "bacaan terverifikasi",
+    emptyList: "Belum ada teks dokkai N5 yang tersedia.",
+    questionCountUnit: "soal",
+    passageLabel: "Teks bacaan",
+    popoverHint: "Klik kosakata atau kanji bergaris titik-titik untuk membuka popover arti & stroke order.",
+    showTranslation: "Tampilkan terjemahan",
+    hideTranslation: "Sembunyikan terjemahan",
+    translationLabel: "Terjemahan bacaan",
+    quizTitle: "Soal Pemahaman",
+    quizSubtitle: "Pilih jawaban yang paling tepat berdasarkan teks di atas. Kesalahan otomatis dicatat untuk latihan ulang nanti.",
+    quizEmpty: "Belum ada soal pemahaman untuk bacaan ini.",
+    quizKeyboardHint: "Pintasan keyboard: tekan 1–4 untuk memilih opsi pada soal aktif.",
+    correctLabel: "Benar",
+    incorrectLabel: "Kurang tepat",
+    explanationLabel: "Pembahasan",
+    savedToWrongBank: "Tercatat di Bank Soal Salah lokal.",
+    wrongBankError: "Tidak dapat menyimpan ke penyimpanan lokal.",
+    resetQuiz: "Ulangi kuis",
+    scoreLabel: "Skor sementara",
+    prevDokkai: "Bacaan sebelumnya",
+    nextDokkai: "Bacaan berikutnya",
+    navLabel: "Navigasi dokkai N5",
+    sourceOriginal: "Bacaan & soal orisinal Hibi",
+  },
+  choukai: {
+    eyebrow: "Fondasi JLPT N5",
+    title: "Slot Choukai (Listening)",
+    subtitle:
+      "Halaman ini menandai secara jujur bahwa rekaman audio statis belum tersedia di MVP. Anda tetap dapat membaca transkrip sementara sambil menunggu aset audio siap.",
+    backToHub: "Kembali ke Fondasi N5",
+    emptyList: "Belum ada slot choukai yang terdaftar.",
+    statusBadge: "Audio statis belum tersedia",
+    unavailableTitle: "Rekaman audio belum tersedia",
+    unavailableBody:
+      "Hibi tidak memutar audio palsu. Anda tetap dapat mempelajari dialog melalui transkrip sementara di bawah ini.",
+    showTranscript: "Tampilkan transkrip sementara",
+    hideTranscript: "Sembunyikan transkrip sementara",
+    transcriptLabel: "Transkrip sementara",
+    translationLabel: "Arti percakapan",
+    contextLabel: "Konteks",
+    durationLabel: "Estimasi durasi nanti",
+  },
+  crossLink: {
+    closeLabel: "Tutup popover",
+    readingLabel: "Bacaan",
+    meaningLabel: "Arti singkat",
+    openDetail: "Buka halaman detail",
+    openStrokeOrder: "Lihat stroke order",
+    strokeOrderKanjiLabel: "Stroke order kanji",
+    kindKana: "Kana",
+    kindKanji: "Kanji",
+    kindVocab: "Kosakata",
+    kindGrammar: "Bunpou",
+    kindDokkai: "Dokkai",
   },
   kanji: {
     eyebrow: "Fondasi JLPT N5",
@@ -624,14 +791,100 @@ const EN_MESSAGES: UiMessages = {
       "Daily nouns, verbs, and adjectives with bilingual meanings, furigana/romaji annotated sentences, and automatic conjugation.",
     bunpouTitle: "Grammar (Bunpou)",
     bunpouDesc:
-      "Core N5 sentence patterns with bilingual explanations and cross-links to kanji and vocabulary.",
+      "Core N5 sentence patterns with bilingual explanations, usage notes, and cross-linked examples.",
     dokkaiTitle: "Short Reading (Dokkai)",
     dokkaiDesc:
-      "Short N5 passages with furigana/romaji toggles and quick comprehension questions.",
+      "Short N5 passages with furigana/romaji toggles, vocabulary popovers, and instant comprehension quizzes.",
+    choukaiTitle: "Listening Slots (Choukai)",
+    choukaiDesc:
+      "Honest listening slots while static audio is unavailable, complete with temporary transcripts.",
     openList: "Open list",
+    openSlot: "Open choukai slots",
     comingSoon: "Coming Soon",
+    audioPendingBadge: "Audio pending",
     itemCountUnit: "items",
     verifiedSummary: "verified foundation items",
+  },
+  bunpou: {
+    eyebrow: "JLPT N5 Foundation",
+    title: "N5 Grammar (Bunpou)",
+    subtitle:
+      "10 core N5 sentence patterns with bilingual explanations, usage notes, and annotated examples. Select dotted-underlined words for quick meanings.",
+    backToHub: "Back to N5 Foundation",
+    backToIndex: "Back to Grammar Index",
+    countLabel: "verified patterns",
+    emptyList: "No N5 grammar patterns are available yet.",
+    patternLabel: "Sentence pattern",
+    explanationLabel: "Explanation",
+    notesLabel: "Usage notes",
+    examplesLabel: "Example sentences",
+    popoverHint: "Select dotted-underlined words to view quick meanings & stroke-order links.",
+    prevGrammar: "Previous pattern",
+    nextGrammar: "Next pattern",
+    navLabel: "N5 grammar navigation",
+    sourceOriginal: "Original Hibi explanations & examples",
+  },
+  dokkai: {
+    eyebrow: "JLPT N5 Foundation",
+    title: "N5 Short Reading (Dokkai)",
+    subtitle:
+      "Practice short passages with furigana/romaji toggles, inline word popovers, and comprehension quizzes that record mistakes to your Wrong Answer Bank.",
+    backToHub: "Back to N5 Foundation",
+    backToIndex: "Back to Reading Index",
+    countLabel: "verified passages",
+    emptyList: "No N5 reading passages are available yet.",
+    questionCountUnit: "questions",
+    passageLabel: "Reading passage",
+    popoverHint: "Select dotted-underlined words or kanji to open the meaning & stroke-order popover.",
+    showTranslation: "Show translation",
+    hideTranslation: "Hide translation",
+    translationLabel: "Passage translation",
+    quizTitle: "Comprehension Quiz",
+    quizSubtitle: "Choose the best answer based on the passage above. Mistakes are automatically logged for later review.",
+    quizEmpty: "No comprehension questions are available for this passage.",
+    quizKeyboardHint: "Keyboard shortcut: press 1–4 to answer the current question.",
+    correctLabel: "Correct",
+    incorrectLabel: "Not quite",
+    explanationLabel: "Explanation",
+    savedToWrongBank: "Logged to your local Wrong Answer Bank.",
+    wrongBankError: "Could not save to local storage.",
+    resetQuiz: "Retry quiz",
+    scoreLabel: "Current score",
+    prevDokkai: "Previous passage",
+    nextDokkai: "Next passage",
+    navLabel: "N5 reading navigation",
+    sourceOriginal: "Original Hibi passages & questions",
+  },
+  choukai: {
+    eyebrow: "JLPT N5 Foundation",
+    title: "Choukai (Listening) Slots",
+    subtitle:
+      "This page honestly marks that static audio files are not bundled in the MVP yet. You can still study the dialogues via temporary transcripts.",
+    backToHub: "Back to N5 Foundation",
+    emptyList: "No choukai slots are registered yet.",
+    statusBadge: "Static audio not available yet",
+    unavailableTitle: "Audio recording not available yet",
+    unavailableBody:
+      "Hibi does not fake audio playback. You can still study the dialogue using the temporary transcript below.",
+    showTranscript: "Show temporary transcript",
+    hideTranscript: "Hide temporary transcript",
+    transcriptLabel: "Temporary transcript",
+    translationLabel: "Dialogue meaning",
+    contextLabel: "Context",
+    durationLabel: "Planned duration",
+  },
+  crossLink: {
+    closeLabel: "Close popover",
+    readingLabel: "Reading",
+    meaningLabel: "Quick meaning",
+    openDetail: "Open detail page",
+    openStrokeOrder: "View stroke order",
+    strokeOrderKanjiLabel: "Kanji stroke order",
+    kindKana: "Kana",
+    kindKanji: "Kanji",
+    kindVocab: "Vocabulary",
+    kindGrammar: "Grammar",
+    kindDokkai: "Reading",
   },
   kanji: {
     eyebrow: "JLPT N5 Foundation",

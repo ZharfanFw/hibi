@@ -237,6 +237,7 @@ describe("validateContentBundle", () => {
   it("rejects missing cross-link references", () => {
     const bundle = makeValidBundle();
     bundle.dokkai[0].segments[0].refId = "vocab-does-not-exist";
+    bundle.grammar[0].examples[0].segments[0].refId = "kanji-does-not-exist";
 
     const result = validateContentBundle(bundle, {
       availableSvgPaths: VALID_SVGS,
@@ -248,6 +249,13 @@ describe("validateContentBundle", () => {
         (e) =>
           e.code === "missing_cross_link" &&
           e.message.includes("vocab-does-not-exist"),
+      ),
+    ).toBe(true);
+    expect(
+      result.errors.some(
+        (e) =>
+          e.code === "missing_cross_link" &&
+          e.message.includes("kanji-does-not-exist"),
       ),
     ).toBe(true);
   });

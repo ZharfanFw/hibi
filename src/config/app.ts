@@ -64,7 +64,7 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
       id: "Kanji dasar, kosakata harian dengan konjugasi otomatis, pola bunpou, dan bacaan dokkai pendek.",
       en: "Core kanji, daily vocabulary with automatic conjugation, bunpou patterns, and short dokkai passages.",
     },
-    status: "in-progress",
+    status: "available",
     itemCount: 0,
     plannedScope: {
       id: "~20 kanji, 50–100 kosakata, ~10 bunpou, 2–3 dokkai",

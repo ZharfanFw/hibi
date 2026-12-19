@@ -11,12 +11,14 @@ import {
   type ReactNode,
 } from "react";
 import {
+  applyWrongAnswer,
   createBrowserStorageRepository,
   createDefaultSnapshot,
   type ProgressSnapshot,
   type StorageError,
   type ThemePreference,
   type UserPreferences,
+  type WrongAnswerSource,
 } from "@/lib/storage";
 import type { Locale } from "@/lib/i18n";
 
@@ -32,6 +34,7 @@ interface AppPreferencesContextValue {
   cycleTheme: () => void;
   setTheme: (theme: ThemePreference) => void;
   syncLocale: (locale: Locale) => void;
+  recordWrongAnswer: (questionId: string, source: WrongAnswerSource) => boolean;
   retryLoad: () => void;
   resetLocalData: () => void;
 }
@@ -166,6 +169,31 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [status, updatePreferences],
   );
 
+  const recordWrongAnswer = useCallback(
+    (questionId: string, source: WrongAnswerSource): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = applyWrongAnswer(snapshotRef.current, questionId, source);
+      const repo = createBrowserStorageRepository();
+      if (!repo) {
+        snapshotRef.current = next;
+        setSnapshot(next);
+        return true;
+      }
+
+      const result = repo.save(next);
+      if (!result.ok) {
+        statusRef.current = "error";
+        setError(result.error);
+        setStatus("error");
+        return false;
+      }
+      snapshotRef.current = result.data;
+      setSnapshot(result.data);
+      return true;
+    },
+    [],
+  );
+
   const retryLoad = useCallback(() => {
     setStatus("loading");
     loadFromStorage();
@@ -197,12 +225,14 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       cycleTheme,
       setTheme,
       syncLocale,
+      recordWrongAnswer,
       retryLoad,
       resetLocalData,
     }),
     [
       cycleTheme,
       error,
+      recordWrongAnswer,
       resetLocalData,
       retryLoad,
       setTheme,

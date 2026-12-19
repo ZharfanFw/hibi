@@ -23,6 +23,8 @@ export interface SrsCardState {
   lapses: number;
 }
 
+export type WrongAnswerSource = WrongAnswerEntry["source"];
+
 export interface WrongAnswerEntry {
   questionId: string;
   source: "dokkai" | "jlpt" | "jft" | "ssw";
@@ -82,6 +84,11 @@ export interface StorageRepository {
   save(snapshot: ProgressSnapshot): StorageResult<ProgressSnapshot>;
   updatePreferences(
     patch: Partial<UserPreferences>,
+  ): StorageResult<ProgressSnapshot>;
+  recordWrongAnswer(
+    questionId: string,
+    source: WrongAnswerSource,
+    timestamp?: string,
   ): StorageResult<ProgressSnapshot>;
   reset(): StorageResult<ProgressSnapshot>;
 }
@@ -149,6 +156,29 @@ export function createDefaultSnapshot(): ProgressSnapshot {
       theme: "system",
       showFurigana: true,
       showRomaji: true,
+    },
+  };
+}
+
+export function applyWrongAnswer(
+  snapshot: ProgressSnapshot,
+  questionId: string,
+  source: WrongAnswerSource,
+  timestamp = new Date().toISOString(),
+): ProgressSnapshot {
+  const existing = snapshot.wrongAnswers[questionId];
+  const nextEntry: WrongAnswerEntry = {
+    questionId,
+    source,
+    wrongCount: existing ? existing.wrongCount + 1 : 1,
+    lastWrongAt: timestamp,
+    resolved: false,
+  };
+  return {
+    ...snapshot,
+    wrongAnswers: {
+      ...snapshot.wrongAnswers,
+      [questionId]: nextEntry,
     },
   };
 }
@@ -270,6 +300,18 @@ export function createStorageRepository(
     });
   }
 
+  function recordWrongAnswer(
+    questionId: string,
+    source: WrongAnswerSource,
+    timestamp?: string,
+  ): StorageResult<ProgressSnapshot> {
+    const loaded = load();
+    if (!loaded.ok) {
+      return loaded;
+    }
+    return save(applyWrongAnswer(loaded.data, questionId, source, timestamp));
+  }
+
   function reset(): StorageResult<ProgressSnapshot> {
     try {
       store.removeItem(storageKey);
@@ -285,7 +327,7 @@ export function createStorageRepository(
     }
   }
 
-  return { load, save, updatePreferences, reset };
+  return { load, save, updatePreferences, recordWrongAnswer, reset };
 }
 
 export function createBrowserStorageRepository(): StorageRepository | null {

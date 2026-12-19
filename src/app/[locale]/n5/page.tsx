@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookOpen, Clock, Languages, ScrollText } from "lucide-react";
+import { ArrowRight, BookOpen, Headphones, Languages, ScrollText } from "lucide-react";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
+import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
 import { isLocale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
@@ -52,6 +53,7 @@ export default async function N5HubPage({
       description: messages.n5.kanjiDesc,
       count: kanjiCount,
       href: `/${locale}/kanji`,
+      cta: messages.n5.openList,
       icon: Languages,
     },
     {
@@ -60,16 +62,16 @@ export default async function N5HubPage({
       description: messages.n5.vocabDesc,
       count: vocabCount,
       href: `/${locale}/vocab`,
+      cta: messages.n5.openList,
       icon: BookOpen,
     },
-  ];
-
-  const upcomingCards = [
     {
       id: "bunpou",
       title: messages.n5.bunpouTitle,
       description: messages.n5.bunpouDesc,
       count: grammarCount,
+      href: `/${locale}/bunpou`,
+      cta: messages.n5.openList,
       icon: ScrollText,
     },
     {
@@ -77,9 +79,21 @@ export default async function N5HubPage({
       title: messages.n5.dokkaiTitle,
       description: messages.n5.dokkaiDesc,
       count: dokkaiCount,
+      href: `/${locale}/dokkai`,
+      cta: messages.n5.openList,
       icon: BookOpen,
     },
   ];
+
+  const choukaiCard = {
+    id: "choukai",
+    title: messages.n5.choukaiTitle,
+    description: messages.n5.choukaiDesc,
+    count: CHOUKAI_SLOTS_N5.length,
+    href: `/${locale}/choukai`,
+    cta: messages.n5.openSlot,
+    icon: Headphones,
+  };
 
   return (
     <div className="space-y-8">
@@ -130,7 +144,7 @@ export default async function N5HubPage({
                   href={card.href}
                   className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
                 >
-                  {messages.n5.openList}
+                  {card.cta}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -138,37 +152,37 @@ export default async function N5HubPage({
           );
         })}
 
-        {upcomingCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <article
-              key={card.id}
-              className="flex h-full flex-col justify-between rounded-2xl border border-dashed border-border-strong bg-surface/70 p-6"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-elevated text-ink-muted">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-elevated px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
-                    <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    {messages.n5.comingSoon}
-                  </span>
-                </div>
-                <h2 className="text-xl font-semibold tracking-tight text-ink">
-                  {card.title}
-                </h2>
-                <p className="text-sm leading-relaxed text-ink-secondary">
-                  {card.description}
-                </p>
-              </div>
+        <article className="flex h-full flex-col justify-between rounded-2xl border border-dashed border-border-strong bg-surface/80 p-6 sm:col-span-2">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-warning/35 bg-warning-soft text-warning">
+                <choukaiCard.icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
+                {messages.n5.audioPendingBadge}
+              </span>
+            </div>
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              {choukaiCard.title}
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+              {choukaiCard.description}
+            </p>
+          </div>
 
-              <div className="mt-5 border-t border-border pt-4 text-xs text-ink-muted tabular-nums">
-                {card.count} {messages.n5.itemCountUnit}
-              </div>
-            </article>
-          );
-        })}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <span className="tabular-nums text-xs text-ink-muted">
+              {choukaiCard.count} {messages.n5.itemCountUnit}
+            </span>
+            <Link
+              href={choukaiCard.href}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-elevated px-4 text-sm font-semibold text-ink transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
+            >
+              {choukaiCard.cta}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </article>
       </div>
     </div>
   );

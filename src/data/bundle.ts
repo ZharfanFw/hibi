@@ -1,4 +1,6 @@
 import type { ContentBundle } from "@/lib/content/schema";
+import { DOKKAI_N5 } from "./dokkai-n5";
+import { GRAMMAR_N5 } from "./grammar-n5";
 import { ALL_KANA } from "./kana";
 import { KANJI_N5 } from "./kanji-n5";
 import { STROKE_ORDER_REFS } from "./stroke-order-refs";
@@ -9,7 +11,7 @@ export const CONTENT_BUNDLE: ContentBundle = {
   kana: [...ALL_KANA],
   kanji: [...KANJI_N5],
   vocab: [...VOCAB_N5],
-  grammar: [],
-  dokkai: [],
+  grammar: [...GRAMMAR_N5],
+  dokkai: [...DOKKAI_N5],
   examPackages: [],
 };

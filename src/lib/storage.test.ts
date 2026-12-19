@@ -139,4 +139,72 @@ describe("storage repository", () => {
 
     expect(loaded.data.preferences.theme).toBe("system");
   });
+
+  it("records wrong answers and increments wrongCount on repeated mistakes", () => {
+    const store = createMemoryStore();
+    const repo = createStorageRepository(store);
+
+    const first = repo.recordWrongAnswer(
+      "dokkai-n5-1-q1",
+      "dokkai",
+      "2026-12-20T02:00:00.000Z",
+    );
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+
+    expect(first.data.wrongAnswers["dokkai-n5-1-q1"]).toEqual({
+      questionId: "dokkai-n5-1-q1",
+      source: "dokkai",
+      wrongCount: 1,
+      lastWrongAt: "2026-12-20T02:00:00.000Z",
+      resolved: false,
+    });
+
+    const second = repo.recordWrongAnswer(
+      "dokkai-n5-1-q1",
+      "dokkai",
+      "2026-12-20T02:05:00.000Z",
+    );
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+
+    expect(second.data.wrongAnswers["dokkai-n5-1-q1"]).toEqual({
+      questionId: "dokkai-n5-1-q1",
+      source: "dokkai",
+      wrongCount: 2,
+      lastWrongAt: "2026-12-20T02:05:00.000Z",
+      resolved: false,
+    });
+  });
+
+  it("resets resolved to false when a previously resolved question is answered wrong again", () => {
+    const store = createMemoryStore();
+    const repo = createStorageRepository(store);
+
+    const seeded = createDefaultSnapshot();
+    seeded.wrongAnswers["dokkai-n5-1-q1"] = {
+      questionId: "dokkai-n5-1-q1",
+      source: "dokkai",
+      wrongCount: 1,
+      lastWrongAt: "2026-12-19T10:00:00.000Z",
+      resolved: true,
+    };
+    repo.save(seeded);
+
+    const updated = repo.recordWrongAnswer(
+      "dokkai-n5-1-q1",
+      "dokkai",
+      "2026-12-20T02:10:00.000Z",
+    );
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+
+    expect(updated.data.wrongAnswers["dokkai-n5-1-q1"]).toEqual({
+      questionId: "dokkai-n5-1-q1",
+      source: "dokkai",
+      wrongCount: 2,
+      lastWrongAt: "2026-12-20T02:10:00.000Z",
+      resolved: false,
+    });
+  });
 });

@@ -70,7 +70,14 @@ export function AppHeader({ locale }: AppHeaderProps) {
     {
       href: `/${locale}/n5`,
       label: messages.nav.n5,
-      matches: [`/${locale}/n5`, `/${locale}/kanji`, `/${locale}/vocab`],
+      matches: [
+        `/${locale}/n5`,
+        `/${locale}/kanji`,
+        `/${locale}/vocab`,
+        `/${locale}/bunpou`,
+        `/${locale}/dokkai`,
+        `/${locale}/choukai`,
+      ],
     },
     { href: `/${locale}#roadmap`, label: messages.nav.roadmap, matches: [] },
     { href: `/${locale}/licenses`, label: messages.nav.licenses, matches: [`/${locale}/licenses`] },
