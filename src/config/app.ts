@@ -11,6 +11,7 @@ export interface RoadmapModule {
   status: RoadmapStatus;
   itemCount: number;
   plannedScope: BilingualText;
+  href?: string;
   tier: Tier;
 }
 
@@ -49,9 +50,10 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
       id: "Tabel lengkap dasar, dakuten/handakuten, yoon, dan animasi urutan goresan KanjiVG.",
       en: "Complete basic, dakuten/handakuten, and yoon charts with KanjiVG stroke-order animations.",
     },
-    status: "in-progress",
+    status: "available",
     itemCount: 0,
     plannedScope: { id: "Tabel lengkap + stroke order", en: "Full charts + stroke order" },
+    href: "/kana",
     tier: "free",
   },
   {
@@ -188,8 +190,8 @@ export const LICENSE_SOURCES: readonly LicenseEntry[] = [
     author: "Ulrich Apel",
     url: "https://kanjivg.tagaini.net/",
     usage: {
-      id: "Direncanakan untuk aset animasi urutan goresan (stroke order) SVG Hiragana, Katakana, dan Kanji.",
-      en: "Planned source for Hiragana, Katakana, and Kanji SVG stroke-order animations.",
+      id: "Digunakan untuk aset animasi urutan goresan (stroke order) SVG Hiragana dan Katakana (serta Kanji pada tahap berikutnya).",
+      en: "Used for Hiragana and Katakana SVG stroke-order animations (with Kanji to follow in later modules).",
     },
     notes: {
       id: "Aset SVG turunan tetap dipisahkan dari konten orisinal Hibi dan mengikuti ketentuan atribusi serta share-alike CC BY-SA 3.0.",

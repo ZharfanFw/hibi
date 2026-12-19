@@ -2,6 +2,7 @@ import type { Locale } from "./i18n";
 
 export interface UiMessages {
   nav: {
+    kana: string;
     roadmap: string;
     licenses: string;
     primaryLabel: string;
@@ -57,7 +58,73 @@ export interface UiMessages {
     statusInProgress: string;
     statusPlanned: string;
     itemCountLabel: string;
+    openModule: string;
     noModulesAvailable: string;
+  };
+  kana: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    scriptTabsLabel: string;
+    categoryNavLabel: string;
+    charNavLabel: string;
+    hiraganaTab: string;
+    katakanaTab: string;
+    hiraganaDesc: string;
+    katakanaDesc: string;
+    romajiToggleLabel: string;
+    sectionBasic: string;
+    sectionBasicDesc: string;
+    sectionDakuten: string;
+    sectionDakutenDesc: string;
+    sectionHandakuten: string;
+    sectionHandakutenDesc: string;
+    sectionYoon: string;
+    sectionYoonDesc: string;
+    rowColumnLabel: string;
+    kanaCountLabel: string;
+    emptySection: string;
+    openDetailPrefix: string;
+    backToChart: string;
+    categoryBasic: string;
+    categoryDakuten: string;
+    categoryHandakuten: string;
+    categoryYoon: string;
+    scriptHiragana: string;
+    scriptKatakana: string;
+    strokesLabel: string;
+    exampleLabel: string;
+    noteLabel: string;
+    prevChar: string;
+    nextChar: string;
+    audioLabel: string;
+    audioUnavailableTitle: string;
+    audioUnavailableBody: string;
+    audioPlay: string;
+    viewerTitle: string;
+    viewerLoading: string;
+    viewerEmpty: string;
+    viewerErrorTitle: string;
+    viewerErrorBody: string;
+    viewerRetry: string;
+    viewerIdleHint: string;
+    viewerCompletedHint: string;
+    viewerStrokeProgress: string;
+    play: string;
+    pause: string;
+    replay: string;
+    prevStroke: string;
+    nextStroke: string;
+    reset: string;
+    speedLabel: string;
+    numbersToggle: string;
+    numbersOn: string;
+    numbersOff: string;
+    keyboardHint: string;
+    reducedMotionNotice: string;
+    attributionPrefix: string;
+    attributionLinkText: string;
+    attributionSuffix: string;
   };
   licenses: {
     backHome: string;
@@ -82,6 +149,7 @@ export interface UiMessages {
 
 const ID_MESSAGES: UiMessages = {
   nav: {
+    kana: "Kana",
     roadmap: "Peta Materi",
     licenses: "Sumber & Lisensi",
     primaryLabel: "Navigasi utama",
@@ -129,7 +197,7 @@ const ID_MESSAGES: UiMessages = {
       "Preferensi baca, status hafalan, jadwal review SRS, dan riwayat simulasi tersimpan langsung di browser Anda.",
     storageEmptyTitle: "Belum ada sesi belajar tercatat",
     storageEmptyBody:
-      "Modul Kana dan fondasi N5 sedang disiapkan pada tahap berikutnya. Begitu tersedia, progres dan jadwal review Anda akan muncul di sini.",
+      "Status hafalan, jadwal review SRS, dan riwayat simulasi akan muncul di sini setelah fitur pelacakan mulai digunakan.",
     statTrackedItems: "Item dilacak",
     statSrsCards: "Kartu SRS",
     statExamAttempts: "Riwayat simulasi",
@@ -144,7 +212,77 @@ const ID_MESSAGES: UiMessages = {
     statusInProgress: "Dalam Penyusunan",
     statusPlanned: "Segera Hadir",
     itemCountLabel: "item terverifikasi",
+    openModule: "Buka modul",
     noModulesAvailable: "Belum ada modul yang terdaftar pada kategori ini.",
+  },
+  kana: {
+    eyebrow: "Dasar tulisan Jepang",
+    title: "Tabel Hiragana & Katakana",
+    subtitle:
+      "Jelajahi tabel lengkap dasar, dakuten, handakuten, dan yoon. Ketuk karakter mana pun untuk melihat animasi urutan goresan KanjiVG langkah demi langkah.",
+    scriptTabsLabel: "Pilih sistem tulisan",
+    categoryNavLabel: "Lompat ke kategori kana",
+    charNavLabel: "Navigasi karakter",
+    hiraganaTab: "Hiragana",
+    katakanaTab: "Katakana",
+    hiraganaDesc: "Digunakan untuk kata asli Jepang, partikel, dan akhiran tata bahasa.",
+    katakanaDesc: "Digunakan untuk kata serapan asing, nama luar negeri, dan penekanan.",
+    romajiToggleLabel: "Tampilkan romaji",
+    sectionBasic: "Dasar (Gojūon)",
+    sectionBasicDesc: "46 karakter dasar pembentuk suku kata Jepang.",
+    sectionDakuten: "Dakuten (Tenten ゛)",
+    sectionDakutenDesc: "20 karakter bersuara (g, z, d, b) dari perubahan bunyi dasar.",
+    sectionHandakuten: "Handakuten (Maru ゜)",
+    sectionHandakutenDesc: "5 karakter bunyi p pada baris ha.",
+    sectionYoon: "Yoon (Bunyi Gabungan)",
+    sectionYoonDesc: "33 kombinasi konsonan + ゃ/ゅ/ょ kecil (satu suku kata).",
+    rowColumnLabel: "Baris",
+    kanaCountLabel: "karakter",
+    emptySection: "Tidak ada karakter pada bagian ini.",
+    openDetailPrefix: "Lihat detail dan urutan goresan",
+    backToChart: "Kembali ke Tabel Kana",
+    categoryBasic: "Dasar",
+    categoryDakuten: "Dakuten",
+    categoryHandakuten: "Handakuten",
+    categoryYoon: "Yoon",
+    scriptHiragana: "Hiragana",
+    scriptKatakana: "Katakana",
+    strokesLabel: "goresan",
+    exampleLabel: "Contoh penggunaan",
+    noteLabel: "Catatan pelafalan & ketik",
+    prevChar: "Sebelumnya",
+    nextChar: "Berikutnya",
+    audioLabel: "Audio pelafalan (opsional)",
+    audioUnavailableTitle: "Audio belum disiapkan",
+    audioUnavailableBody:
+      "Slot pelafalan sudah siap dan akan aktif saat aset audio statis ditambahkan.",
+    audioPlay: "Putar pelafalan",
+    viewerTitle: "Urutan Goresan",
+    viewerLoading: "Memuat data goresan karakter...",
+    viewerEmpty: "Data urutan goresan belum tersedia untuk karakter ini.",
+    viewerErrorTitle: "Gagal memuat SVG goresan",
+    viewerErrorBody:
+      "Berkas KanjiVG untuk karakter ini tidak dapat dimuat. Periksa koneksi Anda lalu coba ulang.",
+    viewerRetry: "Muat ulang SVG",
+    viewerIdleHint: "Tekan Putar atau tombol → untuk mengikuti goresan satu per satu.",
+    viewerCompletedHint: "Semua goresan selesai ditampilkan.",
+    viewerStrokeProgress: "Goresan",
+    play: "Putar",
+    pause: "Jeda",
+    replay: "Ulangi",
+    prevStroke: "Goresan sebelumnya",
+    nextStroke: "Goresan berikutnya",
+    reset: "Reset",
+    speedLabel: "Kecepatan",
+    numbersToggle: "Nomor goresan",
+    numbersOn: "Nomor aktif",
+    numbersOff: "Nomor mati",
+    keyboardHint: "Pintasan: ← / → untuk langkah mundur atau maju.",
+    reducedMotionNotice:
+      "Mode kurangi gerakan aktif: goresan ditampilkan bertahap tanpa animasi sapuan.",
+    attributionPrefix: "Data urutan goresan SVG berasal dari pihak ketiga:",
+    attributionLinkText: "KanjiVG (CC BY-SA 3.0)",
+    attributionSuffix: "— terpisah dari penjelasan dan contoh orisinal Hibi.",
   },
   licenses: {
     backHome: "Kembali ke Beranda",
@@ -173,6 +311,7 @@ const ID_MESSAGES: UiMessages = {
 
 const EN_MESSAGES: UiMessages = {
   nav: {
+    kana: "Kana",
     roadmap: "Roadmap",
     licenses: "Sources & Licenses",
     primaryLabel: "Primary navigation",
@@ -220,7 +359,7 @@ const EN_MESSAGES: UiMessages = {
       "Reading preferences, mastery states, SRS review schedules, and exam history stay directly in your browser.",
     storageEmptyTitle: "No study sessions recorded yet",
     storageEmptyBody:
-      "Kana charts and the N5 foundation slice are being built next. Once live, your mastery counts and due reviews will appear here.",
+      "Mastery counts, SRS due reviews, and exam history will appear here once you start tracking study progress.",
     statTrackedItems: "Tracked items",
     statSrsCards: "SRS cards",
     statExamAttempts: "Exam attempts",
@@ -235,7 +374,77 @@ const EN_MESSAGES: UiMessages = {
     statusInProgress: "In Progress",
     statusPlanned: "Coming Soon",
     itemCountLabel: "verified items",
+    openModule: "Open module",
     noModulesAvailable: "No modules are listed under this category yet.",
+  },
+  kana: {
+    eyebrow: "Japanese writing foundations",
+    title: "Hiragana & Katakana Charts",
+    subtitle:
+      "Browse the complete basic, dakuten, handakuten, and yoon charts. Select any character for its lazy-loaded KanjiVG stroke-order viewer.",
+    scriptTabsLabel: "Choose writing system",
+    categoryNavLabel: "Jump to kana category",
+    charNavLabel: "Character navigation",
+    hiraganaTab: "Hiragana",
+    katakanaTab: "Katakana",
+    hiraganaDesc: "Used for native Japanese words, grammatical particles, and inflections.",
+    katakanaDesc: "Used for loanwords, foreign names, and typographic emphasis.",
+    romajiToggleLabel: "Show romaji",
+    sectionBasic: "Basic (Gojūon)",
+    sectionBasicDesc: "The 46 foundational Japanese syllabary characters.",
+    sectionDakuten: "Dakuten (Tenten ゛)",
+    sectionDakutenDesc: "20 voiced variants (g, z, d, b) derived from basic rows.",
+    sectionHandakuten: "Handakuten (Maru ゜)",
+    sectionHandakutenDesc: "5 semi-voiced p variants derived from the h row.",
+    sectionYoon: "Yoon (Contracted Sounds)",
+    sectionYoonDesc: "33 consonant + small ゃ/ゅ/ょ combinations representing one mora.",
+    rowColumnLabel: "Row",
+    kanaCountLabel: "characters",
+    emptySection: "No characters in this section.",
+    openDetailPrefix: "Open detail and stroke order for",
+    backToChart: "Back to Kana Charts",
+    categoryBasic: "Basic",
+    categoryDakuten: "Dakuten",
+    categoryHandakuten: "Handakuten",
+    categoryYoon: "Yoon",
+    scriptHiragana: "Hiragana",
+    scriptKatakana: "Katakana",
+    strokesLabel: "strokes",
+    exampleLabel: "Example word",
+    noteLabel: "Pronunciation & input note",
+    prevChar: "Previous",
+    nextChar: "Next",
+    audioLabel: "Pronunciation audio (optional)",
+    audioUnavailableTitle: "Audio not prepared yet",
+    audioUnavailableBody:
+      "This audio slot is wired and will activate once static pronunciation files are added.",
+    audioPlay: "Play pronunciation",
+    viewerTitle: "Stroke Order",
+    viewerLoading: "Loading character stroke data...",
+    viewerEmpty: "Stroke order data is not available for this character yet.",
+    viewerErrorTitle: "Failed to load stroke SVG",
+    viewerErrorBody:
+      "The KanjiVG file for this character could not be loaded. Check your connection and retry.",
+    viewerRetry: "Retry SVG",
+    viewerIdleHint: "Press Play or the → key to follow each stroke step by step.",
+    viewerCompletedHint: "All strokes shown.",
+    viewerStrokeProgress: "Stroke",
+    play: "Play",
+    pause: "Pause",
+    replay: "Replay",
+    prevStroke: "Previous stroke",
+    nextStroke: "Next stroke",
+    reset: "Reset",
+    speedLabel: "Speed",
+    numbersToggle: "Stroke numbers",
+    numbersOn: "Numbers on",
+    numbersOff: "Numbers off",
+    keyboardHint: "Shortcuts: ← / → to step backward or forward.",
+    reducedMotionNotice:
+      "Reduced motion is active: strokes step cleanly without sweep animation.",
+    attributionPrefix: "Stroke-order SVG data is third-party:",
+    attributionLinkText: "KanjiVG (CC BY-SA 3.0)",
+    attributionSuffix: "— kept separate from original Hibi explanations and examples.",
   },
   licenses: {
     backHome: "Back to Home",

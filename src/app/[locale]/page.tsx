@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BookOpen, Clock, Layers } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BookOpen, Clock, Layers } from "lucide-react";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { LocalProgressCard } from "@/components/LocalProgressCard";
 import { ReadingAidPreview } from "@/components/ReadingAidPreview";
@@ -10,6 +11,7 @@ import {
   type RoadmapModule,
   type RoadmapStatus,
 } from "@/config/app";
+import { ALL_KANA } from "@/data/kana";
 import { defaultEntitlementChecker } from "@/lib/entitlement";
 import { isLocale, resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -122,9 +124,20 @@ function RoadmapGroup({
                   <span>
                     <BilingualCopy content={mod.plannedScope} locale={locale} />
                   </span>
-                  <span className="tabular-nums font-medium text-ink-secondary">
-                    {mod.itemCount} {messages.home.itemCountLabel}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="tabular-nums font-medium text-ink-secondary">
+                      {mod.itemCount} {messages.home.itemCountLabel}
+                    </span>
+                    {mod.href ? (
+                      <Link
+                        href={`/${locale}${mod.href}`}
+                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-accent/40 bg-accent-soft px-3 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-ink"
+                      >
+                        {messages.home.openModule}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Link>
+                    ) : null}
+                  </div>
                 </div>
               </article>
             );
@@ -146,11 +159,14 @@ export default async function LocaleHomePage({
   }
   const messages = getMessages(locale);
 
-  const foundationModules = ROADMAP_MODULES.filter(
+  const roadmapWithCounts: readonly RoadmapModule[] = ROADMAP_MODULES.map(
+    (mod) => (mod.id === "kana" ? { ...mod, itemCount: ALL_KANA.length } : mod),
+  );
+  const foundationModules = roadmapWithCounts.filter(
     (m) => m.group === "foundation",
   );
-  const jlptModules = ROADMAP_MODULES.filter((m) => m.group === "jlpt");
-  const examModules = ROADMAP_MODULES.filter((m) => m.group === "exam");
+  const jlptModules = roadmapWithCounts.filter((m) => m.group === "jlpt");
+  const examModules = roadmapWithCounts.filter((m) => m.group === "exam");
 
   return (
     <div className="space-y-12">

@@ -66,9 +66,31 @@ export function AppHeader({ locale }: AppHeaderProps) {
   const ThemeIcon = THEME_ICON[preferences.theme];
 
   const navItems = [
-    { href: `/${locale}#roadmap`, label: messages.nav.roadmap },
-    { href: `/${locale}/licenses`, label: messages.nav.licenses },
+    { href: `/${locale}/kana`, label: messages.nav.kana, match: `/${locale}/kana` },
+    { href: `/${locale}#roadmap`, label: messages.nav.roadmap, match: null },
+    { href: `/${locale}/licenses`, label: messages.nav.licenses, match: `/${locale}/licenses` },
   ];
+
+  const renderNavLinks = () =>
+    navItems.map((item) => {
+      const isActive =
+        item.match !== null &&
+        (pathname === item.match || pathname.startsWith(`${item.match}/`));
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={isActive ? "page" : undefined}
+          className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+            isActive
+              ? "bg-accent-soft text-accent"
+              : "text-ink-secondary hover:bg-elevated hover:text-ink"
+          }`}
+        >
+          {item.label}
+        </Link>
+      );
+    });
 
   return (
     <>
@@ -94,15 +116,7 @@ export function AppHeader({ locale }: AppHeaderProps) {
               aria-label={messages.nav.primaryLabel}
               className="hidden items-center gap-1 md:flex"
             >
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {renderNavLinks()}
             </nav>
           </div>
 
@@ -188,15 +202,7 @@ export function AppHeader({ locale }: AppHeaderProps) {
           aria-label={messages.nav.mobileLabel}
           className="flex items-center gap-1 border-t border-border px-4 py-1 md:hidden"
         >
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {renderNavLinks()}
         </nav>
       </header>
 

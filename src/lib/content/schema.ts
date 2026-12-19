@@ -1,0 +1,250 @@
+import { z } from "zod";
+
+export const tierSchema = z.enum(["free", "pro"]);
+export const sourceTypeSchema = z.enum(["original", "kanjivg", "jmdict", "kanjidic2"]);
+export const jlptLevelSchema = z.enum(["N5", "N4", "N3"]);
+
+export const bilingualTextSchema = z.object({
+  id: z.string(),
+  en: z.string().optional(),
+});
+
+export const audioSlotSchema = z.object({
+  url: z.string().optional(),
+  transcript: bilingualTextSchema.optional(),
+  durationSec: z.number().positive().optional(),
+});
+
+export const tokenSegmentSchema = z.object({
+  surface: z.string().min(1),
+  reading: z.string().optional(),
+  romaji: z.string().optional(),
+  refId: z.string().min(1).optional(),
+});
+
+export const strokeOrderRefSchema = z.object({
+  id: z.string().min(1),
+  char: z.string().min(1),
+  codepoint: z.string().regex(/^[0-9a-f]{5}$/),
+  svgPath: z.string().regex(/^\/kanjivg\/[0-9a-f]{5}\.svg$/),
+  strokeCount: z.number().int().positive(),
+  sourceType: z.literal("kanjivg"),
+  license: z.literal("CC BY-SA 3.0"),
+});
+
+export const kanaScriptSchema = z.enum(["hiragana", "katakana"]);
+export const kanaCategorySchema = z.enum([
+  "basic",
+  "dakuten",
+  "handakuten",
+  "yoon",
+]);
+export const kanaRowSchema = z.enum([
+  "a",
+  "k",
+  "s",
+  "t",
+  "n",
+  "h",
+  "m",
+  "y",
+  "r",
+  "w",
+  "n-single",
+  "g",
+  "z",
+  "d",
+  "b",
+  "p",
+  "ky",
+  "sh",
+  "ch",
+  "ny",
+  "hy",
+  "my",
+  "ry",
+  "gy",
+  "j",
+  "by",
+  "py",
+]);
+export const kanaColSchema = z.enum(["a", "i", "u", "e", "o", "single"]);
+
+export const characterExampleSchema = z.object({
+  word: z.string().min(1),
+  reading: z.string().min(1),
+  romaji: z.string().min(1),
+  meaning: bilingualTextSchema,
+  refId: z.string().min(1).optional(),
+});
+
+export const kanaSchema = z.object({
+  id: z.string().min(1),
+  script: kanaScriptSchema,
+  category: kanaCategorySchema,
+  char: z.string().min(1),
+  romaji: z.string().min(1),
+  row: kanaRowSchema,
+  col: kanaColSchema,
+  strokeOrderRefIds: z.array(z.string().min(1)),
+  examples: z.array(characterExampleSchema).min(1),
+  note: bilingualTextSchema.optional(),
+  audio: audioSlotSchema.optional(),
+  tier: tierSchema.optional(),
+  sourceType: z.literal("original"),
+});
+
+export const kanjiSchema = z.object({
+  id: z.string().min(1),
+  char: z.string().min(1),
+  onyomi: z.array(z.string()),
+  kunyomi: z.array(z.string()),
+  meaning: bilingualTextSchema,
+  strokeCount: z.number().int().positive(),
+  strokeOrderRefIds: z.array(z.string().min(1)),
+  examples: z.array(characterExampleSchema).min(1),
+  jlptLevel: jlptLevelSchema,
+  pitchAccent: z.string().optional(),
+  tier: tierSchema.optional(),
+  sourceType: sourceTypeSchema,
+});
+
+export const sentenceExampleSchema = z.object({
+  segments: z.array(tokenSegmentSchema).min(1),
+  translation: bilingualTextSchema,
+  audio: audioSlotSchema.optional(),
+});
+
+export const vocabSchema = z.object({
+  id: z.string().min(1),
+  word: z.string().min(1),
+  reading: z.string().min(1),
+  romaji: z.string().min(1),
+  meaning: bilingualTextSchema,
+  partOfSpeech: z.enum([
+    "noun",
+    "godan-verb",
+    "ichidan-verb",
+    "irregular-verb",
+    "i-adjective",
+    "na-adjective",
+    "adverb",
+    "particle",
+    "expression",
+    "counter",
+  ]),
+  jlptLevel: jlptLevelSchema,
+  examples: z.array(sentenceExampleSchema).min(1),
+  audio: audioSlotSchema.optional(),
+  pitchAccent: z.string().optional(),
+  tier: tierSchema.optional(),
+  sourceType: sourceTypeSchema,
+});
+
+export const grammarSchema = z.object({
+  id: z.string().min(1),
+  pattern: z.string().min(1),
+  title: bilingualTextSchema,
+  explanation: bilingualTextSchema,
+  notes: bilingualTextSchema.optional(),
+  examples: z.array(sentenceExampleSchema).min(1),
+  jlptLevel: jlptLevelSchema,
+  tier: tierSchema.optional(),
+  sourceType: sourceTypeSchema,
+});
+
+export const quizOptionSchema = z.object({
+  id: z.string().min(1),
+  label: bilingualTextSchema,
+});
+
+export const quizQuestionSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum([
+    "reading",
+    "vocab",
+    "grammar",
+    "listening",
+    "kanji",
+    "situation",
+  ]),
+  prompt: bilingualTextSchema,
+  segments: z.array(tokenSegmentSchema).optional(),
+  options: z.array(quizOptionSchema).min(2),
+  answerOptionId: z.string().min(1),
+  explanation: bilingualTextSchema,
+  audio: audioSlotSchema.optional(),
+  refIds: z.array(z.string().min(1)).optional(),
+});
+
+export const dokkaiSchema = z.object({
+  id: z.string().min(1),
+  title: bilingualTextSchema,
+  segments: z.array(tokenSegmentSchema).min(1),
+  translation: bilingualTextSchema,
+  questions: z.array(quizQuestionSchema).min(1),
+  jlptLevel: jlptLevelSchema,
+  audio: audioSlotSchema.optional(),
+  tier: tierSchema.optional(),
+  sourceType: sourceTypeSchema,
+});
+
+export const examSectionSchema = z.object({
+  id: z.string().min(1),
+  title: bilingualTextSchema,
+  kind: z.enum([
+    "vocab-kanji",
+    "grammar-reading",
+    "script-vocab",
+    "conversation",
+    "reading",
+    "listening",
+    "workplace",
+  ]),
+  timeLimitSec: z.number().int().positive(),
+  allowFlag: z.boolean(),
+  questions: z.array(quizQuestionSchema).min(1),
+});
+
+export const examPackageSchema = z.object({
+  id: z.string().min(1),
+  examType: z.enum(["jlpt", "jft", "ssw"]),
+  sector: z.string().min(1).optional(),
+  title: bilingualTextSchema,
+  description: bilingualTextSchema,
+  scaleMax: z.number().positive(),
+  passingScore: z.number().nonnegative(),
+  passingSectionMin: z.number().nonnegative().optional(),
+  lockSectionBackNavigation: z.boolean(),
+  sections: z.array(examSectionSchema).min(1),
+  tier: tierSchema.optional(),
+  sourceType: z.literal("original"),
+});
+
+export const contentBundleSchema = z.object({
+  strokeOrderRefs: z.array(strokeOrderRefSchema),
+  kana: z.array(kanaSchema),
+  kanji: z.array(kanjiSchema),
+  vocab: z.array(vocabSchema),
+  grammar: z.array(grammarSchema),
+  dokkai: z.array(dokkaiSchema),
+  examPackages: z.array(examPackageSchema),
+});
+
+export type AudioSlot = z.infer<typeof audioSlotSchema>;
+export type TokenSegment = z.infer<typeof tokenSegmentSchema>;
+export type StrokeOrderRef = z.infer<typeof strokeOrderRefSchema>;
+export type KanaScript = z.infer<typeof kanaScriptSchema>;
+export type KanaCategory = z.infer<typeof kanaCategorySchema>;
+export type KanaRow = z.infer<typeof kanaRowSchema>;
+export type KanaCol = z.infer<typeof kanaColSchema>;
+export type CharacterExample = z.infer<typeof characterExampleSchema>;
+export type KanaEntry = z.infer<typeof kanaSchema>;
+export type KanjiEntry = z.infer<typeof kanjiSchema>;
+export type VocabEntry = z.infer<typeof vocabSchema>;
+export type GrammarEntry = z.infer<typeof grammarSchema>;
+export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
+export type DokkaiEntry = z.infer<typeof dokkaiSchema>;
+export type ExamSection = z.infer<typeof examSectionSchema>;
+export type ExamPackage = z.infer<typeof examPackageSchema>;
+export type ContentBundle = z.infer<typeof contentBundleSchema>;
