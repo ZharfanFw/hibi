@@ -1,0 +1,232 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  createBrowserStorageRepository,
+  createDefaultSnapshot,
+  type ProgressSnapshot,
+  type StorageError,
+  type ThemePreference,
+  type UserPreferences,
+} from "@/lib/storage";
+import type { Locale } from "@/lib/i18n";
+
+export type ProviderStatus = "loading" | "ready" | "error";
+
+interface AppPreferencesContextValue {
+  status: ProviderStatus;
+  snapshot: ProgressSnapshot;
+  preferences: UserPreferences;
+  error: StorageError | null;
+  toggleFurigana: () => void;
+  toggleRomaji: () => void;
+  cycleTheme: () => void;
+  setTheme: (theme: ThemePreference) => void;
+  syncLocale: (locale: Locale) => void;
+  retryLoad: () => void;
+  resetLocalData: () => void;
+}
+
+const AppPreferencesContext = createContext<AppPreferencesContextValue | null>(
+  null,
+);
+
+function applyThemeClass(theme: ThemePreference) {
+  if (typeof document === "undefined") return;
+  const prefersDark =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const shouldBeDark = theme === "dark" || (theme === "system" && prefersDark);
+  document.documentElement.classList.toggle("dark", shouldBeDark);
+}
+
+export function AppPreferencesProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<ProviderStatus>("loading");
+  const [snapshot, setSnapshot] = useState<ProgressSnapshot>(() =>
+    createDefaultSnapshot(),
+  );
+  const [error, setError] = useState<StorageError | null>(null);
+  const snapshotRef = useRef<ProgressSnapshot>(snapshot);
+
+  const statusRef = useRef<ProviderStatus>("loading");
+
+  useEffect(() => {
+    snapshotRef.current = snapshot;
+  }, [snapshot]);
+
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  const loadFromStorage = useCallback(() => {
+    const repo = createBrowserStorageRepository();
+    if (!repo) {
+      statusRef.current = "ready";
+      setStatus("ready");
+      return;
+    }
+
+    const result = repo.load();
+    if (result.ok) {
+      snapshotRef.current = result.data;
+      statusRef.current = "ready";
+      setSnapshot(result.data);
+      setError(null);
+      setStatus("ready");
+      applyThemeClass(result.data.preferences.theme);
+      return;
+    }
+
+    statusRef.current = "error";
+    setError(result.error);
+    setStatus("error");
+    applyThemeClass("system");
+  }, []);
+
+  useEffect(() => {
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    applyThemeClass(snapshot.preferences.theme);
+
+    if (snapshot.preferences.theme !== "system") return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const listener = () => applyThemeClass("system");
+    media.addEventListener("change", listener);
+    return () => media.removeEventListener("change", listener);
+  }, [snapshot.preferences.theme, status]);
+
+  const updatePreferences = useCallback(
+    (updater: (prev: UserPreferences) => Partial<UserPreferences>) => {
+      if (statusRef.current !== "ready") return;
+      const current = snapshotRef.current;
+      const next: ProgressSnapshot = {
+        ...current,
+        preferences: {
+          ...current.preferences,
+          ...updater(current.preferences),
+        },
+      };
+      snapshotRef.current = next;
+      setSnapshot(next);
+
+      const repo = createBrowserStorageRepository();
+      if (!repo) return;
+
+      const result = repo.save(next);
+      if (!result.ok) {
+        statusRef.current = "error";
+        setError(result.error);
+        setStatus("error");
+      }
+    },
+    [],
+  );
+
+  const toggleFurigana = useCallback(() => {
+    updatePreferences((prev) => ({ showFurigana: !prev.showFurigana }));
+  }, [updatePreferences]);
+
+  const toggleRomaji = useCallback(() => {
+    updatePreferences((prev) => ({ showRomaji: !prev.showRomaji }));
+  }, [updatePreferences]);
+
+  const setTheme = useCallback(
+    (theme: ThemePreference) => {
+      updatePreferences(() => ({ theme }));
+      applyThemeClass(theme);
+    },
+    [updatePreferences],
+  );
+
+  const cycleTheme = useCallback(() => {
+    const current = snapshotRef.current.preferences.theme;
+    const next: ThemePreference =
+      current === "light" ? "dark" : current === "dark" ? "system" : "light";
+    setTheme(next);
+  }, [setTheme]);
+
+  const syncLocale = useCallback(
+    (locale: Locale) => {
+      if (status !== "ready") return;
+      if (snapshotRef.current.preferences.locale === locale) return;
+      updatePreferences(() => ({ locale }));
+    },
+    [status, updatePreferences],
+  );
+
+  const retryLoad = useCallback(() => {
+    setStatus("loading");
+    loadFromStorage();
+  }, [loadFromStorage]);
+
+  const resetLocalData = useCallback(() => {
+    const repo = createBrowserStorageRepository();
+    if (!repo) return;
+    const result = repo.reset();
+    if (result.ok) {
+      setSnapshot(result.data);
+      setError(null);
+      setStatus("ready");
+      applyThemeClass(result.data.preferences.theme);
+      return;
+    }
+    setError(result.error);
+    setStatus("error");
+  }, []);
+
+  const value = useMemo<AppPreferencesContextValue>(
+    () => ({
+      status,
+      snapshot,
+      preferences: snapshot.preferences,
+      error,
+      toggleFurigana,
+      toggleRomaji,
+      cycleTheme,
+      setTheme,
+      syncLocale,
+      retryLoad,
+      resetLocalData,
+    }),
+    [
+      cycleTheme,
+      error,
+      resetLocalData,
+      retryLoad,
+      setTheme,
+      snapshot,
+      status,
+      syncLocale,
+      toggleFurigana,
+      toggleRomaji,
+    ],
+  );
+
+  return (
+    <AppPreferencesContext.Provider value={value}>
+      {children}
+    </AppPreferencesContext.Provider>
+  );
+}
+
+export function useAppPreferences(): AppPreferencesContextValue {
+  const ctx = useContext(AppPreferencesContext);
+  if (!ctx) {
+    throw new Error(
+      "useAppPreferences must be used within AppPreferencesProvider",
+    );
+  }
+  return ctx;
+}
