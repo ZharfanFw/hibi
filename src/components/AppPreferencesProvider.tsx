@@ -11,9 +11,20 @@ import {
   type ReactNode,
 } from "react";
 import {
+  mergeProgressSnapshots,
+  type ImportMode,
+} from "@/lib/backup";
+import {
+  applyLearningStatus,
+  applySrsReview,
+  toggleBookmarkItem,
+  type SrsRating,
+} from "@/lib/srs";
+import {
   applyWrongAnswer,
   createBrowserStorageRepository,
   createDefaultSnapshot,
+  type LearningStatus,
   type ProgressSnapshot,
   type StorageError,
   type ThemePreference,
@@ -34,6 +45,13 @@ interface AppPreferencesContextValue {
   cycleTheme: () => void;
   setTheme: (theme: ThemePreference) => void;
   syncLocale: (locale: Locale) => void;
+  setLearningStatus: (itemId: string, nextStatus: LearningStatus) => boolean;
+  toggleBookmark: (itemId: string) => boolean;
+  submitSrsReview: (itemId: string, rating: SrsRating) => boolean;
+  importProgressSnapshot: (
+    incoming: ProgressSnapshot,
+    mode: ImportMode,
+  ) => boolean;
   recordWrongAnswer: (questionId: string, source: WrongAnswerSource) => boolean;
   retryLoad: () => void;
   resetLocalData: () => void;
@@ -169,29 +187,76 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [status, updatePreferences],
   );
 
+  const persistSnapshot = useCallback((next: ProgressSnapshot): boolean => {
+    const repo = createBrowserStorageRepository();
+    if (!repo) {
+      snapshotRef.current = next;
+      setSnapshot(next);
+      return true;
+    }
+
+    const result = repo.save(next);
+    if (!result.ok) {
+      statusRef.current = "error";
+      setError(result.error);
+      setStatus("error");
+      return false;
+    }
+    snapshotRef.current = result.data;
+    setSnapshot(result.data);
+    return true;
+  }, []);
+
+  const setLearningStatus = useCallback(
+    (itemId: string, nextStatus: LearningStatus): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = applyLearningStatus(snapshotRef.current, itemId, nextStatus);
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const toggleBookmark = useCallback(
+    (itemId: string): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = toggleBookmarkItem(snapshotRef.current, itemId);
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const submitSrsReview = useCallback(
+    (itemId: string, rating: SrsRating): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = applySrsReview(snapshotRef.current, itemId, rating);
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const importProgressSnapshot = useCallback(
+    (incoming: ProgressSnapshot, mode: ImportMode): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next =
+        mode === "merge"
+          ? mergeProgressSnapshots(snapshotRef.current, incoming)
+          : incoming;
+      const ok = persistSnapshot(next);
+      if (ok) {
+        applyThemeClass(next.preferences.theme);
+      }
+      return ok;
+    },
+    [persistSnapshot],
+  );
+
   const recordWrongAnswer = useCallback(
     (questionId: string, source: WrongAnswerSource): boolean => {
       if (statusRef.current !== "ready") return false;
       const next = applyWrongAnswer(snapshotRef.current, questionId, source);
-      const repo = createBrowserStorageRepository();
-      if (!repo) {
-        snapshotRef.current = next;
-        setSnapshot(next);
-        return true;
-      }
-
-      const result = repo.save(next);
-      if (!result.ok) {
-        statusRef.current = "error";
-        setError(result.error);
-        setStatus("error");
-        return false;
-      }
-      snapshotRef.current = result.data;
-      setSnapshot(result.data);
-      return true;
+      return persistSnapshot(next);
     },
-    [],
+    [persistSnapshot],
   );
 
   const retryLoad = useCallback(() => {
@@ -225,6 +290,10 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       cycleTheme,
       setTheme,
       syncLocale,
+      setLearningStatus,
+      toggleBookmark,
+      submitSrsReview,
+      importProgressSnapshot,
       recordWrongAnswer,
       retryLoad,
       resetLocalData,
@@ -232,13 +301,17 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [
       cycleTheme,
       error,
+      importProgressSnapshot,
       recordWrongAnswer,
       resetLocalData,
       retryLoad,
+      setLearningStatus,
       setTheme,
       snapshot,
       status,
+      submitSrsReview,
       syncLocale,
+      toggleBookmark,
       toggleFurigana,
       toggleRomaji,
     ],

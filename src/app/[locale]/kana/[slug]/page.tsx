@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { AudioSlot } from "@/components/AudioSlot";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { KanaRomajiText } from "@/components/KanaRomajiText";
+import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { StrokeOrderViewer } from "@/components/StrokeOrderViewer";
 import { APP_CONFIG } from "@/config/app";
 import {
@@ -144,6 +145,7 @@ export default async function KanaDetailPage({
         </div>
 
         <div className="space-y-5 lg:col-span-6">
+          <LearningStatusControls itemId={entry.id} locale={locale} />
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
               <div className="flex items-baseline gap-4">

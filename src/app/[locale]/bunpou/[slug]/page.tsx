@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Info } from "lucide-react";
 import { AnnotatedText } from "@/components/AnnotatedText";
 import { BilingualCopy } from "@/components/BilingualCopy";
+import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { GRAMMAR_N5, getGrammarBySlug, getGrammarSlug } from "@/data/grammar-n5";
@@ -90,6 +91,8 @@ export default async function BunpouDetailPage({
           </span>
         </div>
       </div>
+
+      <LearningStatusControls itemId={entry.id} locale={locale} />
 
       <article className="space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <header className="space-y-2 border-b border-border pb-5">

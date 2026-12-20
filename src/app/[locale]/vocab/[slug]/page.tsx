@@ -6,6 +6,7 @@ import { AnnotatedText } from "@/components/AnnotatedText";
 import { AudioSlot } from "@/components/AudioSlot";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { ConjugationTableCard } from "@/components/ConjugationTableCard";
+import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { VocabHeaderTerm } from "@/components/VocabHeaderTerm";
 import { APP_CONFIG } from "@/config/app";
 import { VOCAB_N5, getVocabBySlug, getVocabSlug } from "@/data/vocab-n5";
@@ -89,6 +90,8 @@ export default async function VocabDetailPage({
           </span>
         </div>
       </div>
+
+      <LearningStatusControls itemId={entry.id} locale={locale} />
 
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-border pb-5">

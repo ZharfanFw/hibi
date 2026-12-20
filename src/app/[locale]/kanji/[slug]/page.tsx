@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { AnnotatedText } from "@/components/AnnotatedText";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { KanaRomajiText } from "@/components/KanaRomajiText";
+import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { StrokeOrderViewer } from "@/components/StrokeOrderViewer";
 import { APP_CONFIG } from "@/config/app";
 import { KANJI_N5, getKanjiBySlug, getKanjiSlug } from "@/data/kanji-n5";
@@ -103,6 +104,7 @@ export default async function KanjiDetailPage({
         </div>
 
         <div className="space-y-5 lg:col-span-6">
+          <LearningStatusControls itemId={entry.id} locale={locale} />
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-5 border-b border-border pb-5">
               <h1 className="jp-text text-7xl font-medium leading-none text-ink">

@@ -1,8 +1,10 @@
 "use client";
 
-import { HardDrive } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, HardDrive } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { getDueCardIds } from "@/lib/srs";
 import { useAppPreferences } from "./AppPreferencesProvider";
 
 export function LocalProgressCard({ locale }: { locale: Locale }) {
@@ -38,6 +40,7 @@ export function LocalProgressCard({ locale }: { locale: Locale }) {
 
   const learningCount = Object.keys(snapshot.learningStates).length;
   const srsCount = Object.keys(snapshot.srsCards).length;
+  const dueCount = getDueCardIds(snapshot.srsCards).length;
   const attemptCount = snapshot.examAttempts.length;
   const wrongCount = Object.values(snapshot.wrongAnswers).filter(
     (entry) => !entry.resolved,
@@ -71,6 +74,27 @@ export function LocalProgressCard({ locale }: { locale: Locale }) {
           <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
             {messages.home.storageSummaryBody}
           </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/${locale}/review`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+          >
+            {messages.review.title}
+            {dueCount > 0 ? (
+              <span className="tabular-nums rounded bg-accent-ink/20 px-1.5 py-0.5 text-[11px]">
+                {dueCount}
+              </span>
+            ) : null}
+          </Link>
+          <Link
+            href={`/${locale}/progress`}
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border-strong bg-canvas px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+          >
+            {messages.nav.progress}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </div>
 

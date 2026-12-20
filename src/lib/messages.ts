@@ -4,6 +4,7 @@ export interface UiMessages {
   nav: {
     kana: string;
     n5: string;
+    progress: string;
     roadmap: string;
     licenses: string;
     primaryLabel: string;
@@ -326,6 +327,91 @@ export interface UiMessages {
     resultsCountLabel: string;
     keyboardHint: string;
   };
+  learning: {
+    statusLabel: string;
+    statusNew: string;
+    statusLearning: string;
+    statusMastered: string;
+    bookmarkAdd: string;
+    bookmarkSaved: string;
+    srsDueNow: string;
+    srsNextReviewPrefix: string;
+    srsQueueLink: string;
+    saveError: string;
+  };
+  review: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToProgress: string;
+    dueCountLabel: string;
+    completedCountLabel: string;
+    loadingTitle: string;
+    emptyTitle: string;
+    emptyBody: string;
+    addStarterButton: string;
+    exploreN5Button: string;
+    exploreKanaButton: string;
+    frontLabel: string;
+    backLabel: string;
+    showAnswer: string;
+    openDetail: string;
+    ratePrompt: string;
+    ratingAgain: string;
+    ratingHard: string;
+    ratingGood: string;
+    ratingEasy: string;
+    keyboardHint: string;
+    cardMetaRepetitions: string;
+    cardMetaEase: string;
+    cardMetaLapses: string;
+    kindKana: string;
+    kindKanji: string;
+    kindVocab: string;
+    kindGrammar: string;
+  };
+  progress: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    openReview: string;
+    dueTodayBadge: string;
+    statMastered: string;
+    statLearning: string;
+    statDueToday: string;
+    statBookmarks: string;
+    statWrongBank: string;
+    statExamAttempts: string;
+    bookmarksTitle: string;
+    bookmarksEmpty: string;
+    removeBookmark: string;
+    trackedTitle: string;
+    trackedEmpty: string;
+    backupTitle: string;
+    backupSubtitle: string;
+    exportButton: string;
+    exportSuccess: string;
+    importButton: string;
+    importHelp: string;
+    importErrorCorrupt: string;
+    importErrorVersion: string;
+    importErrorSchema: string;
+    importErrorRead: string;
+    confirmTitle: string;
+    confirmBody: string;
+    confirmExportedAt: string;
+    confirmLearning: string;
+    confirmSrs: string;
+    confirmWrong: string;
+    confirmExams: string;
+    confirmBookmarks: string;
+    confirmMerge: string;
+    confirmReplace: string;
+    confirmCancel: string;
+    importSuccessMerge: string;
+    importSuccessReplace: string;
+    openDetail: string;
+  };
   footer: {
     disclaimer: string;
     licenseLink: string;
@@ -337,6 +423,7 @@ const ID_MESSAGES: UiMessages = {
   nav: {
     kana: "Kana",
     n5: "N5",
+    progress: "Progres",
     roadmap: "Peta Materi",
     licenses: "Sumber & Lisensi",
     primaryLabel: "Navigasi utama",
@@ -686,6 +773,95 @@ const ID_MESSAGES: UiMessages = {
     resultsCountLabel: "hasil",
     keyboardHint: "↑↓ navigasi · Enter buka · Esc tutup",
   },
+  learning: {
+    statusLabel: "Status belajar",
+    statusNew: "Belum",
+    statusLearning: "Belajar",
+    statusMastered: "Hafal",
+    bookmarkAdd: "Bookmark",
+    bookmarkSaved: "Tersimpan",
+    srsDueNow: "Jatuh tempo hari ini",
+    srsNextReviewPrefix: "Review berikutnya:",
+    srsQueueLink: "Buka Review hari ini",
+    saveError: "Gagal menyimpan status ke browser.",
+  },
+  review: {
+    eyebrow: "Spaced Repetition (SM-2)",
+    title: "Review hari ini",
+    subtitle:
+      "Latih kartu yang sudah jatuh tempo menggunakan algoritma SM-2. Seluruh jadwal tersimpan lokal di perangkat ini tanpa perlu akun.",
+    backToProgress: "Kembali ke Progres",
+    dueCountLabel: "tersisa hari ini",
+    completedCountLabel: "selesai sesi ini",
+    loadingTitle: "Memuat antrean review…",
+    emptyTitle: "Semua review hari ini sudah selesai",
+    emptyBody:
+      "Belum ada kartu yang jatuh tempo saat ini. Tandai item Kana, Kanji, Kosakata, atau Bunpou sebagai Belajar untuk menambahkannya ke antrean, atau muat paket pemula.",
+    addStarterButton: "Muat 12 kartu pemula",
+    exploreN5Button: "Jelajahi N5",
+    exploreKanaButton: "Jelajahi Kana",
+    frontLabel: "Kartu depan",
+    backLabel: "Jawaban",
+    showAnswer: "Lihat jawaban",
+    openDetail: "Buka detail",
+    ratePrompt: "Seberapa mudah Anda mengingat kartu ini?",
+    ratingAgain: "Again",
+    ratingHard: "Hard",
+    ratingGood: "Good",
+    ratingEasy: "Easy",
+    keyboardHint: "Pintasan: Space membalik kartu · 1–4 memberi penilaian SRS.",
+    cardMetaRepetitions: "Rep",
+    cardMetaEase: "EF",
+    cardMetaLapses: "Lapse",
+    kindKana: "Kana",
+    kindKanji: "Kanji",
+    kindVocab: "Kosakata",
+    kindGrammar: "Bunpou",
+  },
+  progress: {
+    eyebrow: "Penyimpanan lokal",
+    title: "Progres Belajar & Backup",
+    subtitle:
+      "Pantau status hafalan Kana, Kanji, Kosakata, dan Bunpou, jalankan review harian SM-2, serta ekspor atau impor backup JSON untuk pindah perangkat.",
+    openReview: "Mulai Review hari ini",
+    dueTodayBadge: "jatuh tempo",
+    statMastered: "Hafal",
+    statLearning: "Belajar",
+    statDueToday: "Review hari ini",
+    statBookmarks: "Bookmark",
+    statWrongBank: "Soal salah",
+    statExamAttempts: "Simulasi",
+    bookmarksTitle: "Item yang Di-bookmark",
+    bookmarksEmpty: "Belum ada item yang di-bookmark. Ketuk tombol Bookmark di halaman detail materi.",
+    removeBookmark: "Hapus bookmark",
+    trackedTitle: "Item yang Dilacak",
+    trackedEmpty: "Belum ada item yang ditandai Belajar atau Hafal.",
+    backupTitle: "Backup & Restore JSON",
+    backupSubtitle:
+      "Unduh seluruh snapshot progres (status belajar, kartu SRS, soal salah, riwayat simulasi, bookmark, dan preferensi) ke satu file JSON.",
+    exportButton: "Export JSON",
+    exportSuccess: "File backup JSON berhasil diunduh.",
+    importButton: "Import JSON",
+    importHelp: "File backup akan divalidasi secara ketat sebelum meminta konfirmasi.",
+    importErrorCorrupt: "File tidak dapat dibaca karena bukan JSON yang valid.",
+    importErrorVersion: "Versi skema backup tidak kompatibel dengan versi Hibi saat ini.",
+    importErrorSchema: "Struktur file backup tidak sesuai dengan skema progres Hibi.",
+    importErrorRead: "Gagal membaca isi file yang dipilih.",
+    confirmTitle: "Konfirmasi Import Backup",
+    confirmBody: "Pilih cara menerapkan data backup ini ke penyimpanan lokal perangkat Anda:",
+    confirmExportedAt: "Waktu export",
+    confirmLearning: "Status belajar",
+    confirmSrs: "Kartu SRS",
+    confirmWrong: "Soal salah",
+    confirmExams: "Riwayat simulasi",
+    confirmBookmarks: "Bookmark",
+    confirmMerge: "Gabungkan (Merge)",
+    confirmReplace: "Timpa Semua (Replace)",
+    confirmCancel: "Batal",
+    importSuccessMerge: "Backup berhasil digabungkan dengan data lokal.",
+    importSuccessReplace: "Data lokal berhasil diganti dengan isi backup.",
+    openDetail: "Buka",
+  },
   footer: {
     disclaimer:
       "Seluruh simulasi JLPT, JFT-Basic, dan SSW merupakan soal latihan orisinal dengan skor estimasi lokal, bukan materi atau skor resmi.",
@@ -698,6 +874,7 @@ const EN_MESSAGES: UiMessages = {
   nav: {
     kana: "Kana",
     n5: "N5",
+    progress: "Progress",
     roadmap: "Roadmap",
     licenses: "Sources & Licenses",
     primaryLabel: "Primary navigation",
@@ -1046,6 +1223,95 @@ const EN_MESSAGES: UiMessages = {
     resultsLabel: "Search results",
     resultsCountLabel: "results",
     keyboardHint: "↑↓ navigate · Enter open · Esc close",
+  },
+  learning: {
+    statusLabel: "Study status",
+    statusNew: "New",
+    statusLearning: "Learning",
+    statusMastered: "Mastered",
+    bookmarkAdd: "Bookmark",
+    bookmarkSaved: "Bookmarked",
+    srsDueNow: "Due today",
+    srsNextReviewPrefix: "Next review:",
+    srsQueueLink: "Open Review today",
+    saveError: "Could not save status to browser storage.",
+  },
+  review: {
+    eyebrow: "Spaced Repetition (SM-2)",
+    title: "Review today",
+    subtitle:
+      "Practice cards that are currently due using the SM-2 algorithm. All schedules stay locally in your browser with no account required.",
+    backToProgress: "Back to Progress",
+    dueCountLabel: "due today",
+    completedCountLabel: "reviewed this session",
+    loadingTitle: "Loading review queue…",
+    emptyTitle: "You are all caught up",
+    emptyBody:
+      "No cards are due right now. Mark any Kana, Kanji, Vocabulary, or Grammar item as Learning to add it to your queue, or load a starter deck.",
+    addStarterButton: "Load 12 starter cards",
+    exploreN5Button: "Explore N5",
+    exploreKanaButton: "Explore Kana",
+    frontLabel: "Card front",
+    backLabel: "Answer",
+    showAnswer: "Show answer",
+    openDetail: "Open detail",
+    ratePrompt: "How well did you recall this card?",
+    ratingAgain: "Again",
+    ratingHard: "Hard",
+    ratingGood: "Good",
+    ratingEasy: "Easy",
+    keyboardHint: "Shortcuts: Space flips the card · 1–4 submits SRS rating.",
+    cardMetaRepetitions: "Rep",
+    cardMetaEase: "EF",
+    cardMetaLapses: "Lapses",
+    kindKana: "Kana",
+    kindKanji: "Kanji",
+    kindVocab: "Vocab",
+    kindGrammar: "Bunpou",
+  },
+  progress: {
+    eyebrow: "Local storage",
+    title: "Study Progress & Backup",
+    subtitle:
+      "Track Kana, Kanji, Vocabulary, and Grammar mastery, run daily SM-2 reviews, and export or import JSON backups to move between devices.",
+    openReview: "Start Review today",
+    dueTodayBadge: "due",
+    statMastered: "Mastered",
+    statLearning: "Learning",
+    statDueToday: "Due today",
+    statBookmarks: "Bookmarks",
+    statWrongBank: "Wrong bank",
+    statExamAttempts: "Exams",
+    bookmarksTitle: "Bookmarked Items",
+    bookmarksEmpty: "No bookmarked items yet. Tap Bookmark on any study detail page.",
+    removeBookmark: "Remove bookmark",
+    trackedTitle: "Tracked Items",
+    trackedEmpty: "No items marked as Learning or Mastered yet.",
+    backupTitle: "JSON Backup & Restore",
+    backupSubtitle:
+      "Download your complete progress snapshot (learning states, SRS cards, wrong answers, exam history, bookmarks, and preferences) as a single JSON file.",
+    exportButton: "Export JSON",
+    exportSuccess: "Backup JSON file downloaded.",
+    importButton: "Import JSON",
+    importHelp: "Backup files are strictly validated before asking for confirmation.",
+    importErrorCorrupt: "This file could not be parsed as valid JSON.",
+    importErrorVersion: "Backup schema version is incompatible with this version of Hibi.",
+    importErrorSchema: "Backup file structure does not match Hibi's progress schema.",
+    importErrorRead: "Failed to read the selected file.",
+    confirmTitle: "Confirm Backup Import",
+    confirmBody: "Choose how to apply this backup to your local device storage:",
+    confirmExportedAt: "Exported at",
+    confirmLearning: "Learning states",
+    confirmSrs: "SRS cards",
+    confirmWrong: "Wrong answers",
+    confirmExams: "Exam attempts",
+    confirmBookmarks: "Bookmarks",
+    confirmMerge: "Merge",
+    confirmReplace: "Replace All",
+    confirmCancel: "Cancel",
+    importSuccessMerge: "Backup merged with your local progress.",
+    importSuccessReplace: "Local progress replaced with backup data.",
+    openDetail: "Open",
   },
   footer: {
     disclaimer:
