@@ -2,6 +2,7 @@ import { ALL_KANA } from "@/data/kana";
 import { KANJI_N5 } from "@/data/kanji-n5";
 import { VOCAB_N5 } from "@/data/vocab-n5";
 import { GRAMMAR_N5 } from "@/data/grammar-n5";
+import { N5_UNITS } from "@/data/units-n5";
 import { resolveContentHref } from "./content/routes";
 import type { BilingualText, Locale } from "./i18n";
 
@@ -89,4 +90,14 @@ export function getStarterStudyItemIds(): string[] {
     ...VOCAB_N5.slice(0, 4).map((v) => v.id),
     ...GRAMMAR_N5.slice(0, 2).map((g) => g.id),
   ];
+}
+
+export function getUnitStudyItemIds(unitId: string): ReadonlySet<string> {
+  const unit = N5_UNITS.find((u) => u.id === unitId);
+  if (!unit) return new Set();
+  return new Set([...unit.kanjiIds, ...unit.vocabIds, ...unit.grammarIds]);
+}
+
+export function findOrphanStudyItemIds(ids: readonly string[]): string[] {
+  return ids.filter((id) => !STUDY_ITEM_MAP.has(id));
 }

@@ -5,15 +5,18 @@ import {
   applyExamAttempt,
   autoAdvanceIfExpired,
   createExamSession,
+  filterSectionQuestionsForReview,
   getFlaggedQuestionIndexes,
   getRemainingSeconds,
   goToNextFlaggedQuestion,
   goToNextSection,
   goToPreviousSection,
   goToQuestion,
+  goToSection,
   isSectionExpired,
   openSectionReview,
   prepareExamSections,
+  restoreExamSessionState,
   scoreExamSession,
   selectExamAnswer,
   startExamSession,
@@ -622,5 +625,84 @@ describe("exam-engine", () => {
       result.completedAt,
     );
     expect(updated.examAttempts[0].examType).toBe("ssw");
+  });
+
+  it("jumps sections via goToSection while keeping JLPT backward navigation locked", () => {
+    const pkg = makeTestJlptPackage();
+    const startMs = 1_700_000_000_000;
+
+    let examSession = startExamSession(createExamSession(pkg, "exam"), startMs);
+    examSession = goToSection(examSession, 1, startMs + 1000);
+    expect(examSession.sectionIndex).toBe(1);
+    expect(examSession.questionIndex).toBe(0);
+    expect(examSession.sectionEndsAtMs).toBe(
+      startMs + 1000 + pkg.sections[1].timeLimitSec * 1000,
+    );
+
+    // Locked back navigation prevents jumping backward in exam mode
+    const blockedBack = goToSection(examSession, 0, startMs + 2000);
+    expect(blockedBack.sectionIndex).toBe(1);
+
+    // Practice mode allows jumping backward freely
+    let practiceSession = startExamSession(
+      createExamSession(pkg, "practice"),
+      startMs,
+    );
+    practiceSession = goToSection(practiceSession, 1, startMs + 1000);
+    expect(practiceSession.sectionIndex).toBe(1);
+    practiceSession = goToSection(practiceSession, 0, startMs + 2000);
+    expect(practiceSession.sectionIndex).toBe(0);
+  });
+
+  it("restores saved session state safely and auto-advances expired sections", () => {
+    const pkg = makeTestJlptPackage();
+    const startMs = 1_700_000_000_000;
+    const session = startExamSession(createExamSession(pkg, "exam"), startMs);
+    const serialized = JSON.stringify(session);
+
+    expect(restoreExamSessionState(null, pkg.id, startMs)).toBeNull();
+    expect(restoreExamSessionState("{bad json", pkg.id, startMs)).toBeNull();
+    expect(restoreExamSessionState(serialized, "other-pkg", startMs)).toBeNull();
+
+    const restoredActive = restoreExamSessionState(
+      serialized,
+      pkg.id,
+      startMs + 5000,
+    );
+    expect(restoredActive?.sectionIndex).toBe(0);
+    expect(restoredActive?.stage).toBe("in-section");
+
+    const expiredMs = startMs + pkg.sections[0].timeLimitSec * 1000 + 1000;
+    const restoredExpired = restoreExamSessionState(serialized, pkg.id, expiredMs);
+    expect(restoredExpired?.sectionIndex).toBe(1);
+
+    const submitted = JSON.stringify(
+      submitExamSession(session, "2026-12-20T09:00:00.000Z"),
+    );
+    expect(restoreExamSessionState(submitted, pkg.id, startMs)).toBeNull();
+  });
+
+  it("filters result review questions to wrong or unanswered items", () => {
+    const pkg = makeTestJlptPackage();
+    const startMs = 1_700_000_000_000;
+    let session = startExamSession(createExamSession(pkg, "practice"), startMs);
+    const sec0 = session.sections[0];
+    const q0 = sec0.questions[0];
+    const q1 = sec0.questions[1];
+
+    session = selectExamAnswer(session, q0.id, q0.answerOptionId, startMs + 100);
+    const wrongOpt = q1.options.find((o) => o.id !== q1.answerOptionId)!;
+    session = selectExamAnswer(session, q1.id, wrongOpt.id, startMs + 200);
+    session = submitExamSession(session, "2026-12-20T09:00:00.000Z");
+
+    const allItems = filterSectionQuestionsForReview(sec0, session.answers, "all");
+    expect(allItems.map((i) => i.question.id)).toEqual(
+      sec0.questions.map((q) => q.id),
+    );
+
+    const wrongOnly = filterSectionQuestionsForReview(sec0, session.answers, "wrong");
+    expect(wrongOnly.map((i) => i.question.id)).not.toContain(q0.id);
+    expect(wrongOnly.map((i) => i.question.id)).toContain(q1.id);
+    expect(wrongOnly.find((i) => i.question.id === q1.id)?.originalIndex).toBe(1);
   });
 });

@@ -9,6 +9,7 @@ import {
   getWrongAnswerQuestionCatalog,
   removeWrongAnswer,
   resolveWrongAnswer,
+  restoreWrongAnswer,
 } from "./wrong-answer-bank";
 
 describe("wrong-answer bank domain", () => {
@@ -188,5 +189,21 @@ describe("wrong-answer bank domain", () => {
     expect(meta.source).toBe("unit");
     expect(meta.question.id).toBe(question.id);
     expect(meta.parentHrefSuffix).toBe(`/learn/${unit.slug}`);
+  });
+
+  it("restores a removed wrong-answer entry cleanly for undo", () => {
+    let snapshot = createDefaultSnapshot();
+    snapshot = applyWrongAnswer(
+      snapshot,
+      "u1-mc-1",
+      "unit",
+      "2026-12-20T10:00:00.000Z",
+    );
+    const removedEntry = snapshot.wrongAnswers["u1-mc-1"];
+    const afterRemove = removeWrongAnswer(snapshot, "u1-mc-1");
+    expect(afterRemove.wrongAnswers["u1-mc-1"]).toBeUndefined();
+
+    const restored = restoreWrongAnswer(afterRemove, removedEntry);
+    expect(restored.wrongAnswers["u1-mc-1"]).toEqual(removedEntry);
   });
 });

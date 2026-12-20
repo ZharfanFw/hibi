@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { CheckCircle2, History, VolumeX, XCircle } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { useAppPreferences } from "./AppPreferencesProvider";
+
+const HISTORY_PAGE_SIZE = 10;
 
 export function ExamAttemptHistory({
   locale,
@@ -15,6 +18,7 @@ export function ExamAttemptHistory({
   const messages = getMessages(locale).exams;
   const controlMessages = getMessages(locale).controls;
   const { status, snapshot } = useAppPreferences();
+  const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
 
   if (status === "loading") {
     return (
@@ -60,8 +64,9 @@ export function ExamAttemptHistory({
           {messages.historyEmpty}
         </p>
       ) : (
-        <ul className="mt-4 space-y-2.5">
-          {attempts.slice(0, 10).map((attempt) => {
+        <>
+          <ul className="mt-4 space-y-2.5">
+            {attempts.slice(0, visibleCount).map((attempt) => {
             const dateLabel = new Date(attempt.completedAt).toLocaleString(
               locale === "id" ? "id-ID" : "en-US",
               {
@@ -121,7 +126,21 @@ export function ExamAttemptHistory({
               </li>
             );
           })}
-        </ul>
+          </ul>
+          {attempts.length > visibleCount ? (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount((prev) => prev + HISTORY_PAGE_SIZE)
+                }
+                className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+              >
+                {messages.showMoreHistory} ({attempts.length - visibleCount})
+              </button>
+            </div>
+          ) : null}
+        </>
       )}
     </section>
   );

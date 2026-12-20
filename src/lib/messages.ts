@@ -476,6 +476,25 @@ export interface UiMessages {
     kindKanji: string;
     kindVocab: string;
     kindGrammar: string;
+    filterKindLabel: string;
+    filterKindAll: string;
+    filterUnitLabel: string;
+    filterUnitAll: string;
+    directionLabel: string;
+    directionJpToMeaning: string;
+    directionMeaningToJp: string;
+    cramModeLabel: string;
+    cramModeHint: string;
+    cramCountLabel: string;
+    undoButton: string;
+    undoDoneLabel: string;
+    starterPreviewTitle: string;
+    starterPreviewBody: string;
+    starterConfirmButton: string;
+    starterCancelButton: string;
+    filteredEmptyTitle: string;
+    filteredEmptyBody: string;
+    resetFiltersButton: string;
   };
   progress: {
     eyebrow: string;
@@ -532,6 +551,13 @@ export interface UiMessages {
     importSuccessMerge: string;
     importSuccessReplace: string;
     openDetail: string;
+    showMore: string;
+    showingCountPrefix: string;
+    toggleToMastered: string;
+    toggleToLearning: string;
+    resetItemStatus: string;
+    orphanNoticeTitle: string;
+    orphanNoticeBody: string;
   };
   exams: {
     eyebrow: string;
@@ -609,6 +635,13 @@ export interface UiMessages {
     historyEmpty: string;
     historyModePractice: string;
     historyModeExam: string;
+    restoringSession: string;
+    questionJumperLabel: string;
+    filterReviewAll: string;
+    filterReviewWrong: string;
+    filterReviewWrongEmpty: string;
+    openWrongBank: string;
+    showMoreHistory: string;
   };
   wrongBank: {
     eyebrow: string;
@@ -656,6 +689,7 @@ export interface UiMessages {
     drillRemainingCount: string;
     drillBackToBank: string;
     openBankLink: string;
+    undoRemoveButton: string;
   };
   footer: {
     disclaimer: string;
@@ -1279,6 +1313,27 @@ const ID_MESSAGES: UiMessages = {
     kindKanji: "Kanji",
     kindVocab: "Kosakata",
     kindGrammar: "Bunpou",
+    filterKindLabel: "Jenis kartu",
+    filterKindAll: "Semua",
+    filterUnitLabel: "Unit N5",
+    filterUnitAll: "Semua unit",
+    directionLabel: "Sisi depan",
+    directionJpToMeaning: "JP → Arti",
+    directionMeaningToJp: "Arti → JP",
+    cramModeLabel: "Mode cram",
+    cramModeHint: "Latih kartu tanpa mengubah jadwal SM-2.",
+    cramCountLabel: "tersisa di mode cram",
+    undoButton: "Undo terakhir",
+    undoDoneLabel: "Penilaian terakhir dibatalkan.",
+    starterPreviewTitle: "Pratinjau paket pemula",
+    starterPreviewBody:
+      "Berikut kartu yang akan ditambahkan ke status Belajar & antrean review SM-2 Anda:",
+    starterConfirmButton: "Tambahkan ke antrean",
+    starterCancelButton: "Batal",
+    filteredEmptyTitle: "Tidak ada kartu yang cocok dengan filter",
+    filteredEmptyBody:
+      "Ubah filter jenis kartu atau Unit N5, atau aktifkan mode cram untuk melatih kartu yang belum jatuh tempo.",
+    resetFiltersButton: "Reset filter",
   },
   progress: {
     eyebrow: "Penyimpanan lokal",
@@ -1339,6 +1394,14 @@ const ID_MESSAGES: UiMessages = {
     importSuccessMerge: "Backup berhasil digabungkan dengan data lokal.",
     importSuccessReplace: "Data lokal berhasil diganti dengan isi backup.",
     openDetail: "Buka",
+    showMore: "Tampilkan lebih banyak",
+    showingCountPrefix: "Menampilkan",
+    toggleToMastered: "Tandai Hafal",
+    toggleToLearning: "Ubah ke Belajar",
+    resetItemStatus: "Reset",
+    orphanNoticeTitle: "Catatan ID lama",
+    orphanNoticeBody:
+      "Sebagian ID tersimpan tidak lagi ditemukan di bundle materi saat ini. Anda tetap dapat mengekspor backup atau menghapusnya.",
   },
   exams: {
     eyebrow: "Simulasi Ujian Orisinal",
@@ -1429,6 +1492,13 @@ const ID_MESSAGES: UiMessages = {
       "Belum ada riwayat simulasi tersimpan. Mulai paket mini JLPT N5, JFT-Basic, atau SSW di atas untuk mencatat percobaan pertama Anda.",
     historyModePractice: "Latihan",
     historyModeExam: "Ujian",
+    restoringSession: "Memulihkan sesi simulasi…",
+    questionJumperLabel: "Lompat ke nomor soal",
+    filterReviewAll: "Semua",
+    filterReviewWrong: "Hanya yang salah",
+    filterReviewWrongEmpty: "Tidak ada jawaban salah pada seksi ini.",
+    openWrongBank: "Buka Bank Soal Salah",
+    showMoreHistory: "Tampilkan lebih banyak",
   },
   wrongBank: {
     eyebrow: "Latihan Ulang Terarah",
@@ -1465,14 +1535,14 @@ const ID_MESSAGES: UiMessages = {
     showAllFilter: "Tampilkan Semua",
     drillTitle: "Sesi Latihan Ulang Terarah",
     drillProgress: "Soal",
-    drillKeyboardHint: "Shortcut keyboard: tekan 1–4 untuk memilih jawaban.",
+    drillKeyboardHint: "Shortcut keyboard: tekan 1–4 untuk memilih jawaban · Enter untuk lanjut.",
     drillExit: "Kembali ke daftar",
     drillCorrectLabel: "Benar!",
     drillIncorrectLabel: "Belum tepat",
     drillClearedBadge: "Selesai · keluar dari antrean aktif",
     drillKeptBadge: "Tetap di antrean aktif · penghitung kesalahan bertambah",
     drillExplanationLabel: "Pembahasan",
-    drillNext: "Soal Berikutnya",
+    drillNext: "Berikutnya",
     drillFinish: "Selesaikan Sesi",
     drillCompleteTitle: "Sesi latihan ulang selesai",
     drillCompleteBody:
@@ -1481,6 +1551,7 @@ const ID_MESSAGES: UiMessages = {
     drillRemainingCount: "Masih di antrean aktif",
     drillBackToBank: "Kembali ke Bank Soal Salah",
     openBankLink: "Bank Soal Salah",
+    undoRemoveButton: "Urungkan",
   },
   footer: {
     disclaimer:
@@ -2123,6 +2194,27 @@ const EN_MESSAGES: UiMessages = {
     kindKanji: "Kanji",
     kindVocab: "Vocab",
     kindGrammar: "Bunpou",
+    filterKindLabel: "Card type",
+    filterKindAll: "All",
+    filterUnitLabel: "N5 Unit",
+    filterUnitAll: "All units",
+    directionLabel: "Front side",
+    directionJpToMeaning: "JP → Meaning",
+    directionMeaningToJp: "Meaning → JP",
+    cramModeLabel: "Cram mode",
+    cramModeHint: "Practice cards without changing SM-2 schedule.",
+    cramCountLabel: "left in cram",
+    undoButton: "Undo last",
+    undoDoneLabel: "Last rating undone.",
+    starterPreviewTitle: "Preview starter deck",
+    starterPreviewBody:
+      "These cards will be marked as Learning and added to your SM-2 review queue:",
+    starterConfirmButton: "Add to queue",
+    starterCancelButton: "Cancel",
+    filteredEmptyTitle: "No cards match this filter",
+    filteredEmptyBody:
+      "Adjust the card type or N5 Unit filter, or enable cram mode to practice cards that aren't due yet.",
+    resetFiltersButton: "Reset filters",
   },
   progress: {
     eyebrow: "Local storage",
@@ -2183,6 +2275,14 @@ const EN_MESSAGES: UiMessages = {
     importSuccessMerge: "Backup merged with your local progress.",
     importSuccessReplace: "Local progress replaced with backup data.",
     openDetail: "Open",
+    showMore: "Show more",
+    showingCountPrefix: "Showing",
+    toggleToMastered: "Mark Mastered",
+    toggleToLearning: "Set Learning",
+    resetItemStatus: "Reset",
+    orphanNoticeTitle: "Legacy ID note",
+    orphanNoticeBody:
+      "Some saved IDs are no longer present in the current content bundle. You can still export a backup or remove them.",
   },
   exams: {
     eyebrow: "Original Mock Exams",
@@ -2272,6 +2372,13 @@ const EN_MESSAGES: UiMessages = {
       "No mock exam attempts recorded yet. Start a JLPT N5, JFT-Basic, or SSW mini set above to save your first attempt.",
     historyModePractice: "Practice",
     historyModeExam: "Exam",
+    restoringSession: "Restoring exam session…",
+    questionJumperLabel: "Jump to question",
+    filterReviewAll: "All",
+    filterReviewWrong: "Only wrong",
+    filterReviewWrongEmpty: "No wrong answers in this section.",
+    openWrongBank: "Open Wrong Answer Bank",
+    showMoreHistory: "Show more",
   },
   wrongBank: {
     eyebrow: "Targeted Retry Practice",
@@ -2308,14 +2415,14 @@ const EN_MESSAGES: UiMessages = {
     showAllFilter: "Show All",
     drillTitle: "Targeted Retry Drill",
     drillProgress: "Question",
-    drillKeyboardHint: "Keyboard shortcuts: press 1–4 to choose an answer.",
+    drillKeyboardHint: "Keyboard shortcuts: press 1–4 to choose an answer · Enter for next.",
     drillExit: "Back to list",
     drillCorrectLabel: "Correct!",
     drillIncorrectLabel: "Not quite",
     drillClearedBadge: "Cleared from active queue",
     drillKeptBadge: "Kept in queue · mistake count incremented",
     drillExplanationLabel: "Explanation",
-    drillNext: "Next Question",
+    drillNext: "Next",
     drillFinish: "Finish Session",
     drillCompleteTitle: "Retry session complete",
     drillCompleteBody:
@@ -2324,6 +2431,7 @@ const EN_MESSAGES: UiMessages = {
     drillRemainingCount: "Still in active queue",
     drillBackToBank: "Back to Wrong Answer Bank",
     openBankLink: "Wrong Answer Bank",
+    undoRemoveButton: "Undo",
   },
   footer: {
     disclaimer:

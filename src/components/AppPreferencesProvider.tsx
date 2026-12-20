@@ -18,12 +18,15 @@ import { applyExamAttempt } from "@/lib/exam-engine";
 import {
   removeWrongAnswer as removeWrongAnswerEntry,
   resolveWrongAnswer as resolveWrongAnswerEntry,
+  restoreWrongAnswer as restoreWrongAnswerEntry,
 } from "@/lib/wrong-answer-bank";
 import {
   applyLearningStatus,
   applySrsReview,
+  applyUndoSrsReview,
   toggleBookmarkItem,
   type SrsRating,
+  type SrsUndoEntry,
 } from "@/lib/srs";
 import { applyMeaningfulActivity, getLocalTimezone } from "@/lib/streak";
 import { markOnboardingStarted as applyMarkOnboardingStarted } from "@/lib/landing";
@@ -44,6 +47,7 @@ import {
   type StorageError,
   type ThemePreference,
   type UserPreferences,
+  type WrongAnswerEntry,
   type WrongAnswerSource,
 } from "@/lib/storage";
 import type { Locale } from "@/lib/i18n";
@@ -85,6 +89,8 @@ interface AppPreferencesContextValue {
   setLearningStatus: (itemId: string, nextStatus: LearningStatus) => boolean;
   toggleBookmark: (itemId: string) => boolean;
   submitSrsReview: (itemId: string, rating: SrsRating) => boolean;
+  undoSrsReview: (entry: SrsUndoEntry) => boolean;
+  recordCramReview: () => boolean;
   importProgressSnapshot: (
     incoming: ProgressSnapshot,
     mode: ImportMode,
@@ -92,6 +98,7 @@ interface AppPreferencesContextValue {
   recordWrongAnswer: (questionId: string, source: WrongAnswerSource) => boolean;
   resolveWrongAnswer: (questionId: string) => boolean;
   removeWrongAnswer: (questionId: string) => boolean;
+  restoreWrongAnswer: (entry: WrongAnswerEntry) => boolean;
   recordExamAttempt: (
     summary: ExamAttemptSummary,
     wrongQuestionIds: readonly string[],
@@ -488,6 +495,24 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistWithActivity],
   );
 
+  const undoSrsReview = useCallback(
+    (entry: SrsUndoEntry): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = applyUndoSrsReview(snapshotRef.current, entry);
+      return persistSnapshot(next, "immediate");
+    },
+    [persistSnapshot],
+  );
+
+  const recordCramReview = useCallback((): boolean => {
+    if (statusRef.current !== "ready") return false;
+    return persistWithActivity(
+      snapshotRef.current,
+      { minutesEstimate: 0.5, cardsReviewed: 1 },
+      new Date(),
+    );
+  }, [persistWithActivity]);
+
   const importProgressSnapshot = useCallback(
     (incoming: ProgressSnapshot, mode: ImportMode): boolean => {
       if (statusRef.current !== "ready") return false;
@@ -524,9 +549,9 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       if (statusRef.current !== "ready") return false;
       const next = resolveWrongAnswerEntry(snapshotRef.current, questionId);
       if (next === snapshotRef.current) return true;
-      return persistSnapshot(next);
+      return persistWithActivity(next, { minutesEstimate: 1 }, new Date());
     },
-    [persistSnapshot],
+    [persistWithActivity],
   );
 
   const removeWrongAnswer = useCallback(
@@ -534,6 +559,15 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       if (statusRef.current !== "ready") return false;
       const next = removeWrongAnswerEntry(snapshotRef.current, questionId);
       if (next === snapshotRef.current) return true;
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const restoreWrongAnswer = useCallback(
+    (entry: WrongAnswerEntry): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = restoreWrongAnswerEntry(snapshotRef.current, entry);
       return persistSnapshot(next);
     },
     [persistSnapshot],
@@ -701,10 +735,13 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       setLearningStatus,
       toggleBookmark,
       submitSrsReview,
+      undoSrsReview,
+      recordCramReview,
       importProgressSnapshot,
       recordWrongAnswer,
       resolveWrongAnswer,
       removeWrongAnswer,
+      restoreWrongAnswer,
       recordExamAttempt,
       completeUnitItem,
       submitUnitMiniCheck,
@@ -724,9 +761,11 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       logout,
       markOnboardingStarted,
       recordExamAttempt,
+      recordCramReview,
       recordWrongAnswer,
       refreshAuthSession,
       removeWrongAnswer,
+      restoreWrongAnswer,
       resolveWrongAnswer,
       resetLocalData,
       retryLoad,
@@ -738,6 +777,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       status,
       submitSrsReview,
       submitUnitMiniCheck,
+      undoSrsReview,
       sync,
       syncLocale,
       toggleBookmark,

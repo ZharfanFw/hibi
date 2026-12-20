@@ -10,11 +10,12 @@ import {
   ExternalLink,
   Play,
   Trash2,
+  Undo2,
   XCircle,
 } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
-import type { WrongAnswerSource } from "@/lib/storage";
+import type { WrongAnswerEntry, WrongAnswerSource } from "@/lib/storage";
 import {
   countActiveWrongAnswersBySource,
   getActiveWrongAnswers,
@@ -77,10 +78,12 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
     recordWrongAnswer,
     resolveWrongAnswer,
     removeWrongAnswer,
+    restoreWrongAnswer,
   } = useAppPreferences();
 
   const [sourceFilter, setSourceFilter] = useState<WrongAnswerFilter>("all");
   const [drill, setDrill] = useState<DrillSession | null>(null);
+  const [lastRemoved, setLastRemoved] = useState<WrongAnswerEntry | null>(null);
   const [feedback, setFeedback] = useState<{
     kind: "success" | "error";
     text: string;
@@ -202,11 +205,19 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
         return;
       }
 
+      const activeQuestionId = drill.questionIds[drill.currentIndex];
+      if (!activeQuestionId) return;
+
+      if (event.key === "Enter" && drill.answers[activeQuestionId]) {
+        event.preventDefault();
+        advanceDrill();
+        return;
+      }
+
       const keyNum = Number.parseInt(event.key, 10);
       if (Number.isNaN(keyNum) || keyNum < 1 || keyNum > 4) return;
 
-      const activeQuestionId = drill.questionIds[drill.currentIndex];
-      if (!activeQuestionId || drill.answers[activeQuestionId]) return;
+      if (drill.answers[activeQuestionId]) return;
       const meta = catalog[activeQuestionId];
       if (!meta) return;
       const option = meta.question.options[keyNum - 1];
@@ -218,19 +229,33 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [answerDrillOption, catalog, drill]);
+  }, [advanceDrill, answerDrillOption, catalog, drill]);
 
   const handleRemove = useCallback(
     (questionId: string) => {
+      const existing = snapshot.wrongAnswers[questionId] ?? null;
       const ok = removeWrongAnswer(questionId);
-      setFeedback(
-        ok
-          ? { kind: "success", text: t.removeSuccess }
-          : { kind: "error", text: t.saveError },
-      );
+      if (ok) {
+        setLastRemoved(existing);
+        setFeedback({ kind: "success", text: t.removeSuccess });
+      } else {
+        setLastRemoved(null);
+        setFeedback({ kind: "error", text: t.saveError });
+      }
     },
-    [removeWrongAnswer, t.removeSuccess, t.saveError],
+    [removeWrongAnswer, snapshot.wrongAnswers, t.removeSuccess, t.saveError],
   );
+
+  const handleUndoRemove = useCallback(() => {
+    if (!lastRemoved) return;
+    const ok = restoreWrongAnswer(lastRemoved);
+    if (ok) {
+      setLastRemoved(null);
+      setFeedback(null);
+    } else {
+      setFeedback({ kind: "error", text: t.saveError });
+    }
+  }, [lastRemoved, restoreWrongAnswer, t.saveError]);
 
   if (status === "loading") {
     return (
@@ -557,18 +582,30 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
       {feedback ? (
         <div
           role={feedback.kind === "error" ? "alert" : "status"}
-          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
             feedback.kind === "error"
               ? "border-danger/35 bg-danger-soft text-danger"
               : "border-success/35 bg-success-soft text-success"
           }`}
         >
-          {feedback.kind === "error" ? (
-            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-          ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-          )}
-          <span>{feedback.text}</span>
+          <div className="flex items-center gap-2">
+            {feedback.kind === "error" ? (
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
+            <span>{feedback.text}</span>
+          </div>
+          {lastRemoved && feedback.kind === "success" ? (
+            <button
+              type="button"
+              onClick={handleUndoRemove}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-success/40 bg-surface px-3 text-xs font-semibold text-ink hover:bg-elevated"
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.undoRemoveButton}
+            </button>
+          ) : null}
         </div>
       ) : null}
 

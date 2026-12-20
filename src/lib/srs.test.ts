@@ -5,6 +5,8 @@ import {
   MIN_EASE_FACTOR,
   applyLearningStatus,
   applySrsReview,
+  applyUndoSrsReview,
+  captureSrsUndoEntry,
   createInitialSrsCard,
   getDueCardIds,
   isCardDue,
@@ -223,5 +225,32 @@ describe("SRS SM-2 scheduler", () => {
 
     const removed = toggleBookmarkItem(added, "kanji-n5-hi");
     expect(removed.bookmarks).toEqual([]);
+  });
+
+  it("captures and restores previous SM-2 card state and learning status on undo", () => {
+    const initial = applyLearningStatus(
+      createDefaultSnapshot(),
+      "vocab-n5-mizu",
+      "learning",
+      baseNow,
+    );
+    const undoExisting = captureSrsUndoEntry(initial, "vocab-n5-mizu");
+    const reviewed = applySrsReview(initial, "vocab-n5-mizu", "easy", baseNow);
+    expect(reviewed.srsCards["vocab-n5-mizu"].repetitions).toBe(1);
+    expect(reviewed.srsCards["vocab-n5-mizu"].intervalDays).toBe(4);
+
+    const restored = applyUndoSrsReview(reviewed, undoExisting);
+    expect(restored.srsCards["vocab-n5-mizu"]).toEqual(
+      initial.srsCards["vocab-n5-mizu"],
+    );
+    expect(restored.learningStates["vocab-n5-mizu"]).toBe("learning");
+
+    // Undoing a brand new card removes both entries cleanly
+    const fresh = createDefaultSnapshot();
+    const undoNew = captureSrsUndoEntry(fresh, "kanji-n5-hi");
+    const afterFreshReview = applySrsReview(fresh, "kanji-n5-hi", "good", baseNow);
+    const restoredFresh = applyUndoSrsReview(afterFreshReview, undoNew);
+    expect(restoredFresh.srsCards["kanji-n5-hi"]).toBeUndefined();
+    expect(restoredFresh.learningStates["kanji-n5-hi"]).toBeUndefined();
   });
 });

@@ -57,6 +57,19 @@ export function removeWrongAnswer(
   };
 }
 
+export function restoreWrongAnswer(
+  snapshot: ProgressSnapshot,
+  entry: WrongAnswerEntry,
+): ProgressSnapshot {
+  return {
+    ...snapshot,
+    wrongAnswers: {
+      ...snapshot.wrongAnswers,
+      [entry.questionId]: { ...entry },
+    },
+  };
+}
+
 export function getActiveWrongAnswers(
   wrongAnswers: Record<string, WrongAnswerEntry>,
   sourceFilter: WrongAnswerFilter = "all",

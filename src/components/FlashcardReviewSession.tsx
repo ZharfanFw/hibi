@@ -7,22 +7,29 @@ import {
   ArrowRight,
   CheckCircle2,
   Eye,
+  Flame,
   Keyboard,
   Layers,
+  Repeat2,
   Sparkles,
+  Undo2,
 } from "lucide-react";
+import { N5_UNITS } from "@/data/units-n5";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import {
+  captureSrsUndoEntry,
   formatIntervalLabel,
   getDueCardIds,
   previewNextIntervals,
   type SrsRating,
+  type SrsUndoEntry,
 } from "@/lib/srs";
 import {
   getStarterStudyItemIds,
   getStudyItemById,
   getStudyItemHref,
+  getUnitStudyItemIds,
   type StudyItemKind,
 } from "@/lib/study-items";
 import { useAppPreferences } from "./AppPreferencesProvider";
@@ -39,6 +46,15 @@ const RATING_KEYS: readonly { key: string; rating: SrsRating }[] = [
   { key: "4", rating: "easy" },
 ];
 
+type KindFilter = "all" | StudyItemKind;
+type CardDirection = "jp-to-meaning" | "meaning-to-jp";
+
+interface UndoRecord {
+  srsUndo: SrsUndoEntry;
+  cramMode: boolean;
+  previousCramQueue?: string[];
+}
+
 export function FlashcardReviewSession({
   locale,
 }: FlashcardReviewSessionProps) {
@@ -49,22 +65,89 @@ export function FlashcardReviewSession({
     preferences,
     setLearningStatus,
     submitSrsReview,
+    undoSrsReview,
+    recordCramReview,
   } = useAppPreferences();
   const [revealed, setRevealed] = useState(false);
   const [completedInSession, setCompletedInSession] = useState(0);
   const [clockTick, setClockTick] = useState(() => Date.now());
+  const [kindFilter, setKindFilter] = useState<KindFilter>("all");
+  const [unitFilter, setUnitFilter] = useState<string>("all");
+  const [direction, setDirection] = useState<CardDirection>("jp-to-meaning");
+  const [cramMode, setCramMode] = useState(false);
+  const [cramQueue, setCramQueue] = useState<string[]>([]);
+  const [lastUndo, setLastUndo] = useState<UndoRecord | null>(null);
+  const [undoNotice, setUndoNotice] = useState(false);
+  const [showStarterPreview, setShowStarterPreview] = useState(false);
 
-  const dueIds = useMemo(() => {
+  const unitItemIds = useMemo(() => {
+    if (unitFilter === "all") return null;
+    return getUnitStudyItemIds(unitFilter);
+  }, [unitFilter]);
+
+  const matchesFilters = useCallback(
+    (id: string): boolean => {
+      const item = getStudyItemById(id);
+      if (!item) return false;
+      if (kindFilter !== "all" && item.kind !== kindFilter) return false;
+      if (unitItemIds && !unitItemIds.has(id)) return false;
+      return true;
+    },
+    [kindFilter, unitItemIds],
+  );
+
+  const allDueIds = useMemo(() => {
     const now = new Date(clockTick);
     return getDueCardIds(snapshot.srsCards, now).filter(
       (id) => getStudyItemById(id) !== null,
     );
   }, [clockTick, snapshot.srsCards]);
 
-  const activeId = dueIds[0] ?? null;
+  const filteredDueIds = useMemo(
+    () => allDueIds.filter(matchesFilters),
+    [allDueIds, matchesFilters],
+  );
+
+  const buildCramPool = useCallback((): string[] => {
+    const pool = Object.keys(snapshot.srsCards).filter(matchesFilters);
+    if (pool.length > 0) return pool;
+    if (unitItemIds) {
+      return Array.from(unitItemIds).filter(matchesFilters);
+    }
+    return [];
+  }, [matchesFilters, snapshot.srsCards, unitItemIds]);
+
+  const toggleCramMode = useCallback(() => {
+    setRevealed(false);
+    setUndoNotice(false);
+    if (!cramMode) {
+      setCramMode(true);
+      setCramQueue(buildCramPool());
+    } else {
+      setCramMode(false);
+      setCramQueue([]);
+    }
+  }, [buildCramPool, cramMode]);
+
+  useEffect(() => {
+    if (!cramMode) return;
+    setCramQueue(buildCramPool());
+  }, [buildCramPool, cramMode]);
+
+  const activeQueue = cramMode ? cramQueue : filteredDueIds;
+  const activeId = activeQueue[0] ?? null;
   const activeItem = activeId ? getStudyItemById(activeId) : null;
   const activeCard = activeId ? snapshot.srsCards[activeId] : undefined;
   const activeHref = activeId ? getStudyItemHref(activeId, locale) : null;
+
+  const starterPreviewIds = useMemo(() => getStarterStudyItemIds(), []);
+  const starterPreviewItems = useMemo(
+    () =>
+      starterPreviewIds
+        .map((id) => getStudyItemById(id))
+        .filter((item): item is NonNullable<typeof item> => item !== null),
+    [starterPreviewIds],
+  );
 
   const previews = useMemo(() => {
     if (!activeId) return null;
@@ -74,22 +157,63 @@ export function FlashcardReviewSession({
   const handleRate = useCallback(
     (rating: SrsRating) => {
       if (!activeId) return;
+      setUndoNotice(false);
+
+      if (cramMode) {
+        const previousQueue = [...cramQueue];
+        recordCramReview();
+        setLastUndo({
+          srsUndo: captureSrsUndoEntry(snapshot, activeId),
+          cramMode: true,
+          previousCramQueue: previousQueue,
+        });
+        setCramQueue((prev) => {
+          const rest = prev.slice(1);
+          return rating === "again" ? [...rest, activeId] : rest;
+        });
+        setRevealed(false);
+        setCompletedInSession((prev) => prev + 1);
+        return;
+      }
+
+      const undoEntry = captureSrsUndoEntry(snapshot, activeId);
       const ok = submitSrsReview(activeId, rating);
       if (!ok) return;
+      setLastUndo({ srsUndo: undoEntry, cramMode: false });
       setRevealed(false);
       setCompletedInSession((prev) => prev + 1);
       setClockTick(Date.now());
     },
-    [activeId, submitSrsReview],
+    [activeId, cramMode, cramQueue, recordCramReview, snapshot, submitSrsReview],
   );
 
-  const handleAddStarterDeck = () => {
-    const starterIds = getStarterStudyItemIds();
-    for (const id of starterIds) {
+  const handleUndo = useCallback(() => {
+    if (!lastUndo) return;
+    if (lastUndo.cramMode && lastUndo.previousCramQueue) {
+      setCramQueue(lastUndo.previousCramQueue);
+    } else {
+      const ok = undoSrsReview(lastUndo.srsUndo);
+      if (!ok) return;
+      setClockTick(Date.now());
+    }
+    setLastUndo(null);
+    setRevealed(false);
+    setUndoNotice(true);
+    setCompletedInSession((prev) => Math.max(0, prev - 1));
+  }, [lastUndo, undoSrsReview]);
+
+  const handleConfirmStarterDeck = () => {
+    for (const id of starterPreviewIds) {
       setLearningStatus(id, "learning");
     }
+    setShowStarterPreview(false);
     setRevealed(false);
     setClockTick(Date.now());
+  };
+
+  const resetFilters = () => {
+    setKindFilter("all");
+    setUnitFilter("all");
   };
 
   useEffect(() => {
@@ -168,51 +292,218 @@ export function FlashcardReviewSession({
     );
   }
 
-  if (!activeItem || !previews) {
-    return (
-      <section className="rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center sm:p-10">
-        <CheckCircle2
-          className="mx-auto h-10 w-10 text-success"
-          aria-hidden="true"
-        />
-        <h2 className="mt-4 text-xl font-bold text-ink">
-          {messages.review.emptyTitle}
-        </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-secondary">
-          {messages.review.emptyBody}
-        </p>
+  const hasActiveFilter = kindFilter !== "all" || unitFilter !== "all";
 
-        {completedInSession > 0 ? (
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-semibold text-success">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="tabular-nums">{completedInSession}</span>{" "}
-            {messages.review.completedCountLabel}
-          </p>
-        ) : null}
+  const controlsBar = (
+    <section className="rounded-2xl border border-border bg-surface p-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={messages.review.filterKindLabel}>
+        {(["all", "kana", "kanji", "vocab", "grammar"] as const).map((kind) => {
+          const isActive = kindFilter === kind;
+          const label =
+            kind === "all" ? messages.review.filterKindAll : getKindLabel(kind);
+          return (
+            <button
+              key={kind}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => {
+                setKindFilter(kind);
+                setRevealed(false);
+              }}
+              className={`inline-flex min-h-10 items-center rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                isActive
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <label className="flex items-center gap-2 text-xs font-medium text-ink-secondary">
+            <span>{messages.review.filterUnitLabel}</span>
+            <select
+              value={unitFilter}
+              onChange={(e) => {
+                setUnitFilter(e.target.value);
+                setRevealed(false);
+              }}
+              className="min-h-10 rounded-lg border border-border-strong bg-canvas px-2.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+            >
+              <option value="all">{messages.review.filterUnitAll}</option>
+              {N5_UNITS.map((unit) => (
+                <option key={unit.id} value={unit.id}>
+                  Unit {unit.order}: {unit.title[locale] ?? unit.title.id}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <button
             type="button"
-            onClick={handleAddStarterDeck}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+            onClick={() => {
+              setDirection((prev) =>
+                prev === "jp-to-meaning" ? "meaning-to-jp" : "jp-to-meaning",
+              );
+              setRevealed(false);
+            }}
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
           >
-            <Layers className="h-4 w-4" aria-hidden="true" />
-            {messages.review.addStarterButton}
+            <Repeat2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            <span>
+              {messages.review.directionLabel}:{" "}
+              {direction === "jp-to-meaning"
+                ? messages.review.directionJpToMeaning
+                : messages.review.directionMeaningToJp}
+            </span>
           </button>
-          <Link
-            href={`/${locale}/n5`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
-          >
-            {messages.review.exploreN5Button}
-          </Link>
-          <Link
-            href={`/${locale}/kana`}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
-          >
-            {messages.review.exploreKanaButton}
-          </Link>
         </div>
-      </section>
+
+        <button
+          type="button"
+          aria-pressed={cramMode}
+          onClick={toggleCramMode}
+          title={messages.review.cramModeHint}
+          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+            cramMode
+              ? "border-warning bg-warning-soft text-warning"
+              : "border-border-strong bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+          }`}
+        >
+          <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{messages.review.cramModeLabel}</span>
+        </button>
+      </div>
+
+      {cramMode ? (
+        <p className="text-xs text-warning">{messages.review.cramModeHint}</p>
+      ) : null}
+    </section>
+  );
+
+  if (!activeItem || !previews) {
+    const isFilteredEmpty =
+      !cramMode && hasActiveFilter && allDueIds.length > 0;
+
+    return (
+      <div className="space-y-5">
+        {controlsBar}
+        <section className="rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center sm:p-10">
+          <CheckCircle2
+            className="mx-auto h-10 w-10 text-success"
+            aria-hidden="true"
+          />
+          <h2 className="mt-4 text-xl font-bold text-ink">
+            {isFilteredEmpty
+              ? messages.review.filteredEmptyTitle
+              : messages.review.emptyTitle}
+          </h2>
+          <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink-secondary">
+            {isFilteredEmpty
+              ? messages.review.filteredEmptyBody
+              : messages.review.emptyBody}
+          </p>
+
+          {completedInSession > 0 ? (
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-semibold text-success">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="tabular-nums">{completedInSession}</span>{" "}
+              {messages.review.completedCountLabel}
+            </p>
+          ) : null}
+
+          {lastUndo ? (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={handleUndo}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3.5 text-xs font-semibold text-ink hover:bg-elevated"
+              >
+                <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {messages.review.undoButton}
+              </button>
+            </div>
+          ) : null}
+
+          {showStarterPreview ? (
+            <div className="mx-auto mt-6 max-w-xl rounded-xl border border-accent/35 bg-accent-soft/40 p-4 text-left">
+              <h3 className="text-sm font-bold text-ink">
+                {messages.review.starterPreviewTitle} ({starterPreviewItems.length})
+              </h3>
+              <p className="mt-1 text-xs text-ink-secondary">
+                {messages.review.starterPreviewBody}
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {starterPreviewItems.map((item) => (
+                  <li
+                    key={item.id}
+                    className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs text-ink"
+                  >
+                    <span className="jp-text font-semibold">{item.front}</span>{" "}
+                    <span className="text-ink-muted">
+                      · <BilingualCopy content={item.meaning} locale={locale} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleConfirmStarterDeck}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent px-4 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  {messages.review.starterConfirmButton}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowStarterPreview(false)}
+                  className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-elevated"
+                >
+                  {messages.review.starterCancelButton}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {isFilteredEmpty ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                >
+                  {messages.review.resetFiltersButton}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowStarterPreview(true)}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                >
+                  <Layers className="h-4 w-4" aria-hidden="true" />
+                  {messages.review.addStarterButton}
+                </button>
+              )}
+              <Link
+                href={`/${locale}/n5`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+              >
+                {messages.review.exploreN5Button}
+              </Link>
+              <Link
+                href={`/${locale}/kana`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+              >
+                {messages.review.exploreKanaButton}
+              </Link>
+            </div>
+          )}
+        </section>
+      </div>
     );
   }
 
@@ -254,14 +545,40 @@ export function FlashcardReviewSession({
 
   return (
     <div className="space-y-5">
+      {controlsBar}
+
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-ink-secondary">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="tabular-nums rounded-full border border-accent/40 bg-accent-soft px-3 py-1 font-semibold text-accent">
-            {dueIds.length} {messages.review.dueCountLabel}
+          <span
+            className={`tabular-nums rounded-full border px-3 py-1 font-semibold ${
+              cramMode
+                ? "border-warning/40 bg-warning-soft text-warning"
+                : "border-accent/40 bg-accent-soft text-accent"
+            }`}
+          >
+            {activeQueue.length}{" "}
+            {cramMode
+              ? messages.review.cramCountLabel
+              : messages.review.dueCountLabel}
           </span>
           <span className="tabular-nums rounded-full border border-border bg-surface px-3 py-1">
             {completedInSession} {messages.review.completedCountLabel}
           </span>
+          {lastUndo ? (
+            <button
+              type="button"
+              onClick={handleUndo}
+              className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border-strong bg-surface px-3 font-semibold text-ink hover:border-accent hover:text-accent"
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {messages.review.undoButton}
+            </button>
+          ) : null}
+          {undoNotice ? (
+            <span className="text-xs font-medium text-success" role="status">
+              {messages.review.undoDoneLabel}
+            </span>
+          ) : null}
         </div>
 
         <Link
@@ -299,12 +616,24 @@ export function FlashcardReviewSession({
             {revealed ? messages.review.backLabel : messages.review.frontLabel}
           </p>
 
-          <p className="jp-text mt-4 text-5xl font-medium tracking-tight text-ink sm:text-6xl">
-            {activeItem.front}
-          </p>
+          {direction === "jp-to-meaning" ? (
+            <p className="jp-text mt-4 text-5xl font-medium tracking-tight text-ink sm:text-6xl">
+              {activeItem.front}
+            </p>
+          ) : (
+            <p className="mt-4 max-w-lg text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <BilingualCopy content={activeItem.meaning} locale={locale} />
+            </p>
+          )}
 
           {revealed ? (
             <div className="mt-6 w-full max-w-lg space-y-3 border-t border-border pt-5">
+              {direction === "meaning-to-jp" ? (
+                <p className="jp-text text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+                  {activeItem.front}
+                </p>
+              ) : null}
+
               {(preferences.showFurigana || activeItem.kind !== "vocab") &&
               activeItem.reading ? (
                 <p className="jp-text text-xl font-medium text-accent">
@@ -318,9 +647,11 @@ export function FlashcardReviewSession({
                 </p>
               ) : null}
 
-              <p className="text-xl font-semibold text-ink">
-                <BilingualCopy content={activeItem.meaning} locale={locale} />
-              </p>
+              {direction === "jp-to-meaning" ? (
+                <p className="text-xl font-semibold text-ink">
+                  <BilingualCopy content={activeItem.meaning} locale={locale} />
+                </p>
+              ) : null}
 
               {activeItem.extra ? (
                 <p className="text-sm leading-relaxed text-ink-secondary">
@@ -373,9 +704,11 @@ export function FlashcardReviewSession({
                     </kbd>
                     <span>{btn.label}</span>
                   </span>
-                  <span className="tabular-nums text-[11px] font-medium opacity-85">
-                    {formatIntervalLabel(previews[btn.rating], locale)}
-                  </span>
+                  {!cramMode ? (
+                    <span className="tabular-nums text-[11px] font-medium opacity-85">
+                      {formatIntervalLabel(previews[btn.rating], locale)}
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>

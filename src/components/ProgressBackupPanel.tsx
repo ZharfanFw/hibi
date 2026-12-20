@@ -10,6 +10,7 @@ import {
   Download,
   LogIn,
   LogOut,
+  RotateCcw,
   Sparkles,
   Trash2,
   Upload,
@@ -25,9 +26,14 @@ import {
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { getDueCardIds } from "@/lib/srs";
-import { getStudyItemById, getStudyItemHref } from "@/lib/study-items";
+import {
+  findOrphanStudyItemIds,
+  getStudyItemById,
+  getStudyItemHref,
+} from "@/lib/study-items";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
+import { ExamAttemptHistory } from "./ExamAttemptHistory";
 import { LandingLoginModal } from "./LandingLoginModal";
 import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
 import { ProgressGamificationPanel } from "./ProgressGamificationPanel";
@@ -36,6 +42,8 @@ import { SyncStatusBadge } from "./SyncStatusBadge";
 interface ProgressBackupPanelProps {
   locale: Locale;
 }
+
+const LIST_PAGE_SIZE = 12;
 
 export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
   const messages = getMessages(locale);
@@ -46,12 +54,15 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
     sync,
     retrySync,
     logout,
+    setLearningStatus,
     toggleBookmark,
     importProgressSnapshot,
   } = useAppPreferences();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loginOpen, setLoginOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const [visibleBookmarks, setVisibleBookmarks] = useState(LIST_PAGE_SIZE);
+  const [visibleTracked, setVisibleTracked] = useState(LIST_PAGE_SIZE);
 
   const [pendingBackup, setPendingBackup] = useState<ProgressBackup | null>(
     null,
@@ -73,6 +84,30 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
       ),
     [snapshot.learningStates],
   );
+
+  const validBookmarks = useMemo(
+    () =>
+      snapshot.bookmarks.filter(
+        (id) => getStudyItemById(id) !== null && getStudyItemHref(id, locale) !== null,
+      ),
+    [locale, snapshot.bookmarks],
+  );
+
+  const validLearningEntries = useMemo(
+    () =>
+      learningEntries.filter(
+        ([id]) => getStudyItemById(id) !== null && getStudyItemHref(id, locale) !== null,
+      ),
+    [learningEntries, locale],
+  );
+
+  const orphanIds = useMemo(() => {
+    const bookmarkOrphans = findOrphanStudyItemIds(snapshot.bookmarks);
+    const learningOrphans = findOrphanStudyItemIds(
+      learningEntries.map(([id]) => id),
+    );
+    return Array.from(new Set([...bookmarkOrphans, ...learningOrphans]));
+  }, [learningEntries, snapshot.bookmarks]);
 
   const masteredCount = learningEntries.filter(
     ([, state]) => state === "mastered",
@@ -465,108 +500,202 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
         ) : null}
       </section>
 
+      {orphanIds.length > 0 ? (
+        <div
+          role="note"
+          className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft/50 px-4 py-3 text-xs text-ink"
+        >
+          <AlertCircle
+            className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+            aria-hidden="true"
+          />
+          <div className="space-y-0.5">
+            <p className="font-semibold text-warning">
+              {messages.progress.orphanNoticeTitle} ({orphanIds.length})
+            </p>
+            <p className="leading-relaxed text-ink-secondary">
+              {messages.progress.orphanNoticeBody}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-          <h2 className="flex items-center gap-2 text-base font-bold text-ink">
-            <Bookmark className="h-4 w-4 text-warning" aria-hidden="true" />
-            {messages.progress.bookmarksTitle}
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+              <Bookmark className="h-4 w-4 text-warning" aria-hidden="true" />
+              {messages.progress.bookmarksTitle}
+            </h2>
+            {validBookmarks.length > 0 ? (
+              <span className="tabular-nums text-xs text-ink-muted">
+                {messages.progress.showingCountPrefix}{" "}
+                {Math.min(visibleBookmarks, validBookmarks.length)}/
+                {validBookmarks.length}
+              </span>
+            ) : null}
+          </div>
 
-          {snapshot.bookmarks.length === 0 ? (
+          {validBookmarks.length === 0 ? (
             <p className="mt-3 rounded-xl border border-dashed border-border-strong bg-canvas px-4 py-4 text-sm text-ink-secondary">
               {messages.progress.bookmarksEmpty}
             </p>
           ) : (
-            <ul className="mt-4 space-y-2.5">
-              {snapshot.bookmarks.map((id) => {
-                const item = getStudyItemById(id);
-                const href = getStudyItemHref(id, locale);
-                if (!item || !href) return null;
+            <>
+              <ul className="mt-4 space-y-2.5">
+                {validBookmarks.slice(0, visibleBookmarks).map((id) => {
+                  const item = getStudyItemById(id)!;
+                  const href = getStudyItemHref(id, locale)!;
 
-                return (
-                  <li
-                    key={id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
+                  return (
+                    <li
+                      key={id}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
+                    >
+                      <Link
+                        href={href}
+                        className="flex min-w-0 flex-1 items-baseline gap-2.5 hover:text-accent"
+                      >
+                        <span className="jp-text text-lg font-medium text-ink">
+                          {item.front}
+                        </span>
+                        <span className="truncate text-xs text-ink-secondary">
+                          <BilingualCopy content={item.meaning} locale={locale} />
+                        </span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleBookmark(id)}
+                        aria-label={messages.progress.removeBookmark}
+                        title={messages.progress.removeBookmark}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {validBookmarks.length > visibleBookmarks ? (
+                <div className="mt-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleBookmarks((prev) => prev + LIST_PAGE_SIZE)
+                    }
+                    className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink hover:bg-elevated"
                   >
-                    <Link
-                      href={href}
-                      className="flex min-w-0 flex-1 items-baseline gap-2.5 hover:text-accent"
-                    >
-                      <span className="jp-text text-lg font-medium text-ink">
-                        {item.front}
-                      </span>
-                      <span className="truncate text-xs text-ink-secondary">
-                        <BilingualCopy content={item.meaning} locale={locale} />
-                      </span>
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleBookmark(id)}
-                      aria-label={messages.progress.removeBookmark}
-                      title={messages.progress.removeBookmark}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+                    {messages.progress.showMore} (
+                    {validBookmarks.length - visibleBookmarks})
+                  </button>
+                </div>
+              ) : null}
+            </>
           )}
         </section>
 
         <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-          <h2 className="text-base font-bold text-ink">
-            {messages.progress.trackedTitle}
-          </h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-ink">
+              {messages.progress.trackedTitle}
+            </h2>
+            {validLearningEntries.length > 0 ? (
+              <span className="tabular-nums text-xs text-ink-muted">
+                {messages.progress.showingCountPrefix}{" "}
+                {Math.min(visibleTracked, validLearningEntries.length)}/
+                {validLearningEntries.length}
+              </span>
+            ) : null}
+          </div>
 
-          {learningEntries.length === 0 ? (
+          {validLearningEntries.length === 0 ? (
             <p className="mt-3 rounded-xl border border-dashed border-border-strong bg-canvas px-4 py-4 text-sm text-ink-secondary">
               {messages.progress.trackedEmpty}
             </p>
           ) : (
-            <ul className="mt-4 space-y-2.5">
-              {learningEntries.map(([id, state]) => {
-                const item = getStudyItemById(id);
-                const href = getStudyItemHref(id, locale);
-                if (!item || !href) return null;
+            <>
+              <ul className="mt-4 space-y-2.5">
+                {validLearningEntries.slice(0, visibleTracked).map(([id, state]) => {
+                  const item = getStudyItemById(id)!;
+                  const href = getStudyItemHref(id, locale)!;
+                  const isMastered = state === "mastered";
 
-                return (
-                  <li
-                    key={id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
+                  return (
+                    <li
+                      key={id}
+                      className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
+                    >
+                      <Link
+                        href={href}
+                        className="flex min-w-0 flex-1 items-baseline gap-2.5 hover:text-accent"
+                      >
+                        <span className="jp-text text-lg font-medium text-ink">
+                          {item.front}
+                        </span>
+                        <span className="truncate text-xs text-ink-secondary">
+                          <BilingualCopy content={item.meaning} locale={locale} />
+                        </span>
+                      </Link>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLearningStatus(
+                              id,
+                              isMastered ? "learning" : "mastered",
+                            )
+                          }
+                          title={
+                            isMastered
+                              ? messages.progress.toggleToLearning
+                              : messages.progress.toggleToMastered
+                          }
+                          className={`inline-flex min-h-9 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                            isMastered
+                              ? "border-success/35 bg-success-soft text-success hover:border-accent hover:text-accent"
+                              : "border-accent/35 bg-accent-soft text-accent hover:border-success hover:text-success"
+                          }`}
+                        >
+                          {isMastered
+                            ? messages.learning.statusMastered
+                            : messages.learning.statusLearning}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLearningStatus(id, "new")}
+                          aria-label={`${messages.progress.resetItemStatus}: ${item.front}`}
+                          title={messages.progress.resetItemStatus}
+                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {validLearningEntries.length > visibleTracked ? (
+                <div className="mt-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setVisibleTracked((prev) => prev + LIST_PAGE_SIZE)
+                    }
+                    className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink hover:bg-elevated"
                   >
-                    <Link
-                      href={href}
-                      className="flex min-w-0 flex-1 items-baseline gap-2.5 hover:text-accent"
-                    >
-                      <span className="jp-text text-lg font-medium text-ink">
-                        {item.front}
-                      </span>
-                      <span className="truncate text-xs text-ink-secondary">
-                        <BilingualCopy content={item.meaning} locale={locale} />
-                      </span>
-                    </Link>
-
-                    <span
-                      className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                        state === "mastered"
-                          ? "border-success/35 bg-success-soft text-success"
-                          : "border-accent/35 bg-accent-soft text-accent"
-                      }`}
-                    >
-                      {state === "mastered"
-                        ? messages.learning.statusMastered
-                        : messages.learning.statusLearning}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+                    {messages.progress.showMore} (
+                    {validLearningEntries.length - visibleTracked})
+                  </button>
+                </div>
+              ) : null}
+            </>
           )}
         </section>
       </div>
+
+      <ExamAttemptHistory locale={locale} />
     </div>
   );
 }

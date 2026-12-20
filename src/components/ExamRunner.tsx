@@ -20,6 +20,7 @@ import type { ExamPackage, QuizQuestion } from "@/lib/content/schema";
 import {
   autoAdvanceIfExpired,
   createExamSession,
+  filterSectionQuestionsForReview,
   getActiveSection,
   getFlaggedQuestionIndexes,
   getRemainingSeconds,
@@ -27,9 +28,11 @@ import {
   goToNextSection,
   goToPreviousSection,
   goToQuestion,
+  goToSection,
   hasAudioUrl,
   openSectionReview,
   prepareExamSections,
+  restoreExamSessionState,
   scoreExamSession,
   selectExamAnswer,
   startExamSession,
@@ -62,17 +65,11 @@ function sessionStorageKey(packageId: string): string {
   return `hibi.exam-session.v1.${packageId}`;
 }
 
-function loadSavedSession(packageId: string): ExamSessionState | null {
+function loadSavedSession(packageId: string, nowMs: number): ExamSessionState | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.sessionStorage.getItem(sessionStorageKey(packageId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as ExamSessionState;
-    if (!parsed || parsed.packageId !== packageId || !Array.isArray(parsed.sections)) {
-      return null;
-    }
-    if (parsed.stage === "submitted") return null;
-    return parsed;
+    return restoreExamSessionState(raw, packageId, nowMs);
   } catch {
     return null;
   }
@@ -108,6 +105,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   const [saveState, setSaveState] = useState<"idle" | "saved" | "error">("idle");
   const savedAttemptIdRef = useRef<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState<"all" | "wrong">("all");
 
   const examPreviewPrep = useMemo(
     () => prepareExamSections(examPackage, "exam"),
@@ -116,12 +114,11 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
 
   // Restore in-progress session (including timestamp-based endsAt) after refresh
   useEffect(() => {
-    const restored = loadSavedSession(examPackage.id);
+    const currentNow = Date.now();
+    const restored = loadSavedSession(examPackage.id, currentNow);
     if (restored) {
-      const currentNow = Date.now();
-      const updated = autoAdvanceIfExpired(restored, currentNow);
-      setSession(updated);
-      setSelectedMode(updated.mode);
+      setSession(restored);
+      setSelectedMode(restored.mode);
       setNowMs(currentNow);
     }
     setHydrated(true);
@@ -189,6 +186,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
       const startNow = Date.now();
       savedAttemptIdRef.current = null;
       setSaveState("idle");
+      setReviewFilter("all");
       setRevealedTranscripts({});
       setSelectedMode(mode);
       setNowMs(startNow);
@@ -233,6 +231,21 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [activeQuestion, handleSelectOption, session.stage]);
+
+  // Wait for sessionStorage hydration before showing intro to prevent flicker
+  if (!hydrated) {
+    return (
+      <section
+        aria-busy="true"
+        aria-label={messages.restoringSession}
+        className="space-y-4 rounded-2xl border border-border bg-surface p-6 sm:p-8"
+      >
+        <div className="h-6 w-48 rounded bg-elevated" />
+        <div className="h-24 w-full rounded-xl bg-elevated" />
+        <div className="h-12 w-40 rounded-xl bg-elevated" />
+      </section>
+    );
+  }
 
   // --- INTRO SCREEN ---
   if (session.stage === "intro") {
@@ -597,6 +610,17 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             {messages.retryExam}
           </button>
           <Link
+            href={`/${locale}/wrong-answers`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-accent/40 bg-accent-soft px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
+          >
+            {messages.openWrongBank}
+            {result.wrongQuestionIds.length > 0 ? (
+              <span className="tabular-nums rounded bg-surface px-1.5 py-0.5 text-xs">
+                {result.wrongQuestionIds.length}
+              </span>
+            ) : null}
+          </Link>
+          <Link
             href={`/${locale}/exams`}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-canvas px-4 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
           >
@@ -607,61 +631,109 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
 
         {/* Full explanation review */}
         <section className="space-y-4">
-          <h2 className="text-xl font-bold tracking-tight text-ink">
-            {messages.reviewAllTitle}
-          </h2>
-          {session.sections.map((sec) => (
-            <div key={sec.id} className="space-y-3">
-              <h3 className="text-sm font-semibold tracking-wide text-ink-muted uppercase">
-                <BilingualCopy content={sec.title} locale={locale} />
-              </h3>
-              {sec.questions.map((q, qIdx) => {
-                const pickedId = session.answers[q.id];
-                const isCorrect = pickedId === q.answerOptionId;
-                const pickedOpt = q.options.find((o) => o.id === pickedId);
-                const correctOpt = q.options.find((o) => o.id === q.answerOptionId);
-
-                return (
-                  <article
-                    key={q.id}
-                    className={`rounded-xl border p-4 text-sm ${
-                      isCorrect
-                        ? "border-success/30 bg-success-soft/40"
-                        : "border-danger/30 bg-danger-soft/40"
-                    }`}
-                  >
-                    <p className="font-semibold text-ink">
-                      {qIdx + 1}. <BilingualCopy content={q.prompt} locale={locale} />
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs">
-                      <span className="text-ink-secondary">
-                        {messages.yourAnswerLabel}:{" "}
-                        <strong className={isCorrect ? "text-success" : "text-danger"}>
-                          {pickedOpt ? (
-                            <BilingualCopy content={pickedOpt.label} locale={locale} />
-                          ) : (
-                            messages.noAnswerLabel
-                          )}
-                        </strong>
-                      </span>
-                      {!isCorrect && correctOpt ? (
-                        <span className="text-ink-secondary">
-                          {messages.correctAnswerLabel}:{" "}
-                          <strong className="text-success">
-                            <BilingualCopy content={correctOpt.label} locale={locale} />
-                          </strong>
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="mt-2 leading-relaxed text-ink">
-                      <span className="font-semibold">{messages.explanationLabel}: </span>
-                      <BilingualCopy content={q.explanation} locale={locale} />
-                    </p>
-                  </article>
-                );
-              })}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold tracking-tight text-ink">
+              {messages.reviewAllTitle}
+            </h2>
+            <div
+              role="group"
+              aria-label={messages.reviewAllTitle}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface p-1"
+            >
+              <button
+                type="button"
+                aria-pressed={reviewFilter === "all"}
+                onClick={() => setReviewFilter("all")}
+                className={`inline-flex min-h-9 items-center rounded-lg px-3 text-xs font-semibold transition-colors ${
+                  reviewFilter === "all"
+                    ? "bg-accent text-accent-ink"
+                    : "text-ink-secondary hover:bg-elevated hover:text-ink"
+                }`}
+              >
+                {messages.filterReviewAll}
+              </button>
+              <button
+                type="button"
+                aria-pressed={reviewFilter === "wrong"}
+                onClick={() => setReviewFilter("wrong")}
+                className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors ${
+                  reviewFilter === "wrong"
+                    ? "bg-danger text-danger-ink"
+                    : "text-ink-secondary hover:bg-elevated hover:text-ink"
+                }`}
+              >
+                <span>{messages.filterReviewWrong}</span>
+                <span className="tabular-nums rounded bg-black/10 px-1.5 py-0.5 text-[11px]">
+                  {result.wrongQuestionIds.length}
+                </span>
+              </button>
             </div>
-          ))}
+          </div>
+          {session.sections.map((sec) => {
+            const filteredQuestions = filterSectionQuestionsForReview(
+              sec,
+              session.answers,
+              reviewFilter,
+            );
+            return (
+              <div key={sec.id} className="space-y-3">
+                <h3 className="text-sm font-semibold tracking-wide text-ink-muted uppercase">
+                  <BilingualCopy content={sec.title} locale={locale} />
+                </h3>
+                {filteredQuestions.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border bg-surface px-4 py-3 text-xs text-ink-muted">
+                    {messages.filterReviewWrongEmpty}
+                  </p>
+                ) : (
+                  filteredQuestions.map(({ question: q, originalIndex: qIdx }) => {
+                    const pickedId = session.answers[q.id];
+                    const isCorrect = pickedId === q.answerOptionId;
+                    const pickedOpt = q.options.find((o) => o.id === pickedId);
+                    const correctOpt = q.options.find((o) => o.id === q.answerOptionId);
+
+                    return (
+                      <article
+                        key={q.id}
+                        className={`rounded-xl border p-4 text-sm ${
+                          isCorrect
+                            ? "border-success/30 bg-success-soft/40"
+                            : "border-danger/30 bg-danger-soft/40"
+                        }`}
+                      >
+                        <p className="font-semibold text-ink">
+                          {qIdx + 1}. <BilingualCopy content={q.prompt} locale={locale} />
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs">
+                          <span className="text-ink-secondary">
+                            {messages.yourAnswerLabel}:{" "}
+                            <strong className={isCorrect ? "text-success" : "text-danger"}>
+                              {pickedOpt ? (
+                                <BilingualCopy content={pickedOpt.label} locale={locale} />
+                              ) : (
+                                messages.noAnswerLabel
+                              )}
+                            </strong>
+                          </span>
+                          {!isCorrect && correctOpt ? (
+                            <span className="text-ink-secondary">
+                              {messages.correctAnswerLabel}:{" "}
+                              <strong className="text-success">
+                                <BilingualCopy content={correctOpt.label} locale={locale} />
+                              </strong>
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-2 leading-relaxed text-ink">
+                          <span className="font-semibold">{messages.explanationLabel}: </span>
+                          <BilingualCopy content={q.explanation} locale={locale} />
+                        </p>
+                      </article>
+                    );
+                  })
+                )}
+              </div>
+            );
+          })}
         </section>
       </div>
     );
@@ -736,15 +808,26 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           const isCurrent = idx === session.sectionIndex;
           const isPastLocked =
             session.lockSectionBackNavigation && idx < session.sectionIndex;
+          const secAnswered = sec.questions.filter(
+            (q) => session.answers[q.id] !== undefined,
+          ).length;
           return (
-            <span
+            <button
               key={sec.id}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+              type="button"
+              disabled={isPastLocked}
+              aria-current={isCurrent ? "step" : undefined}
+              onClick={() => {
+                const now = Date.now();
+                setNowMs(now);
+                setSession((prev) => goToSection(prev, idx, now));
+              }}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 isCurrent
                   ? "border-accent bg-accent-soft text-accent"
                   : isPastLocked
-                    ? "border-border bg-elevated/60 text-ink-muted"
-                    : "border-border bg-surface text-ink-secondary"
+                    ? "cursor-not-allowed border-border bg-elevated/60 text-ink-muted"
+                    : "border-border bg-surface text-ink-secondary hover:border-border-strong hover:bg-elevated hover:text-ink"
               }`}
             >
               {isPastLocked ? (
@@ -753,7 +836,10 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
               <span>
                 {idx + 1}. <BilingualCopy content={sec.title} locale={locale} />
               </span>
-            </span>
+              <span className="tabular-nums rounded bg-canvas/80 px-1.5 py-0.5 text-[11px] font-medium text-ink-muted">
+                {secAnswered}/{sec.questions.length}
+              </span>
+            </button>
           );
         })}
       </nav>
@@ -852,6 +938,41 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
       ) : (
         /* QUESTION STAGE */
         <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          {/* Question number jumper */}
+          <div
+            aria-label={messages.questionJumperLabel}
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {activeSection.questions.map((q, idx) => {
+              const isCurrentQ = idx === session.questionIndex;
+              const isAnsweredQ = session.answers[q.id] !== undefined;
+              const isFlaggedQ = session.flaggedQuestionIds.includes(q.id);
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  aria-current={isCurrentQ ? "true" : undefined}
+                  onClick={() => setSession((prev) => goToQuestion(prev, idx))}
+                  className={`tabular-nums relative inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-xs font-semibold transition-colors ${
+                    isCurrentQ
+                      ? "border-accent bg-accent text-accent-ink"
+                      : isAnsweredQ
+                        ? "border-accent/40 bg-accent-soft text-accent"
+                        : "border-border bg-canvas text-ink-secondary hover:bg-elevated"
+                  }`}
+                >
+                  {idx + 1}
+                  {isFlaggedQ ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-warning"
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
             <p className="tabular-nums text-xs font-semibold tracking-wide text-ink-muted uppercase">
               {messages.questionProgress} {session.questionIndex + 1} /{" "}

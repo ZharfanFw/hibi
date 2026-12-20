@@ -195,6 +195,50 @@ export function applySrsReview(
   };
 }
 
+export interface SrsUndoEntry {
+  itemId: string;
+  previousCard: SrsCardState | undefined;
+  previousStatus: LearningStatus | undefined;
+}
+
+export function captureSrsUndoEntry(
+  snapshot: ProgressSnapshot,
+  itemId: string,
+): SrsUndoEntry {
+  const prevCard = snapshot.srsCards[itemId];
+  return {
+    itemId,
+    previousCard: prevCard ? { ...prevCard } : undefined,
+    previousStatus: snapshot.learningStates[itemId],
+  };
+}
+
+export function applyUndoSrsReview(
+  snapshot: ProgressSnapshot,
+  entry: SrsUndoEntry,
+): ProgressSnapshot {
+  const nextSrsCards = { ...snapshot.srsCards };
+  const nextLearningStates = { ...snapshot.learningStates };
+
+  if (entry.previousCard) {
+    nextSrsCards[entry.itemId] = { ...entry.previousCard };
+  } else {
+    delete nextSrsCards[entry.itemId];
+  }
+
+  if (entry.previousStatus) {
+    nextLearningStates[entry.itemId] = entry.previousStatus;
+  } else {
+    delete nextLearningStates[entry.itemId];
+  }
+
+  return {
+    ...snapshot,
+    srsCards: nextSrsCards,
+    learningStates: nextLearningStates,
+  };
+}
+
 export function toggleBookmarkItem(
   snapshot: ProgressSnapshot,
   itemId: string,

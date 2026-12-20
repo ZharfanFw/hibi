@@ -350,6 +350,83 @@ export function goToPreviousSection(
   };
 }
 
+export function goToSection(
+  session: ExamSessionState,
+  targetSectionIndex: number,
+  nowMs: number,
+): ExamSessionState {
+  if (session.stage === "intro" || session.stage === "submitted") {
+    return session;
+  }
+  if (targetSectionIndex < 0 || targetSectionIndex >= session.sections.length) {
+    return session;
+  }
+  if (targetSectionIndex === session.sectionIndex) {
+    return {
+      ...session,
+      stage: "in-section",
+    };
+  }
+  if (
+    session.lockSectionBackNavigation &&
+    targetSectionIndex < session.sectionIndex
+  ) {
+    return session;
+  }
+  const targetSection = session.sections[targetSectionIndex];
+  return {
+    ...session,
+    stage: "in-section",
+    sectionIndex: targetSectionIndex,
+    questionIndex: 0,
+    sectionEndsAtMs:
+      session.mode === "exam" && targetSectionIndex > session.sectionIndex
+        ? nowMs + targetSection.timeLimitSec * 1000
+        : session.sectionEndsAtMs,
+  };
+}
+
+export function restoreExamSessionState(
+  raw: string | null,
+  packageId: string,
+  nowMs: number,
+): ExamSessionState | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as ExamSessionState;
+    if (
+      !parsed ||
+      parsed.packageId !== packageId ||
+      !Array.isArray(parsed.sections) ||
+      parsed.stage === "submitted" ||
+      parsed.stage === "intro"
+    ) {
+      return null;
+    }
+    return autoAdvanceIfExpired(parsed, nowMs);
+  } catch {
+    return null;
+  }
+}
+
+export interface ReviewFilteredQuestion {
+  question: QuizQuestion;
+  originalIndex: number;
+}
+
+export function filterSectionQuestionsForReview(
+  section: ExamSection,
+  answers: Readonly<Record<string, string | undefined>>,
+  filter: "all" | "wrong",
+): ReviewFilteredQuestion[] {
+  return section.questions
+    .map((question, originalIndex) => ({ question, originalIndex }))
+    .filter(({ question }) => {
+      if (filter === "all") return true;
+      return answers[question.id] !== question.answerOptionId;
+    });
+}
+
 export function autoAdvanceIfExpired(
   session: ExamSessionState,
   nowMs: number,
