@@ -12,6 +12,7 @@ import {
   type RoadmapStatus,
 } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
+import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
 import { defaultEntitlementChecker } from "@/lib/entitlement";
 import { isLocale, resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -121,10 +122,19 @@ function RoadmapGroup({
                   <span>
                     <BilingualCopy content={mod.plannedScope} locale={locale} />
                   </span>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="tabular-nums font-medium text-ink-secondary">
                       {mod.itemCount} {messages.home.itemCountLabel}
                     </span>
+                    {mod.secondaryCount !== undefined ? (
+                      <span className="tabular-nums text-ink-muted">
+                        + {mod.secondaryCount}{" "}
+                        {mod.secondaryCountLabel ??
+                          messages.home.choukaiSlotsLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-3">
                     {mod.href ? (
                       <Link
                         href={`/${locale}${mod.href}`}
@@ -167,7 +177,12 @@ export default async function LocaleHomePage({
         return { ...mod, itemCount: CONTENT_BUNDLE.kana.length };
       }
       if (mod.id === "n5") {
-        return { ...mod, itemCount: n5Count };
+        return {
+          ...mod,
+          itemCount: n5Count,
+          secondaryCount: CHOUKAI_SLOTS_N5.length,
+          secondaryCountLabel: messages.home.choukaiSlotsLabel,
+        };
       }
       if (mod.id === "exam-jlpt-n5") {
         const pkg = CONTENT_BUNDLE.examPackages.find(

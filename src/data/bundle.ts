@@ -5,6 +5,7 @@ import { GRAMMAR_N5 } from "./grammar-n5";
 import { ALL_KANA } from "./kana";
 import { KANJI_N5 } from "./kanji-n5";
 import { STROKE_ORDER_REFS } from "./stroke-order-refs";
+import { N5_UNITS } from "./units-n5";
 import { VOCAB_N5 } from "./vocab-n5";
 
 export const CONTENT_BUNDLE: ContentBundle = {
@@ -14,5 +15,6 @@ export const CONTENT_BUNDLE: ContentBundle = {
   vocab: [...VOCAB_N5],
   grammar: [...GRAMMAR_N5],
   dokkai: [...DOKKAI_N5],
+  units: [...N5_UNITS],
   examPackages: [...EXAM_PACKAGES],
 };

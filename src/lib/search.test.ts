@@ -172,6 +172,7 @@ function makeBundle(): ContentBundle {
       },
     ],
     dokkai: [],
+    units: [],
     examPackages: [],
   };
 }

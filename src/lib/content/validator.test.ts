@@ -158,6 +158,7 @@ function makeValidBundle(): ContentBundle {
         sourceType: "original",
       },
     ],
+    units: [],
     examPackages: [
       {
         id: "exam-jlpt-n5-mini",
@@ -369,5 +370,343 @@ describe("validateContentBundle", () => {
     expect(
       result.warnings.filter((w) => w.code === "missing_audio_url").length,
     ).toBe(2);
+  });
+
+  it("rejects missing Unit references across all four content collections", () => {
+    const bundle = makeValidBundle();
+    const baseUnit = {
+      id: "unit-1",
+      slug: "unit-1",
+      order: 1,
+      level: "N5" as const,
+      title: { id: "Unit 1", en: "Unit 1" },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 15,
+      kanjiIds: ["kanji-missing"],
+      vocabIds: ["vocab-missing"],
+      grammarIds: ["grammar-missing"],
+      dokkaiIds: ["dokkai-missing"],
+      miniCheck: [
+        {
+          id: "unit-q1",
+          type: "vocab" as const,
+          prompt: { id: "Apa arti 朝?", en: "What does 朝 mean?" },
+          options: [
+            { id: "a", label: { id: "Pagi", en: "Morning" } },
+            { id: "b", label: { id: "Malam", en: "Night" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "朝 berarti pagi.", en: "朝 means morning." },
+        },
+      ],
+      sourceType: "original" as const,
+    };
+    bundle.units.push(baseUnit);
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    const missingRefs = result.errors.filter(
+      (e) => e.code === "missing_unit_reference",
+    );
+    expect(missingRefs).toHaveLength(4);
+    expect(missingRefs.map((e) => e.message).join(" ")).toContain(
+      "kanji-missing",
+    );
+    expect(missingRefs.map((e) => e.message).join(" ")).toContain(
+      "vocab-missing",
+    );
+    expect(missingRefs.map((e) => e.message).join(" ")).toContain(
+      "grammar-missing",
+    );
+    expect(missingRefs.map((e) => e.message).join(" ")).toContain(
+      "dokkai-missing",
+    );
+  });
+
+  it("rejects invalid miniCheck questions with fewer than two options or mismatched answerOptionId", () => {
+    const bundle = makeValidBundle();
+    bundle.units.push({
+      id: "unit-1",
+      slug: "unit-1",
+      order: 1,
+      level: "N5",
+      title: { id: "Unit 1", en: "Unit 1" },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 15,
+      kanjiIds: ["kanji-nichi"],
+      vocabIds: ["vocab-asa"],
+      grammarIds: ["grammar-wa"],
+      dokkaiIds: ["dokkai-morning"],
+      miniCheck: [
+        {
+          id: "unit-q1",
+          type: "vocab",
+          prompt: { id: "Apa arti 朝?", en: "What does 朝 mean?" },
+          options: [
+            { id: "a", label: { id: "Pagi", en: "Morning" } },
+            { id: "b", label: { id: "Malam", en: "Night" } },
+          ],
+          answerOptionId: "z",
+          explanation: { id: "朝 berarti pagi.", en: "朝 means morning." },
+        },
+        {
+          id: "unit-q2",
+          type: "vocab",
+          prompt: { id: "Apa arti 夜?", en: "What does 夜 mean?" },
+          options: [{ id: "a", label: { id: "Malam", en: "Night" } }],
+          answerOptionId: "a",
+          explanation: { id: "夜 berarti malam.", en: "夜 means night." },
+        },
+      ],
+      sourceType: "original",
+    });
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(
+      result.errors.filter((e) => e.code === "invalid_answer_key").length,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it("rejects duplicate Unit and miniCheck IDs", () => {
+    const bundle = makeValidBundle();
+    const unit = {
+      id: "unit-1",
+      slug: "unit-1",
+      order: 1,
+      level: "N5" as const,
+      title: { id: "Unit 1", en: "Unit 1" },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 15,
+      kanjiIds: [],
+      vocabIds: [],
+      grammarIds: [],
+      dokkaiIds: [],
+      miniCheck: [
+        {
+          id: "kana-hira-a",
+          type: "vocab" as const,
+          prompt: { id: "Pertanyaan?", en: "Question?" },
+          options: [
+            { id: "a", label: { id: "A", en: "A" } },
+            { id: "b", label: { id: "B", en: "B" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "Penjelasan.", en: "Explanation." },
+        },
+      ],
+      sourceType: "original" as const,
+    };
+    bundle.units.push(unit, { ...unit, slug: "unit-1-dup", order: 2 });
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(
+      result.errors.filter((e) => e.code === "duplicate_id").length,
+    ).toBeGreaterThanOrEqual(2);
+  });
+
+  it("rejects duplicate Unit slugs", () => {
+    const bundle = makeValidBundle();
+    const baseUnit = {
+      slug: "shared-slug",
+      order: 1,
+      level: "N5" as const,
+      title: { id: "Unit", en: "Unit" },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 15,
+      kanjiIds: [],
+      vocabIds: [],
+      grammarIds: [],
+      dokkaiIds: [],
+      miniCheck: [
+        {
+          id: "unit-slug-q1",
+          type: "vocab" as const,
+          prompt: { id: "Pertanyaan?", en: "Question?" },
+          options: [
+            { id: "a", label: { id: "A", en: "A" } },
+            { id: "b", label: { id: "B", en: "B" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "Penjelasan.", en: "Explanation." },
+        },
+      ],
+      sourceType: "original" as const,
+    };
+    bundle.units.push(
+      { ...baseUnit, id: "unit-slug-1" },
+      {
+        ...baseUnit,
+        id: "unit-slug-2",
+        order: 2,
+        miniCheck: [{ ...baseUnit.miniCheck[0], id: "unit-slug-q2" }],
+      },
+    );
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(
+      result.errors.some(
+        (e) => e.code === "duplicate_id" && e.path === "units[1].slug",
+      ),
+    ).toBe(true);
+  });
+
+  it("accepts a valid Unit and complete non-original provenance", () => {
+    const bundle = makeValidBundle();
+    bundle.vocab[0].sourceType = "jmdict";
+    bundle.vocab[0].provenance = {
+      source: "jmdict",
+      sourceId: "1358280",
+      license: "CC BY-SA 4.0",
+      importedAt: "2026-12-21T00:00:00.000Z",
+    };
+    bundle.units.push({
+      id: "n5-u01-valid",
+      slug: "valid",
+      order: 1,
+      level: "N5",
+      title: { id: "Unit Valid", en: "Valid Unit" },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 15,
+      kanjiIds: ["kanji-nichi"],
+      vocabIds: ["vocab-asa"],
+      grammarIds: ["grammar-wa"],
+      dokkaiIds: ["dokkai-morning"],
+      miniCheck: [
+        {
+          id: "unit-valid-q1",
+          type: "vocab",
+          prompt: { id: "Apa arti 朝?", en: "What does 朝 mean?" },
+          options: [
+            { id: "a", label: { id: "Pagi", en: "Morning" } },
+            { id: "b", label: { id: "Malam", en: "Night" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "朝 berarti pagi.", en: "朝 means morning." },
+        },
+      ],
+      sourceType: "original",
+    });
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+  });
+
+  it("rejects non-original entries without complete provenance", () => {
+    const bundle = makeValidBundle();
+    bundle.vocab[0].sourceType = "jmdict";
+    bundle.kanji[0].sourceType = "kanjidic2";
+    bundle.kanji[0].provenance = {
+      source: "kanjidic2",
+      sourceId: "1201",
+      license: "CC BY-SA 4.0",
+      importedAt: "2026-12-21T00:00:00.000Z",
+    };
+    bundle.dokkai[0].sourceType = "jmdict";
+    bundle.dokkai[0].provenance = {
+      source: "jmdict",
+      sourceId: "12345",
+      license: "   ",
+      importedAt: "2026-12-21T00:00:00.000Z",
+    };
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    const missingProvenance = result.errors.filter(
+      (e) => e.code === "missing_provenance",
+    );
+    expect(missingProvenance).toHaveLength(2);
+    expect(missingProvenance.map((e) => e.itemId).sort()).toEqual([
+      "dokkai-morning",
+      "vocab-asa",
+    ]);
+  });
+
+  it("rejects empty Indonesian text in Unit and exam section titles", () => {
+    const bundle = makeValidBundle();
+    bundle.examPackages[0].sections[0].title.id = "   ";
+    bundle.units.push({
+      id: "unit-empty-title",
+      slug: "empty-title",
+      order: 1,
+      level: "N5",
+      title: { id: "  ", en: "Empty title" },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 15,
+      kanjiIds: [],
+      vocabIds: [],
+      grammarIds: [],
+      dokkaiIds: [],
+      miniCheck: [
+        {
+          id: "unit-empty-title-q1",
+          type: "vocab",
+          prompt: { id: "Pertanyaan?", en: "Question?" },
+          options: [
+            { id: "a", label: { id: "A", en: "A" } },
+            { id: "b", label: { id: "B", en: "B" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "Penjelasan.", en: "Explanation." },
+        },
+      ],
+      sourceType: "original",
+    });
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(
+      result.errors.some(
+        (e) =>
+          e.code === "empty_id_text" &&
+          e.path.includes("examPackages[0].sections[0].title.id"),
+      ),
+    ).toBe(true);
+    expect(
+      result.errors.some(
+        (e) =>
+          e.code === "empty_id_text" &&
+          e.path.includes("units[0].title.id"),
+      ),
+    ).toBe(true);
+  });
+
+  it("emits a non-blocking warning when the Indonesian translation is marked as draft", () => {
+    const bundle = makeValidBundle();
+    bundle.vocab[0].translationStatus = { id: "draft", en: "draft" };
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual([]);
+    expect(
+      result.warnings.filter((w) => w.code === "draft_translation"),
+    ).toHaveLength(1);
   });
 });

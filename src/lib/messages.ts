@@ -61,6 +61,7 @@ export interface UiMessages {
     statusInProgress: string;
     statusPlanned: string;
     itemCountLabel: string;
+    choukaiSlotsLabel: string;
     openModule: string;
     noModulesAvailable: string;
   };
@@ -149,6 +150,57 @@ export interface UiMessages {
     audioPendingBadge: string;
     itemCountUnit: string;
     verifiedSummary: string;
+    unitsTitle: string;
+    unitsDesc: string;
+    openUnit: string;
+    choukaiSlotUnit: string;
+    pendingChoukaiSummary: string;
+  };
+  unit: {
+    eyebrow: string;
+    backToHub: string;
+    orderLabel: string;
+    minutesLabel: string;
+    progressLabel: string;
+    progressItemsLabel: string;
+    miniCheckBestLabel: string;
+    miniCheckAttemptsLabel: string;
+    completedBadge: string;
+    sectionKanji: string;
+    sectionKanjiDesc: string;
+    sectionVocab: string;
+    sectionVocabDesc: string;
+    sectionGrammar: string;
+    sectionGrammarDesc: string;
+    sectionDokkai: string;
+    sectionDokkaiDesc: string;
+    sectionMiniCheck: string;
+    sectionMiniCheckDesc: string;
+    markComplete: string;
+    completed: string;
+    openDetail: string;
+    saveFailed: string;
+    answeredLabel: string;
+    submitMiniCheck: string;
+    retryMiniCheck: string;
+    miniCheckScoreLabel: string;
+    miniCheckPassedTitle: string;
+    miniCheckNotYetTitle: string;
+    miniCheckPassHint: string;
+    correctLabel: string;
+    incorrectLabel: string;
+    explanationLabel: string;
+    savedToWrongBank: string;
+    wrongBankError: string;
+    allUnitsTitle: string;
+    allUnitsDesc: string;
+    nextUnitTitle: string;
+    allUnitsCompleted: string;
+    openUnit: string;
+    currentUnitBadge: string;
+    sourceOriginal: string;
+    miniCheckNeedAnswers: string;
+    dokkaiReadLink: string;
   };
   bunpou: {
     eyebrow: string;
@@ -625,7 +677,8 @@ const ID_MESSAGES: UiMessages = {
     statusAvailable: "Tersedia",
     statusInProgress: "Dalam Penyusunan",
     statusPlanned: "Segera Hadir",
-    itemCountLabel: "item terverifikasi",
+    itemCountLabel: "item aktif terverifikasi",
+    choukaiSlotsLabel: "slot choukai (audio tertunda)",
     openModule: "Buka modul",
     noModulesAvailable: "Belum ada modul yang terdaftar pada kategori ini.",
   },
@@ -723,7 +776,62 @@ const ID_MESSAGES: UiMessages = {
     comingSoon: "Segera Hadir",
     audioPendingBadge: "Audio ditunda",
     itemCountUnit: "item",
-    verifiedSummary: "item fondasi terverifikasi",
+    verifiedSummary: "item fondasi aktif terverifikasi",
+    unitsTitle: "Unit Tematik N5",
+    unitsDesc:
+      "Ikuti alur belajar terpadu yang menggabungkan kanji, kosakata, bunpou, dokkai, dan mini-check dalam tiga unit tematik.",
+    openUnit: "Buka unit",
+    choukaiSlotUnit: "slot choukai",
+    pendingChoukaiSummary: "slot choukai (audio tertunda)",
+  },
+  unit: {
+    eyebrow: "Unit Tematik N5",
+    backToHub: "Kembali ke Fondasi N5",
+    orderLabel: "Unit",
+    minutesLabel: "menit",
+    progressLabel: "Progres unit",
+    progressItemsLabel: "item selesai",
+    miniCheckBestLabel: "Skor terbaik mini-check",
+    miniCheckAttemptsLabel: "percobaan",
+    completedBadge: "Unit selesai",
+    sectionKanji: "1. Kanji",
+    sectionKanjiDesc: "Kenali bentuk, arti, dan bacaan dasar setiap kanji.",
+    sectionVocab: "2. Kosakata",
+    sectionVocabDesc: "Pelajari kata inti unit ini beserta arti dan cara bacanya.",
+    sectionGrammar: "3. Tata Bahasa (Bunpou)",
+    sectionGrammarDesc: "Pahami pola kalimat yang menghubungkan kosakata unit.",
+    sectionDokkai: "4. Bacaan (Dokkai)",
+    sectionDokkaiDesc: "Terapkan kanji, kosakata, dan pola kalimat pada teks pendek.",
+    sectionMiniCheck: "5. Mini-Check",
+    sectionMiniCheckDesc:
+      "Kerjakan 5–8 soal singkat. Skor 80+ atau menuntaskan semua item membuka lencana unit.",
+    markComplete: "Tandai selesai",
+    completed: "Selesai",
+    openDetail: "Buka detail",
+    saveFailed: "Tidak dapat menyimpan progres ke penyimpanan lokal.",
+    answeredLabel: "Terjawab",
+    submitMiniCheck: "Kirim mini-check",
+    retryMiniCheck: "Ulangi mini-check",
+    miniCheckScoreLabel: "Skor mini-check",
+    miniCheckPassedTitle: "Mini-check lulus!",
+    miniCheckNotYetTitle: "Belum lulus — coba lagi",
+    miniCheckPassHint:
+      "Skor 80 atau lebih dihitung lulus. Jawaban salah tercatat di Bank Soal Salah.",
+    correctLabel: "Benar",
+    incorrectLabel: "Kurang tepat",
+    explanationLabel: "Pembahasan",
+    savedToWrongBank: "Tercatat di Bank Soal Salah lokal.",
+    wrongBankError: "Tidak dapat menyimpan ke penyimpanan lokal.",
+    allUnitsTitle: "Semua Unit N5",
+    allUnitsDesc: "Semua unit dapat dibuka langsung tanpa urutan terkunci.",
+    nextUnitTitle: "Lanjutkan belajar",
+    allUnitsCompleted: "Semua unit N5 sudah selesai. Hebat!",
+    openUnit: "Buka unit",
+    currentUnitBadge: "Unit ini",
+    sourceOriginal: "Materi & mini-check orisinal Hibi",
+    miniCheckNeedAnswers:
+      "Jawab semua soal terlebih dahulu untuk mengirim mini-check.",
+    dokkaiReadLink: "Baca teks lengkap",
   },
   bunpou: {
     eyebrow: "Fondasi JLPT N5",
@@ -1235,7 +1343,8 @@ const EN_MESSAGES: UiMessages = {
     statusAvailable: "Available",
     statusInProgress: "In Progress",
     statusPlanned: "Coming Soon",
-    itemCountLabel: "verified items",
+    itemCountLabel: "verified active items",
+    choukaiSlotsLabel: "choukai slots (audio pending)",
     openModule: "Open module",
     noModulesAvailable: "No modules are listed under this category yet.",
   },
@@ -1333,7 +1442,62 @@ const EN_MESSAGES: UiMessages = {
     comingSoon: "Coming Soon",
     audioPendingBadge: "Audio pending",
     itemCountUnit: "items",
-    verifiedSummary: "verified foundation items",
+    verifiedSummary: "verified active foundation items",
+    unitsTitle: "N5 Thematic Units",
+    unitsDesc:
+      "Follow an integrated flow combining kanji, vocabulary, bunpou, dokkai, and mini-checks across three thematic units.",
+    openUnit: "Open unit",
+    choukaiSlotUnit: "choukai slots",
+    pendingChoukaiSummary: "choukai slots (audio pending)",
+  },
+  unit: {
+    eyebrow: "N5 Thematic Unit",
+    backToHub: "Back to N5 Foundation",
+    orderLabel: "Unit",
+    minutesLabel: "minutes",
+    progressLabel: "Unit progress",
+    progressItemsLabel: "items completed",
+    miniCheckBestLabel: "Best mini-check score",
+    miniCheckAttemptsLabel: "attempts",
+    completedBadge: "Unit complete",
+    sectionKanji: "1. Kanji",
+    sectionKanjiDesc: "Learn the shape, core meaning, and basic readings of each character.",
+    sectionVocab: "2. Vocabulary",
+    sectionVocabDesc: "Study this unit's core words with meanings and readings.",
+    sectionGrammar: "3. Grammar (Bunpou)",
+    sectionGrammarDesc: "Understand the sentence patterns that connect the unit's vocabulary.",
+    sectionDokkai: "4. Reading (Dokkai)",
+    sectionDokkaiDesc: "Apply the kanji, vocabulary, and patterns to a short passage.",
+    sectionMiniCheck: "5. Mini-Check",
+    sectionMiniCheckDesc:
+      "Answer 5–8 short questions. Score 80+ or finish every item to unlock the unit badge.",
+    markComplete: "Mark complete",
+    completed: "Completed",
+    openDetail: "Open detail",
+    saveFailed: "Could not save progress to local storage.",
+    answeredLabel: "Answered",
+    submitMiniCheck: "Submit mini-check",
+    retryMiniCheck: "Retry mini-check",
+    miniCheckScoreLabel: "Mini-check score",
+    miniCheckPassedTitle: "Mini-check passed!",
+    miniCheckNotYetTitle: "Not passed yet — try again",
+    miniCheckPassHint:
+      "A score of 80 or higher counts as passing. Wrong answers are logged to the Wrong Answer Bank.",
+    correctLabel: "Correct",
+    incorrectLabel: "Not quite",
+    explanationLabel: "Explanation",
+    savedToWrongBank: "Logged to your local Wrong Answer Bank.",
+    wrongBankError: "Could not save to local storage.",
+    allUnitsTitle: "All N5 Units",
+    allUnitsDesc: "Every unit opens directly with no locked sequence.",
+    nextUnitTitle: "Continue learning",
+    allUnitsCompleted: "All N5 units are complete. Nice work!",
+    openUnit: "Open unit",
+    currentUnitBadge: "Current unit",
+    sourceOriginal: "Original Hibi material & mini-checks",
+    miniCheckNeedAnswers:
+      "Answer every question before submitting the mini-check.",
+    dokkaiReadLink: "Read full passage",
   },
   bunpou: {
     eyebrow: "JLPT N5 Foundation",

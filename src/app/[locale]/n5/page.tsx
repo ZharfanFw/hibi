@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BookOpen, Headphones, Languages, ScrollText } from "lucide-react";
+import { BilingualCopy } from "@/components/BilingualCopy";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
@@ -45,6 +46,8 @@ export default async function N5HubPage({
   const grammarCount = CONTENT_BUNDLE.grammar.length;
   const dokkaiCount = CONTENT_BUNDLE.dokkai.length;
   const totalCount = kanjiCount + vocabCount + grammarCount + dokkaiCount;
+  const choukaiSlotCount = CHOUKAI_SLOTS_N5.length;
+  const units = [...CONTENT_BUNDLE.units].sort((a, b) => a.order - b.order);
 
   const activeCards = [
     {
@@ -105,9 +108,14 @@ export default async function N5HubPage({
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {messages.n5.title}
           </h1>
-          <span className="tabular-nums rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-semibold text-success">
-            {totalCount} {messages.n5.verifiedSummary}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="tabular-nums rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-semibold text-success">
+              {totalCount} {messages.n5.verifiedSummary}
+            </span>
+            <span className="tabular-nums rounded-full border border-warning/30 bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">
+              {choukaiSlotCount} {messages.n5.pendingChoukaiSummary}
+            </span>
+          </div>
         </div>
         <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
           {messages.n5.subtitle}
@@ -172,7 +180,7 @@ export default async function N5HubPage({
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <span className="tabular-nums text-xs text-ink-muted">
-              {choukaiCard.count} {messages.n5.itemCountUnit}
+              {choukaiCard.count} {messages.n5.choukaiSlotUnit}
             </span>
             <Link
               href={choukaiCard.href}
@@ -184,6 +192,54 @@ export default async function N5HubPage({
           </div>
         </article>
       </div>
+
+      {units.length > 0 ? (
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              {messages.n5.unitsTitle}
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+              {messages.n5.unitsDesc}
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {units.map((unit) => (
+              <article
+                key={unit.id}
+                className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent/50"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                    <span className="rounded-md border border-accent/40 bg-accent-soft px-2 py-0.5 font-semibold text-accent">
+                      {messages.unit.orderLabel}{" "}
+                      {String(unit.order).padStart(2, "0")}
+                    </span>
+                    <span className="tabular-nums">
+                      {unit.estimatedMinutes} {messages.unit.minutesLabel}
+                    </span>
+                  </div>
+                  <h3 className="text-base font-semibold tracking-tight text-ink">
+                    <BilingualCopy content={unit.title} locale={locale} />
+                  </h3>
+                  <p className="text-sm leading-relaxed text-ink-secondary">
+                    <BilingualCopy content={unit.summary} locale={locale} />
+                  </p>
+                </div>
+                <div className="mt-4 border-t border-border pt-3">
+                  <Link
+                    href={`/${locale}/learn/${unit.slug}`}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                  >
+                    {messages.n5.openUnit}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

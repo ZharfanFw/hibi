@@ -2,8 +2,10 @@ import {
   contentBundleSchema,
   type AudioSlot,
   type ContentBundle,
+  type Provenance,
   type QuizQuestion,
   type TokenSegment,
+  type TranslationStatus,
 } from "./schema";
 import type { BilingualText } from "@/lib/i18n";
 
@@ -12,10 +14,13 @@ export type ValidationIssueCode =
   | "duplicate_id"
   | "empty_id_text"
   | "missing_cross_link"
+  | "missing_unit_reference"
+  | "missing_provenance"
   | "missing_stroke_order"
   | "invalid_answer_key"
   | "missing_en_translation"
-  | "missing_audio_url";
+  | "missing_audio_url"
+  | "draft_translation";
 
 export interface ValidationIssue {
   code: ValidationIssueCode;
@@ -31,6 +36,7 @@ export interface ContentCounts {
   vocab: number;
   grammar: number;
   dokkai: number;
+  units: number;
   examPackages: number;
 }
 
@@ -52,6 +58,7 @@ const EMPTY_COUNTS: ContentCounts = {
   vocab: 0,
   grammar: 0,
   dokkai: 0,
+  units: 0,
   examPackages: 0,
 };
 
@@ -98,6 +105,45 @@ function checkAudioSlot(
       path: `${path}.url`,
       itemId,
       message: `Audio URL is not configured for ${itemId} at ${path}.url.`,
+    });
+  }
+}
+
+function checkTranslationStatus(
+  translationStatus: TranslationStatus | undefined,
+  path: string,
+  itemId: string,
+  warnings: ValidationIssue[],
+) {
+  if (translationStatus?.id === "draft") {
+    warnings.push({
+      code: "draft_translation",
+      path: `${path}.translationStatus.id`,
+      itemId,
+      message: `Indonesian translation for ${itemId} is still marked as draft.`,
+    });
+  }
+}
+
+function checkProvenance(
+  sourceType: string,
+  provenance: Provenance | undefined,
+  path: string,
+  itemId: string,
+  errors: ValidationIssue[],
+) {
+  if (sourceType === "original") return;
+  const hasCompleteProvenance =
+    provenance !== undefined &&
+    provenance.sourceId.trim().length > 0 &&
+    provenance.license.trim().length > 0 &&
+    provenance.importedAt.trim().length > 0;
+  if (!hasCompleteProvenance) {
+    errors.push({
+      code: "missing_provenance",
+      path: `${path}.provenance`,
+      itemId,
+      message: `Imported non-original entry "${itemId}" must include provenance with sourceId, license, and importedAt.`,
     });
   }
 }
@@ -176,6 +222,14 @@ function checkQuestion(
   );
 
   const optionIds = new Set<string>();
+  if (question.options.length < 2) {
+    errors.push({
+      code: "invalid_answer_key",
+      path: `${path}.options`,
+      itemId: question.id,
+      message: `Question "${question.id}" must provide at least 2 options.`,
+    });
+  }
   question.options.forEach((option, optIdx) => {
     if (optionIds.has(option.id)) {
       errors.push({
@@ -263,6 +317,7 @@ function collectCounts(bundle: ContentBundle): ContentCounts {
     vocab: bundle.vocab.length,
     grammar: bundle.grammar.length,
     dokkai: bundle.dokkai.length,
+    units: bundle.units.length,
     examPackages: bundle.examPackages.length,
   };
 }
@@ -361,8 +416,30 @@ export function validateContentBundle(
       );
     });
   });
+  const seenUnitSlugs = new Map<string, string>();
+  bundle.units.forEach((unit, idx) => {
+    registerId(seenIds, unit.id, `units[${idx}]`, errors);
+    const existingSlugPath = seenUnitSlugs.get(unit.slug);
+    if (existingSlugPath) {
+      errors.push({
+        code: "duplicate_id",
+        path: `units[${idx}].slug`,
+        itemId: unit.id,
+        message: `Duplicate Unit slug "${unit.slug}" at units[${idx}].slug (already defined at ${existingSlugPath}.slug).`,
+      });
+    } else {
+      seenUnitSlugs.set(unit.slug, `units[${idx}]`);
+    }
+    unit.miniCheck.forEach((q, qIdx) =>
+      registerId(seenIds, q.id, `units[${idx}].miniCheck[${qIdx}]`, errors),
+    );
+  });
 
   const knownIds = new Set(seenIds.keys());
+  const knownKanjiIds = new Set(bundle.kanji.map((item) => item.id));
+  const knownVocabIds = new Set(bundle.vocab.map((item) => item.id));
+  const knownGrammarIds = new Set(bundle.grammar.map((item) => item.id));
+  const knownDokkaiIds = new Set(bundle.dokkai.map((item) => item.id));
 
   bundle.kana.forEach((item, idx) => {
     const path = `kana[${idx}]`;
@@ -391,6 +468,14 @@ export function validateContentBundle(
 
   bundle.kanji.forEach((item, idx) => {
     const path = `kanji[${idx}]`;
+    checkProvenance(
+      item.sourceType,
+      item.provenance,
+      path,
+      item.id,
+      errors,
+    );
+    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
     const refStrokeSum = checkStrokeOrderRefs(
       item.strokeOrderRefIds,
       path,
@@ -427,6 +512,14 @@ export function validateContentBundle(
 
   bundle.vocab.forEach((item, idx) => {
     const path = `vocab[${idx}]`;
+    checkProvenance(
+      item.sourceType,
+      item.provenance,
+      path,
+      item.id,
+      errors,
+    );
+    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
     checkBilingual(item.meaning, `${path}.meaning`, item.id, errors, warnings);
     item.examples.forEach((ex, exIdx) => {
       checkSegmentsCrossLinks(
@@ -457,6 +550,14 @@ export function validateContentBundle(
 
   bundle.grammar.forEach((item, idx) => {
     const path = `grammar[${idx}]`;
+    checkProvenance(
+      item.sourceType,
+      item.provenance,
+      path,
+      item.id,
+      errors,
+    );
+    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkBilingual(item.explanation, `${path}.explanation`, item.id, errors, warnings);
     if (item.notes) {
@@ -490,6 +591,14 @@ export function validateContentBundle(
 
   bundle.dokkai.forEach((item, idx) => {
     const path = `dokkai[${idx}]`;
+    checkProvenance(
+      item.sourceType,
+      item.provenance,
+      path,
+      item.id,
+      errors,
+    );
+    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkSegmentsCrossLinks(item.segments, `${path}.segments`, item.id, knownIds, errors);
     checkBilingual(item.translation, `${path}.translation`, item.id, errors, warnings);
@@ -498,6 +607,47 @@ export function validateContentBundle(
       checkQuestion(
         q,
         `${path}.questions[${qIdx}]`,
+        false,
+        knownIds,
+        errors,
+        warnings,
+      ),
+    );
+  });
+
+  bundle.units.forEach((unit, idx) => {
+    const path = `units[${idx}]`;
+    checkBilingual(unit.title, `${path}.title`, unit.id, errors, warnings);
+    checkBilingual(unit.summary, `${path}.summary`, unit.id, errors, warnings);
+
+    const referenceChecks: Array<{
+      field: "kanjiIds" | "vocabIds" | "grammarIds" | "dokkaiIds";
+      knownIds: ReadonlySet<string>;
+      label: string;
+    }> = [
+      { field: "kanjiIds", knownIds: knownKanjiIds, label: "kanji" },
+      { field: "vocabIds", knownIds: knownVocabIds, label: "vocab" },
+      { field: "grammarIds", knownIds: knownGrammarIds, label: "grammar" },
+      { field: "dokkaiIds", knownIds: knownDokkaiIds, label: "dokkai" },
+    ];
+
+    for (const check of referenceChecks) {
+      unit[check.field].forEach((refId, refIdx) => {
+        if (!check.knownIds.has(refId)) {
+          errors.push({
+            code: "missing_unit_reference",
+            path: `${path}.${check.field}[${refIdx}]`,
+            itemId: unit.id,
+            message: `Unit "${unit.id}" references missing ${check.label} ID "${refId}".`,
+          });
+        }
+      });
+    }
+
+    unit.miniCheck.forEach((q, qIdx) =>
+      checkQuestion(
+        q,
+        `${path}.miniCheck[${qIdx}]`,
         false,
         knownIds,
         errors,

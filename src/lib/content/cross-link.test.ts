@@ -88,6 +88,7 @@ function makeBundle(): ContentBundle {
     ],
     grammar: [],
     dokkai: [],
+    units: [],
     examPackages: [],
   };
 }

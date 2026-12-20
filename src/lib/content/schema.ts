@@ -9,6 +9,18 @@ export const bilingualTextSchema = z.object({
   en: z.string().optional(),
 });
 
+export const provenanceSchema = z.object({
+  source: z.enum(["jmdict", "kanjidic2", "kanjivg"]),
+  sourceId: z.string(),
+  license: z.string(),
+  importedAt: z.string(),
+});
+
+export const translationStatusSchema = z.object({
+  id: z.enum(["draft", "reviewed"]),
+  en: z.enum(["draft", "reviewed"]).optional(),
+});
+
 export const audioSlotSchema = z.object({
   url: z.string().optional(),
   transcript: bilingualTextSchema.optional(),
@@ -107,6 +119,8 @@ export const kanjiSchema = z.object({
   pitchAccent: z.string().optional(),
   tier: tierSchema.optional(),
   sourceType: sourceTypeSchema,
+  provenance: provenanceSchema.optional(),
+  translationStatus: translationStatusSchema.optional(),
 });
 
 export const sentenceExampleSchema = z.object({
@@ -139,6 +153,8 @@ export const vocabSchema = z.object({
   pitchAccent: z.string().optional(),
   tier: tierSchema.optional(),
   sourceType: sourceTypeSchema,
+  provenance: provenanceSchema.optional(),
+  translationStatus: translationStatusSchema.optional(),
 });
 
 export const grammarSchema = z.object({
@@ -151,6 +167,8 @@ export const grammarSchema = z.object({
   jlptLevel: jlptLevelSchema,
   tier: tierSchema.optional(),
   sourceType: sourceTypeSchema,
+  provenance: provenanceSchema.optional(),
+  translationStatus: translationStatusSchema.optional(),
 });
 
 export const quizOptionSchema = z.object({
@@ -170,7 +188,7 @@ export const quizQuestionSchema = z.object({
   ]),
   prompt: bilingualTextSchema,
   segments: z.array(tokenSegmentSchema).optional(),
-  options: z.array(quizOptionSchema).min(2),
+  options: z.array(quizOptionSchema),
   answerOptionId: z.string().min(1),
   explanation: bilingualTextSchema,
   audio: audioSlotSchema.optional(),
@@ -187,6 +205,25 @@ export const dokkaiSchema = z.object({
   audio: audioSlotSchema.optional(),
   tier: tierSchema.optional(),
   sourceType: sourceTypeSchema,
+  provenance: provenanceSchema.optional(),
+  translationStatus: translationStatusSchema.optional(),
+});
+
+export const learningUnitSchema = z.object({
+  id: z.string().min(1),
+  slug: z.string().min(1),
+  order: z.number().int().positive(),
+  level: jlptLevelSchema,
+  title: bilingualTextSchema,
+  summary: bilingualTextSchema,
+  estimatedMinutes: z.number().int().positive(),
+  kanjiIds: z.array(z.string().min(1)),
+  vocabIds: z.array(z.string().min(1)),
+  grammarIds: z.array(z.string().min(1)),
+  dokkaiIds: z.array(z.string().min(1)),
+  miniCheck: z.array(quizQuestionSchema).min(1),
+  tier: tierSchema.optional(),
+  sourceType: z.literal("original"),
 });
 
 export const examSectionSchema = z.object({
@@ -228,12 +265,15 @@ export const contentBundleSchema = z.object({
   vocab: z.array(vocabSchema),
   grammar: z.array(grammarSchema),
   dokkai: z.array(dokkaiSchema),
+  units: z.array(learningUnitSchema),
   examPackages: z.array(examPackageSchema),
 });
 
 export type AudioSlot = z.infer<typeof audioSlotSchema>;
 export type TokenSegment = z.infer<typeof tokenSegmentSchema>;
 export type StrokeOrderRef = z.infer<typeof strokeOrderRefSchema>;
+export type Provenance = z.infer<typeof provenanceSchema>;
+export type TranslationStatus = z.infer<typeof translationStatusSchema>;
 export type KanaScript = z.infer<typeof kanaScriptSchema>;
 export type KanaCategory = z.infer<typeof kanaCategorySchema>;
 export type KanaRow = z.infer<typeof kanaRowSchema>;
@@ -247,4 +287,5 @@ export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
 export type DokkaiEntry = z.infer<typeof dokkaiSchema>;
 export type ExamSection = z.infer<typeof examSectionSchema>;
 export type ExamPackage = z.infer<typeof examPackageSchema>;
+export type LearningUnit = z.infer<typeof learningUnitSchema>;
 export type ContentBundle = z.infer<typeof contentBundleSchema>;

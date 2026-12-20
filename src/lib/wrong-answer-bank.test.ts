@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DOKKAI_N5 } from "@/data/dokkai-n5";
 import { EXAM_PACKAGES } from "@/data/exams";
+import { N5_UNITS } from "@/data/units-n5";
 import { applyWrongAnswer, createDefaultSnapshot } from "./storage";
 import {
   countActiveWrongAnswersBySource,
@@ -175,5 +176,17 @@ describe("wrong-answer bank domain", () => {
       expect(meta.question.id).toBe(firstQuestion.id);
       expect(meta.parentHrefSuffix).toContain("/exams/");
     }
+  });
+
+  it("resolves unit mini-check questions with unit source and learn route", () => {
+    const catalog = getWrongAnswerQuestionCatalog();
+    const unit = N5_UNITS[0];
+    const question = unit.miniCheck[0];
+    const meta = catalog[question.id];
+
+    expect(meta).toBeDefined();
+    expect(meta.source).toBe("unit");
+    expect(meta.question.id).toBe(question.id);
+    expect(meta.parentHrefSuffix).toBe(`/learn/${unit.slug}`);
   });
 });

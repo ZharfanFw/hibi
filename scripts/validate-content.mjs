@@ -86,7 +86,7 @@ for (const ref of CONTENT_BUNDLE.strokeOrderRefs) {
 
 const counts = result.counts;
 console.log(
-  `[validate:content] Checked ${counts.strokeOrderRefs} SVGs, ${counts.kana} kana, ${counts.kanji} kanji, ${counts.vocab} vocab, ${counts.grammar} grammar, ${counts.dokkai} dokkai, ${counts.examPackages} exam packages.`,
+  `[validate:content] Checked ${counts.strokeOrderRefs} SVGs, ${counts.kana} kana, ${counts.kanji} kanji, ${counts.vocab} vocab, ${counts.grammar} grammar, ${counts.dokkai} dokkai, ${counts.units} units, ${counts.examPackages} exam packages.`,
 );
 
 if (result.warnings.length > 0) {

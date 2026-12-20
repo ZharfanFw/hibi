@@ -1,5 +1,6 @@
 import { DOKKAI_N5 } from "@/data/dokkai-n5";
 import { EXAM_PACKAGES, getExamSlug } from "@/data/exams";
+import { N5_UNITS } from "@/data/units-n5";
 import type { QuizQuestion } from "@/lib/content/schema";
 import type { BilingualText } from "@/lib/i18n";
 import type {
@@ -109,6 +110,17 @@ export function getWrongAnswerQuestionCatalog(): Record<
         source: "dokkai",
         parentTitle: passage.title,
         parentHrefSuffix: `/dokkai/${passage.id}`,
+      };
+    }
+  }
+
+  for (const unit of N5_UNITS) {
+    for (const question of unit.miniCheck) {
+      catalog[question.id] = {
+        question,
+        source: "unit",
+        parentTitle: unit.title,
+        parentHrefSuffix: `/learn/${unit.slug}`,
       };
     }
   }

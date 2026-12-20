@@ -26,6 +26,12 @@ import {
   type SrsRating,
 } from "@/lib/srs";
 import { applyMeaningfulActivity, getLocalTimezone } from "@/lib/streak";
+import type { LearningUnit } from "@/lib/content/schema";
+import {
+  applyUnitItemCompletion,
+  applyUnitMiniCheckSubmission,
+  type MiniCheckResult,
+} from "@/lib/unit-progress";
 import {
   applyWrongAnswer,
   createBrowserStorageRepository,
@@ -69,6 +75,11 @@ interface AppPreferencesContextValue {
     wrongQuestionIds: readonly string[],
     source: WrongAnswerSource,
   ) => boolean;
+  completeUnitItem: (unit: LearningUnit, itemId: string) => boolean;
+  submitUnitMiniCheck: (
+    unit: LearningUnit,
+    answers: Readonly<Record<string, string | undefined>>,
+  ) => { ok: boolean; result: MiniCheckResult } | null;
   retryLoad: () => void;
   resetLocalData: () => void;
 }
@@ -384,6 +395,42 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistWithActivity],
   );
 
+  const completeUnitItem = useCallback(
+    (unit: LearningUnit, itemId: string): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const now = new Date();
+      const next = applyUnitItemCompletion(
+        snapshotRef.current,
+        unit,
+        itemId,
+        now,
+        getLocalTimezone(),
+      );
+      if (next === snapshotRef.current) return true;
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const submitUnitMiniCheck = useCallback(
+    (
+      unit: LearningUnit,
+      answers: Readonly<Record<string, string | undefined>>,
+    ): { ok: boolean; result: MiniCheckResult } | null => {
+      if (statusRef.current !== "ready") return null;
+      const now = new Date();
+      const { snapshot: next, result } = applyUnitMiniCheckSubmission(
+        snapshotRef.current,
+        unit,
+        answers,
+        now,
+        getLocalTimezone(),
+      );
+      return { ok: persistSnapshot(next), result };
+    },
+    [persistSnapshot],
+  );
+
   const retryLoad = useCallback(() => {
     setStatus("loading");
     loadFromStorage();
@@ -424,10 +471,13 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       resolveWrongAnswer,
       removeWrongAnswer,
       recordExamAttempt,
+      completeUnitItem,
+      submitUnitMiniCheck,
       retryLoad,
       resetLocalData,
     }),
     [
+      completeUnitItem,
       cycleTheme,
       error,
       importProgressSnapshot,
@@ -443,6 +493,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       snapshot,
       status,
       submitSrsReview,
+      submitUnitMiniCheck,
       syncLocale,
       toggleBookmark,
       toggleFurigana,

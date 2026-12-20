@@ -10,6 +10,8 @@ export interface RoadmapModule {
   description: BilingualText;
   status: RoadmapStatus;
   itemCount: number;
+  secondaryCount?: number;
+  secondaryCountLabel?: string;
   plannedScope: BilingualText;
   href?: string;
   tier: Tier;

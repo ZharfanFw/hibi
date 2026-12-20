@@ -8,7 +8,7 @@ export const JFT_BASIC_MINI_EXAM: ExamPackage = {
     en: "JFT-Basic Mini Mock Exam",
   },
   description: {
-    id: "Paket simulasi mini orisinal JFT-Basic format CBT 4 bagian (Script & Vocab, Conversation & Expression, Listening, Reading) dengan fitur flag soal dan estimasi skor 0–250 (ambang referensi ≥200).",
+    id: "Paket simulasi mini orisinal JFT-Basic format CBT 4 bagian (Aksara & Kosakata, Percakapan & Ungkapan, Listening (Audio Ditunda), Pemahaman Bacaan) dengan fitur flag soal dan estimasi skor 0–250 (ambang referensi ≥200).",
     en: "Original 4-section JFT-Basic CBT mini mock (Script & Vocab, Conversation & Expression, Listening, Reading) with question flagging and estimated 0–250 scoring (reference pass ≥200).",
   },
   scaleMax: 250,
@@ -20,7 +20,7 @@ export const JFT_BASIC_MINI_EXAM: ExamPackage = {
     {
       id: "exam-jft-basic-mini-sec-script",
       title: {
-        id: "Script & Vocab",
+        id: "Aksara & Kosakata",
         en: "Script & Vocab",
       },
       kind: "script-vocab",
@@ -131,7 +131,7 @@ export const JFT_BASIC_MINI_EXAM: ExamPackage = {
     {
       id: "exam-jft-basic-mini-sec-conversation",
       title: {
-        id: "Conversation & Expression",
+        id: "Percakapan & Ungkapan",
         en: "Conversation & Expression",
       },
       kind: "conversation",
@@ -329,7 +329,7 @@ export const JFT_BASIC_MINI_EXAM: ExamPackage = {
     {
       id: "exam-jft-basic-mini-sec-reading",
       title: {
-        id: "Reading",
+        id: "Pemahaman Bacaan",
         en: "Reading",
       },
       kind: "reading",
