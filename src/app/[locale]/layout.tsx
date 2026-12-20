@@ -1,13 +1,32 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { APP_CONFIG } from "@/config/app";
-import { isLocale } from "@/lib/i18n";
+import { isLocale, resolveBilingual } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return APP_CONFIG.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const description = resolveBilingual(APP_CONFIG.tagline, locale).text;
+  const meaning = resolveBilingual(APP_CONFIG.meaning, locale).text;
+  return buildPageMetadata({
+    locale,
+    title: `${APP_CONFIG.name} (${APP_CONFIG.kanjiName}) — ${meaning}`,
+    description,
+    path: "/",
+  });
 }
 
 export default async function LocaleLayout({

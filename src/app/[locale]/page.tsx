@@ -15,6 +15,7 @@ import { CONTENT_BUNDLE } from "@/data/bundle";
 import { defaultEntitlementChecker } from "@/lib/entitlement";
 import { isLocale, resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -26,16 +27,12 @@ export async function generateMetadata({
   const description = resolveBilingual(APP_CONFIG.tagline, locale).text;
   const meaning = resolveBilingual(APP_CONFIG.meaning, locale).text;
 
-  return {
+  return buildPageMetadata({
+    locale,
     title: `${APP_CONFIG.name} (${APP_CONFIG.kanjiName}) — ${meaning}`,
     description,
-    alternates: {
-      languages: {
-        id: "/id",
-        en: "/en",
-      },
-    },
-  };
+    path: "/",
+  });
 }
 
 function StatusBadge({
@@ -173,11 +170,29 @@ export default async function LocaleHomePage({
         return { ...mod, itemCount: n5Count };
       }
       if (mod.id === "exam-jlpt-n5") {
-        const jlptPkg = CONTENT_BUNDLE.examPackages.find(
-          (pkg) => pkg.examType === "jlpt",
+        const pkg = CONTENT_BUNDLE.examPackages.find(
+          (p) => p.examType === "jlpt",
         );
-        const qCount = jlptPkg
-          ? jlptPkg.sections.reduce((acc, s) => acc + s.questions.length, 0)
+        const qCount = pkg
+          ? pkg.sections.reduce((acc, s) => acc + s.questions.length, 0)
+          : 0;
+        return { ...mod, itemCount: qCount };
+      }
+      if (mod.id === "exam-jft-basic") {
+        const pkg = CONTENT_BUNDLE.examPackages.find(
+          (p) => p.examType === "jft",
+        );
+        const qCount = pkg
+          ? pkg.sections.reduce((acc, s) => acc + s.questions.length, 0)
+          : 0;
+        return { ...mod, itemCount: qCount };
+      }
+      if (mod.id === "exam-ssw-food") {
+        const pkg = CONTENT_BUNDLE.examPackages.find(
+          (p) => p.examType === "ssw" && p.sector === "food-processing",
+        );
+        const qCount = pkg
+          ? pkg.sections.reduce((acc, s) => acc + s.questions.length, 0)
           : 0;
         return { ...mod, itemCount: qCount };
       }
