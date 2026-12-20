@@ -8,6 +8,8 @@ import {
   Bookmark,
   CheckCircle2,
   Download,
+  LogIn,
+  LogOut,
   Sparkles,
   Trash2,
   Upload,
@@ -26,7 +28,10 @@ import { getDueCardIds } from "@/lib/srs";
 import { getStudyItemById, getStudyItemHref } from "@/lib/study-items";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
+import { LandingLoginModal } from "./LandingLoginModal";
+import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
 import { ProgressGamificationPanel } from "./ProgressGamificationPanel";
+import { SyncStatusBadge } from "./SyncStatusBadge";
 
 interface ProgressBackupPanelProps {
   locale: Locale;
@@ -34,9 +39,19 @@ interface ProgressBackupPanelProps {
 
 export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
   const messages = getMessages(locale);
-  const { status, snapshot, toggleBookmark, importProgressSnapshot } =
-    useAppPreferences();
+  const {
+    status,
+    snapshot,
+    auth,
+    sync,
+    retrySync,
+    logout,
+    toggleBookmark,
+    importProgressSnapshot,
+  } = useAppPreferences();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
 
   const [pendingBackup, setPendingBackup] = useState<ProgressBackup | null>(
     null,
@@ -230,6 +245,69 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
       </section>
 
       <ProgressGamificationPanel locale={locale} />
+
+      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-bold tracking-tight text-ink">
+              {messages.controls.accountLabel} &amp; {messages.controls.syncStatusLabel}
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              {auth.status === "authenticated" && auth.user
+                ? auth.user.email ?? auth.user.id
+                : messages.controls.accountGuest}
+            </p>
+            <div className="pt-1">
+              <SyncStatusBadge
+                locale={locale}
+                status={sync.status}
+                lastSyncedAt={sync.lastSyncedAt}
+                onRetry={() => {
+                  void retrySync();
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {auth.status === "authenticated" && auth.user ? (
+              <button
+                type="button"
+                onClick={() => setLogoutOpen(true)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+              >
+                <LogOut className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                <span>{messages.controls.signOut}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLoginOpen(true)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+              >
+                <LogIn className="h-4 w-4 text-ink-secondary" aria-hidden="true" />
+                <span>{messages.controls.signIn}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <LandingLoginModal
+        open={loginOpen}
+        locale={locale}
+        onClose={() => setLoginOpen(false)}
+      />
+
+      <LogoutConfirmDialog
+        open={logoutOpen}
+        locale={locale}
+        onCancel={() => setLogoutOpen(false)}
+        onConfirm={async (clearLocalData) => {
+          await logout({ clearLocalData });
+          setLogoutOpen(false);
+        }}
+      />
 
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <div className="space-y-1">

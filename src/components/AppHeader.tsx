@@ -6,11 +6,11 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   BookOpen,
   ClipboardCheck,
-  HardDrive,
   Home,
   Languages,
   Layers,
   LogIn,
+  LogOut,
   Monitor,
   Moon,
   RotateCcw,
@@ -26,6 +26,8 @@ import type { ThemePreference } from "@/lib/storage";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { GlobalSearch } from "./GlobalSearch";
 import { LandingLoginModal } from "./LandingLoginModal";
+import { LogoutConfirmDialog } from "./LogoutConfirmDialog";
+import { SyncStatusBadge } from "./SyncStatusBadge";
 
 interface AppHeaderProps {
   locale: Locale;
@@ -106,11 +108,15 @@ export function AppHeader({ locale }: AppHeaderProps) {
   const {
     status,
     preferences,
+    auth,
+    sync,
     toggleFurigana,
     toggleRomaji,
     cycleTheme,
     setTheme,
     syncLocale,
+    retrySync,
+    logout,
     retryLoad,
     resetLocalData,
   } = useAppPreferences();
@@ -118,6 +124,7 @@ export function AppHeader({ locale }: AppHeaderProps) {
   const [urlSuffix, setUrlSuffix] = useState("");
   const [utilitiesOpen, setUtilitiesOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
   const isLanding = isLandingPathname(pathname, locale);
 
   useEffect(() => {
@@ -511,22 +518,59 @@ export function AppHeader({ locale }: AppHeaderProps) {
                   </Link>
                 </div>
 
-                <div className="border-t border-border pt-3">
-                  <p className="text-xs font-semibold text-ink-muted">
-                    {messages.controls.syncStatusLabel}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
-                      <HardDrive className="h-3.5 w-3.5 text-success" aria-hidden="true" />
-                      {messages.controls.syncLocalOnly}
-                    </span>
+                <div className="space-y-2.5 border-t border-border pt-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-ink-muted">
+                      {messages.controls.syncStatusLabel}
+                    </p>
                     <Link
                       href={`/${locale}/progress`}
                       onClick={() => closeUtilities(false)}
-                      className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft"
+                      className="inline-flex min-h-8 items-center rounded-md px-2 text-xs font-semibold text-accent transition-colors hover:bg-accent-soft"
                     >
                       {messages.controls.manageDataLink}
                     </Link>
+                  </div>
+                  <SyncStatusBadge
+                    locale={locale}
+                    status={sync.status}
+                    lastSyncedAt={sync.lastSyncedAt}
+                    onRetry={() => {
+                      void retrySync();
+                    }}
+                    compact
+                  />
+                  <div className="pt-1">
+                    {auth.status === "authenticated" && auth.user ? (
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-canvas px-2.5 py-2">
+                        <span className="truncate text-xs font-medium text-ink">
+                          {auth.user.email ?? auth.user.id.slice(0, 8)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            closeUtilities(false);
+                            setLogoutOpen(true);
+                          }}
+                          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md border border-border-strong bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+                        >
+                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{messages.controls.signOut}</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeUtilities(false);
+                          setLoginOpen(true);
+                        }}
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+                      >
+                        <LogIn className="h-3.5 w-3.5 text-ink-secondary" aria-hidden="true" />
+                        <span>{messages.controls.signIn}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -575,6 +619,22 @@ export function AppHeader({ locale }: AppHeaderProps) {
           onReset={resetLocalData}
         />
       ) : null}
+
+      <LandingLoginModal
+        open={loginOpen}
+        locale={locale}
+        onClose={() => setLoginOpen(false)}
+      />
+
+      <LogoutConfirmDialog
+        open={logoutOpen}
+        locale={locale}
+        onCancel={() => setLogoutOpen(false)}
+        onConfirm={async (clearLocalData) => {
+          await logout({ clearLocalData });
+          setLogoutOpen(false);
+        }}
+      />
     </>
   );
 }

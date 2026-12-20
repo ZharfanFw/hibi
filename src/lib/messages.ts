@@ -23,6 +23,33 @@ export interface UiMessages {
     languageLabel: string;
     syncStatusLabel: string;
     syncLocalOnly: string;
+    syncSyncing: string;
+    syncSynced: string;
+    syncPending: string;
+    syncError: string;
+    syncRetry: string;
+    syncLastAtPrefix: string;
+    accountLabel: string;
+    accountGuest: string;
+    signIn: string;
+    signOut: string;
+    signOutTitle: string;
+    signOutBody: string;
+    signOutClearLocalLabel: string;
+    signOutConfirm: string;
+    signOutCancel: string;
+    signInCloudBadge: string;
+    signInCloudTitle: string;
+    signInCloudBody: string;
+    signInWithGoogle: string;
+    signInEmailLabel: string;
+    signInEmailPlaceholder: string;
+    signInEmailSubmit: string;
+    signInEmailSending: string;
+    signInEmailSent: string;
+    signInEmailError: string;
+    signInInvalidEmail: string;
+    signInOrDivider: string;
     manageDataLink: string;
     closePopover: string;
     furigana: string;
@@ -750,6 +777,33 @@ const ID_MESSAGES: UiMessages = {
     languageLabel: "Bahasa",
     syncStatusLabel: "Status penyimpanan",
     syncLocalOnly: "Tersimpan lokal",
+    syncSyncing: "Menyinkronkan...",
+    syncSynced: "Tersinkron ke cloud",
+    syncPending: "Menunggu sinkronisasi",
+    syncError: "Gagal sinkronisasi",
+    syncRetry: "Coba lagi",
+    syncLastAtPrefix: "Sinkron terakhir:",
+    accountLabel: "Akun",
+    accountGuest: "Mode tamu lokal",
+    signIn: "Masuk",
+    signOut: "Keluar",
+    signOutTitle: "Keluar dari akun?",
+    signOutBody: "Sesi cloud di perangkat ini akan diakhiri. Pilih apakah salinan lokal ikut dihapus.",
+    signOutClearLocalLabel: "Hapus juga salinan lokal di perangkat ini (disarankan untuk perangkat bersama)",
+    signOutConfirm: "Keluar sekarang",
+    signOutCancel: "Batal",
+    signInCloudBadge: "Sinkronisasi Cloud Aktif",
+    signInCloudTitle: "Masuk & Simpan Progres",
+    signInCloudBody: "Masuk tanpa kata sandi. Progres tamu lokal Anda akan digabung otomatis tanpa menimpa data cloud.",
+    signInWithGoogle: "Lanjutkan dengan Google",
+    signInEmailLabel: "Atau masuk lewat Email Magic Link / OTP",
+    signInEmailPlaceholder: "nama@email.com",
+    signInEmailSubmit: "Kirim tautan masuk",
+    signInEmailSending: "Mengirim...",
+    signInEmailSent: "Tautan masuk telah dikirim. Cek kotak masuk atau spam email Anda.",
+    signInEmailError: "Gagal mengirim tautan masuk. Silakan coba lagi.",
+    signInInvalidEmail: "Masukkan alamat email yang valid.",
+    signInOrDivider: "atau",
     manageDataLink: "Progres & Data",
     closePopover: "Tutup pengaturan",
     furigana: "Furigana",
@@ -1551,6 +1605,33 @@ const EN_MESSAGES: UiMessages = {
     languageLabel: "Language",
     syncStatusLabel: "Storage status",
     syncLocalOnly: "Saved locally",
+    syncSyncing: "Syncing...",
+    syncSynced: "Synced to cloud",
+    syncPending: "Pending sync",
+    syncError: "Sync failed",
+    syncRetry: "Retry",
+    syncLastAtPrefix: "Last synced:",
+    accountLabel: "Account",
+    accountGuest: "Local guest mode",
+    signIn: "Sign in",
+    signOut: "Sign out",
+    signOutTitle: "Sign out of your account?",
+    signOutBody: "Your cloud session on this device will end. Choose whether to clear the local copy too.",
+    signOutClearLocalLabel: "Also clear local data on this device (recommended on shared devices)",
+    signOutConfirm: "Sign out",
+    signOutCancel: "Cancel",
+    signInCloudBadge: "Cloud Sync Available",
+    signInCloudTitle: "Sign in & Save Progress",
+    signInCloudBody: "Sign in without a password. Your local guest progress will merge automatically without losing cloud data.",
+    signInWithGoogle: "Continue with Google",
+    signInEmailLabel: "Or sign in with Email Magic Link / OTP",
+    signInEmailPlaceholder: "name@email.com",
+    signInEmailSubmit: "Send sign-in link",
+    signInEmailSending: "Sending...",
+    signInEmailSent: "Sign-in link sent. Please check your inbox or spam folder.",
+    signInEmailError: "Could not send sign-in link. Please try again.",
+    signInInvalidEmail: "Please enter a valid email address.",
+    signInOrDivider: "or",
     manageDataLink: "Progress & Data",
     closePopover: "Close settings",
     furigana: "Furigana",

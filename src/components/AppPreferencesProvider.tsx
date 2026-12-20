@@ -47,14 +47,35 @@ import {
   type WrongAnswerSource,
 } from "@/lib/storage";
 import type { Locale } from "@/lib/i18n";
+import {
+  createApiCloudAdapter,
+  createSyncCoordinator,
+  type SyncCoordinator,
+  type SyncStatus,
+} from "@/lib/supabase/sync-engine";
+import type { AuthUserInfo } from "@/lib/supabase/auth-cookies";
 
 export type ProviderStatus = "loading" | "ready" | "error";
+
+export interface AuthState {
+  configured: boolean;
+  status: "loading" | "guest" | "authenticated";
+  user: AuthUserInfo | null;
+}
+
+export interface SyncState {
+  status: SyncStatus;
+  lastSyncedAt: string | null;
+  error: string | null;
+}
 
 interface AppPreferencesContextValue {
   status: ProviderStatus;
   snapshot: ProgressSnapshot;
   preferences: UserPreferences;
   error: StorageError | null;
+  auth: AuthState;
+  sync: SyncState;
   toggleFurigana: () => void;
   toggleRomaji: () => void;
   cycleTheme: () => void;
@@ -82,6 +103,9 @@ interface AppPreferencesContextValue {
     answers: Readonly<Record<string, string | undefined>>,
   ) => { ok: boolean; result: MiniCheckResult } | null;
   markOnboardingStarted: (lastRoute?: string) => boolean;
+  retrySync: () => Promise<void>;
+  refreshAuthSession: () => Promise<void>;
+  logout: (options: { clearLocalData: boolean }) => Promise<void>;
   retryLoad: () => void;
   resetLocalData: () => void;
 }
@@ -105,9 +129,19 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     createDefaultSnapshot(),
   );
   const [error, setError] = useState<StorageError | null>(null);
+  const [auth, setAuth] = useState<AuthState>({
+    configured: false,
+    status: "loading",
+    user: null,
+  });
+  const [sync, setSync] = useState<SyncState>({
+    status: "local-only",
+    lastSyncedAt: null,
+    error: null,
+  });
   const snapshotRef = useRef<ProgressSnapshot>(snapshot);
-
   const statusRef = useRef<ProviderStatus>("loading");
+  const coordinatorRef = useRef<SyncCoordinator | null>(null);
 
   useEffect(() => {
     snapshotRef.current = snapshot;
@@ -163,6 +197,108 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     loadFromStorage();
   }, [loadFromStorage]);
 
+  const refreshAuthSession = useCallback(async () => {
+    if (typeof window === "undefined") return;
+    try {
+      const res = await fetch("/api/auth/session", {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        coordinatorRef.current?.dispose();
+        coordinatorRef.current = null;
+        setAuth({ configured: false, status: "guest", user: null });
+        setSync({ status: "local-only", lastSyncedAt: null, error: null });
+        return;
+      }
+
+      const data = (await res.json()) as {
+        configured?: boolean;
+        authenticated?: boolean;
+        user?: AuthUserInfo | null;
+      };
+
+      if (!data.configured) {
+        coordinatorRef.current?.dispose();
+        coordinatorRef.current = null;
+        setAuth({ configured: false, status: "guest", user: null });
+        setSync({ status: "local-only", lastSyncedAt: null, error: null });
+        return;
+      }
+
+      if (!data.authenticated || !data.user) {
+        coordinatorRef.current?.dispose();
+        coordinatorRef.current = null;
+        setAuth({ configured: true, status: "guest", user: null });
+        setSync({ status: "local-only", lastSyncedAt: null, error: null });
+        return;
+      }
+
+      setAuth({ configured: true, status: "authenticated", user: data.user });
+
+      coordinatorRef.current?.dispose();
+      const coordinator = createSyncCoordinator({
+        adapter: createApiCloudAdapter(),
+        debounceMs: 1200,
+        onStatusChange: (nextStatus, meta) => {
+          setSync({
+            status: nextStatus,
+            lastSyncedAt: meta.lastSyncedAt,
+            error: meta.error,
+          });
+        },
+      });
+      coordinatorRef.current = coordinator;
+
+      const merged = await coordinator.mergeOnLogin(snapshotRef.current);
+      if (merged.snapshot !== snapshotRef.current) {
+        const repo = createBrowserStorageRepository();
+        if (repo) {
+          const saved = repo.save(merged.snapshot);
+          if (saved.ok) {
+            snapshotRef.current = saved.data;
+            setSnapshot(saved.data);
+            applyThemeClass(saved.data.preferences.theme);
+          }
+        } else {
+          snapshotRef.current = merged.snapshot;
+          setSnapshot(merged.snapshot);
+          applyThemeClass(merged.snapshot.preferences.theme);
+        }
+      }
+    } catch {
+      coordinatorRef.current?.dispose();
+      coordinatorRef.current = null;
+      setAuth({ configured: false, status: "guest", user: null });
+      setSync({ status: "local-only", lastSyncedAt: null, error: null });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    void refreshAuthSession();
+  }, [status, refreshAuthSession]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOnline = () => {
+      if (coordinatorRef.current) {
+        void coordinatorRef.current.retry();
+      }
+    };
+    window.addEventListener("online", handleOnline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      coordinatorRef.current?.dispose();
+    };
+  }, []);
+
   useEffect(() => {
     if (status !== "ready") return;
     applyThemeClass(snapshot.preferences.theme);
@@ -196,7 +332,9 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         statusRef.current = "error";
         setError(result.error);
         setStatus("error");
+        return;
       }
+      coordinatorRef.current?.schedulePush(result.data);
     },
     [],
   );
@@ -233,31 +371,52 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [status, updatePreferences],
   );
 
-  const persistSnapshot = useCallback((next: ProgressSnapshot): boolean => {
-    const repo = createBrowserStorageRepository();
-    if (!repo) {
-      snapshotRef.current = next;
-      setSnapshot(next);
-      return true;
-    }
+  const persistSnapshot = useCallback(
+    (
+      next: ProgressSnapshot,
+      syncMode: "debounced" | "immediate" = "debounced",
+    ): boolean => {
+      const repo = createBrowserStorageRepository();
+      if (!repo) {
+        snapshotRef.current = next;
+        setSnapshot(next);
+        if (coordinatorRef.current) {
+          if (syncMode === "immediate") {
+            void coordinatorRef.current.flushPush(next);
+          } else {
+            coordinatorRef.current.schedulePush(next);
+          }
+        }
+        return true;
+      }
 
-    const result = repo.save(next);
-    if (!result.ok) {
-      statusRef.current = "error";
-      setError(result.error);
-      setStatus("error");
-      return false;
-    }
-    snapshotRef.current = result.data;
-    setSnapshot(result.data);
-    return true;
-  }, []);
+      const result = repo.save(next);
+      if (!result.ok) {
+        statusRef.current = "error";
+        setError(result.error);
+        setStatus("error");
+        return false;
+      }
+      snapshotRef.current = result.data;
+      setSnapshot(result.data);
+      if (coordinatorRef.current) {
+        if (syncMode === "immediate") {
+          void coordinatorRef.current.flushPush(result.data);
+        } else {
+          coordinatorRef.current.schedulePush(result.data);
+        }
+      }
+      return true;
+    },
+    [],
+  );
 
   const persistWithActivity = useCallback(
     (
       updated: ProgressSnapshot,
       event: { minutesEstimate?: number; cardsReviewed?: number },
       now: Date = new Date(),
+      syncMode: "debounced" | "immediate" = "debounced",
     ): boolean => {
       const next = applyMeaningfulActivity(
         updated,
@@ -265,7 +424,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         now,
         getLocalTimezone(),
       );
-      return persistSnapshot(next);
+      return persistSnapshot(next, syncMode);
     },
     [persistSnapshot],
   );
@@ -323,6 +482,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         updated,
         { minutesEstimate: 1, cardsReviewed: 1 },
         now,
+        "immediate",
       );
     },
     [persistWithActivity],
@@ -392,7 +552,12 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         wrongQuestionIds,
         source,
       );
-      return persistWithActivity(updated, { minutesEstimate: 5 }, new Date());
+      return persistWithActivity(
+        updated,
+        { minutesEstimate: 5 },
+        new Date(),
+        "immediate",
+      );
     },
     [persistWithActivity],
   );
@@ -428,7 +593,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
         now,
         getLocalTimezone(),
       );
-      return { ok: persistSnapshot(next), result };
+      return { ok: persistSnapshot(next, "immediate"), result };
     },
     [persistSnapshot],
   );
@@ -463,6 +628,40 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistSnapshot],
   );
 
+  const retrySync = useCallback(async () => {
+    if (!coordinatorRef.current) return;
+    await coordinatorRef.current.retry();
+  }, []);
+
+  const logout = useCallback(async (options: { clearLocalData: boolean }) => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+      });
+    } catch {
+      // Proceed to clear client session state even if network fails.
+    }
+    coordinatorRef.current?.dispose();
+    coordinatorRef.current = null;
+    setAuth((prev) => ({ configured: prev.configured, status: "guest", user: null }));
+    setSync({ status: "local-only", lastSyncedAt: null, error: null });
+
+    if (options.clearLocalData) {
+      const repo = createBrowserStorageRepository();
+      if (repo) {
+        const result = repo.reset();
+        if (result.ok) {
+          snapshotRef.current = result.data;
+          setSnapshot(result.data);
+          setError(null);
+          setStatus("ready");
+          applyThemeClass(result.data.preferences.theme);
+        }
+      }
+    }
+  }, []);
+
   const retryLoad = useCallback(() => {
     setStatus("loading");
     loadFromStorage();
@@ -473,10 +672,12 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     if (!repo) return;
     const result = repo.reset();
     if (result.ok) {
+      snapshotRef.current = result.data;
       setSnapshot(result.data);
       setError(null);
       setStatus("ready");
       applyThemeClass(result.data.preferences.theme);
+      coordinatorRef.current?.schedulePush(result.data);
       return;
     }
     setError(result.error);
@@ -489,6 +690,8 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       snapshot,
       preferences: snapshot.preferences,
       error,
+      auth,
+      sync,
       toggleFurigana,
       toggleRomaji,
       cycleTheme,
@@ -506,21 +709,28 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       completeUnitItem,
       submitUnitMiniCheck,
       markOnboardingStarted,
+      retrySync,
+      refreshAuthSession,
+      logout,
       retryLoad,
       resetLocalData,
     }),
     [
+      auth,
       completeUnitItem,
       cycleTheme,
       error,
       importProgressSnapshot,
+      logout,
       markOnboardingStarted,
       recordExamAttempt,
       recordWrongAnswer,
+      refreshAuthSession,
       removeWrongAnswer,
       resolveWrongAnswer,
       resetLocalData,
       retryLoad,
+      retrySync,
       setDailyGoal,
       setLearningStatus,
       setTheme,
@@ -528,6 +738,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       status,
       submitSrsReview,
       submitUnitMiniCheck,
+      sync,
       syncLocale,
       toggleBookmark,
       toggleFurigana,
