@@ -14,6 +14,7 @@ import {
   mergeProgressSnapshots,
   type ImportMode,
 } from "@/lib/backup";
+import { applyExamAttempt } from "@/lib/exam-engine";
 import {
   applyLearningStatus,
   applySrsReview,
@@ -24,6 +25,7 @@ import {
   applyWrongAnswer,
   createBrowserStorageRepository,
   createDefaultSnapshot,
+  type ExamAttemptSummary,
   type LearningStatus,
   type ProgressSnapshot,
   type StorageError,
@@ -53,6 +55,11 @@ interface AppPreferencesContextValue {
     mode: ImportMode,
   ) => boolean;
   recordWrongAnswer: (questionId: string, source: WrongAnswerSource) => boolean;
+  recordExamAttempt: (
+    summary: ExamAttemptSummary,
+    wrongQuestionIds: readonly string[],
+    source: WrongAnswerSource,
+  ) => boolean;
   retryLoad: () => void;
   resetLocalData: () => void;
 }
@@ -259,6 +266,24 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistSnapshot],
   );
 
+  const recordExamAttempt = useCallback(
+    (
+      summary: ExamAttemptSummary,
+      wrongQuestionIds: readonly string[],
+      source: WrongAnswerSource,
+    ): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = applyExamAttempt(
+        snapshotRef.current,
+        summary,
+        wrongQuestionIds,
+        source,
+      );
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
   const retryLoad = useCallback(() => {
     setStatus("loading");
     loadFromStorage();
@@ -295,6 +320,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       submitSrsReview,
       importProgressSnapshot,
       recordWrongAnswer,
+      recordExamAttempt,
       retryLoad,
       resetLocalData,
     }),
@@ -302,6 +328,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       cycleTheme,
       error,
       importProgressSnapshot,
+      recordExamAttempt,
       recordWrongAnswer,
       resetLocalData,
       retryLoad,

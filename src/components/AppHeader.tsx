@@ -81,6 +81,11 @@ export function AppHeader({ locale }: AppHeaderProps) {
       ],
     },
     {
+      href: `/${locale}/exams`,
+      label: messages.nav.exams,
+      matches: [`/${locale}/exams`],
+    },
+    {
       href: `/${locale}/progress`,
       label: messages.nav.progress,
       matches: [`/${locale}/progress`, `/${locale}/review`],

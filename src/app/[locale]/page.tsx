@@ -172,6 +172,15 @@ export default async function LocaleHomePage({
       if (mod.id === "n5") {
         return { ...mod, itemCount: n5Count };
       }
+      if (mod.id === "exam-jlpt-n5") {
+        const jlptPkg = CONTENT_BUNDLE.examPackages.find(
+          (pkg) => pkg.examType === "jlpt",
+        );
+        const qCount = jlptPkg
+          ? jlptPkg.sections.reduce((acc, s) => acc + s.questions.length, 0)
+          : 0;
+        return { ...mod, itemCount: qCount };
+      }
       return mod;
     },
   );

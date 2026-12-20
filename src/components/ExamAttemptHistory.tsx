@@ -1,0 +1,128 @@
+"use client";
+
+import { CheckCircle2, History, VolumeX, XCircle } from "lucide-react";
+import type { Locale } from "@/lib/i18n";
+import { getMessages } from "@/lib/messages";
+import { useAppPreferences } from "./AppPreferencesProvider";
+
+export function ExamAttemptHistory({
+  locale,
+  packageIdFilter,
+}: {
+  locale: Locale;
+  packageIdFilter?: string;
+}) {
+  const messages = getMessages(locale).exams;
+  const controlMessages = getMessages(locale).controls;
+  const { status, snapshot } = useAppPreferences();
+
+  if (status === "loading") {
+    return (
+      <section
+        aria-busy="true"
+        aria-label={controlMessages.preferencesLoading}
+        className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      >
+        <div className="h-5 w-48 rounded bg-elevated" />
+        <div className="mt-4 h-14 w-full rounded-xl bg-elevated" />
+      </section>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <section className="rounded-2xl border border-danger/30 bg-danger-soft/60 p-5 sm:p-6">
+        <h2 className="text-base font-semibold text-danger">
+          {controlMessages.preferencesErrorTitle}
+        </h2>
+        <p className="mt-1 text-sm text-ink-secondary">
+          {controlMessages.preferencesErrorInline}
+        </p>
+      </section>
+    );
+  }
+
+  const attempts = packageIdFilter
+    ? snapshot.examAttempts.filter((a) => a.packageId === packageIdFilter)
+    : snapshot.examAttempts;
+
+  return (
+    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <div className="flex items-center gap-2 border-b border-border pb-3">
+        <History className="h-4 w-4 text-accent" aria-hidden="true" />
+        <h2 className="text-base font-semibold tracking-tight text-ink">
+          {messages.historyTitle}
+        </h2>
+      </div>
+
+      {attempts.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-dashed border-border-strong bg-canvas/70 p-4 text-sm text-ink-secondary">
+          {messages.historyEmpty}
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-2.5">
+          {attempts.slice(0, 10).map((attempt) => {
+            const dateLabel = new Date(attempt.completedAt).toLocaleString(
+              locale === "id" ? "id-ID" : "en-US",
+              {
+                dateStyle: "medium",
+                timeStyle: "short",
+              },
+            );
+            return (
+              <li
+                key={attempt.attemptId}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-canvas/70 px-4 py-3 text-sm"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-ink uppercase">
+                      {attempt.examType}
+                    </span>
+                    <span className="rounded-full border border-border-strong bg-elevated px-2 py-0.5 text-xs font-medium text-ink-secondary">
+                      {attempt.mode === "exam"
+                        ? messages.historyModeExam
+                        : messages.historyModePractice}
+                    </span>
+                    {attempt.withoutListening ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
+                        <VolumeX className="h-3 w-3" aria-hidden="true" />
+                        {messages.withoutListeningBadge}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-xs text-ink-muted">{dateLabel}</p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="tabular-nums text-xs font-medium text-ink-secondary">
+                    {attempt.rawCorrect}/{attempt.rawTotal}
+                  </span>
+                  <span className="tabular-nums text-sm font-bold text-ink">
+                    {attempt.estimatedScore}/{attempt.scaleMax}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      attempt.passedEstimate
+                        ? "border-success/35 bg-success-soft text-success"
+                        : "border-warning/35 bg-warning-soft text-warning"
+                    }`}
+                  >
+                    {attempt.passedEstimate ? (
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    {attempt.passedEstimate
+                      ? messages.resultPassed
+                      : messages.resultNotPassed}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

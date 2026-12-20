@@ -107,12 +107,13 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
       id: "Dua mode (Latihan & Ujian) dengan timer per sesi dan kunci navigasi antar sesi seperti JLPT asli.",
       en: "Practice and Exam modes with section timers and JLPT-style locked navigation between sections.",
     },
-    status: "in-progress",
+    status: "available",
     itemCount: 0,
     plannedScope: {
       id: "1 paket mini (audio listening ditunda)",
       en: "1 mini set (listening audio deferred)",
     },
+    href: "/exams/jlpt-n5-mini",
     tier: "free",
   },
   {

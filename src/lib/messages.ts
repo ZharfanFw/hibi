@@ -4,6 +4,7 @@ export interface UiMessages {
   nav: {
     kana: string;
     n5: string;
+    exams: string;
     progress: string;
     roadmap: string;
     licenses: string;
@@ -412,6 +413,76 @@ export interface UiMessages {
     importSuccessReplace: string;
     openDetail: string;
   };
+  exams: {
+    eyebrow: string;
+    hubTitle: string;
+    hubSubtitle: string;
+    emptyTitle: string;
+    emptyBody: string;
+    openExam: string;
+    sectionsLabel: string;
+    questionsLabel: string;
+    scaleLabel: string;
+    passingLabel: string;
+    modePractice: string;
+    modePracticeDesc: string;
+    modeExam: string;
+    modeExamDesc: string;
+    withoutListeningBadge: string;
+    withoutListeningNotice: string;
+    lockedBackNavNotice: string;
+    romajiSuggestionTitle: string;
+    romajiSuggestionBody: string;
+    turnOffRomaji: string;
+    romajiAlreadyOff: string;
+    startButton: string;
+    timerLabel: string;
+    sectionLockedLabel: string;
+    questionProgress: string;
+    keyboardHint: string;
+    showTranscript: string;
+    hideTranscript: string;
+    transcriptLabel: string;
+    audioDeferredNotice: string;
+    correctLabel: string;
+    incorrectLabel: string;
+    explanationLabel: string;
+    prevQuestion: string;
+    nextQuestion: string;
+    reviewSection: string;
+    prevSection: string;
+    nextSection: string;
+    submitExam: string;
+    sectionReviewTitle: string;
+    sectionReviewSubtitle: string;
+    lockWarningOnAdvance: string;
+    answeredCount: string;
+    unansweredLabel: string;
+    backToQuestions: string;
+    flagButton: string;
+    unflagButton: string;
+    resultTitle: string;
+    resultPassed: string;
+    resultNotPassed: string;
+    rawScoreLabel: string;
+    estimatedScoreLabel: string;
+    passingThresholdLabel: string;
+    sectionBreakdownTitle: string;
+    disclaimerLabel: string;
+    reviewAllTitle: string;
+    yourAnswerLabel: string;
+    correctAnswerLabel: string;
+    noAnswerLabel: string;
+    savedHistoryNotice: string;
+    saveHistoryError: string;
+    retryPractice: string;
+    retryExam: string;
+    backToHub: string;
+    historyTitle: string;
+    historyEmpty: string;
+    historyModePractice: string;
+    historyModeExam: string;
+  };
   footer: {
     disclaimer: string;
     licenseLink: string;
@@ -423,6 +494,7 @@ const ID_MESSAGES: UiMessages = {
   nav: {
     kana: "Kana",
     n5: "N5",
+    exams: "Ujian",
     progress: "Progres",
     roadmap: "Peta Materi",
     licenses: "Sumber & Lisensi",
@@ -862,6 +934,88 @@ const ID_MESSAGES: UiMessages = {
     importSuccessReplace: "Data lokal berhasil diganti dengan isi backup.",
     openDetail: "Buka",
   },
+  exams: {
+    eyebrow: "Simulasi Ujian Orisinal",
+    hubTitle: "Simulasi Ujian JLPT, JFT-Basic & SSW",
+    hubSubtitle:
+      "Latih ritme ujian dengan dua mode: Mode Latihan tanpa tekanan waktu dan Mode Ujian dengan timer per sesi serta aturan navigasi menyerupai ujian asli.",
+    emptyTitle: "Belum ada paket simulasi",
+    emptyBody: "Paket simulasi akan tampil di sini setelah divalidasi.",
+    openExam: "Mulai Simulasi",
+    sectionsLabel: "seksi",
+    questionsLabel: "soal",
+    scaleLabel: "Skala estimasi",
+    passingLabel: "Ambang lulus estimasi",
+    modePractice: "Mode Latihan",
+    modePracticeDesc:
+      "Tanpa timer wajib, jawaban benar dan pembahasan langsung tampil, serta transkrip sementara tersedia untuk soal listening tanpa audio.",
+    modeExam: "Mode Ujian",
+    modeExamDesc:
+      "Timer mundur per sesi berbasis waktu akhir (aman saat refresh), pembahasan disembunyikan sampai akhir, dan navigasi mundur antar sesi dikunci untuk JLPT.",
+    withoutListeningBadge: "Mode Tanpa Listening",
+    withoutListeningNotice:
+      "Audio listening belum tersedia pada paket mini ini. Pada Mode Ujian, seksi listening otomatis dikecualikan agar skor estimasi tetap adil.",
+    lockedBackNavNotice:
+      "Aturan JLPT: Setelah berpindah ke sesi berikutnya, Anda tidak dapat kembali ke sesi sebelumnya.",
+    romajiSuggestionTitle: "Saran Mode Ujian: matikan romaji",
+    romajiSuggestionBody:
+      "Agar latihan lebih realistis seperti ujian asli, pertimbangkan mematikan bantuan romaji selama Mode Ujian.",
+    turnOffRomaji: "Matikan Romaji",
+    romajiAlreadyOff: "Romaji sudah mati — siap untuk Mode Ujian.",
+    startButton: "Mulai Sekarang",
+    timerLabel: "Sisa waktu sesi",
+    sectionLockedLabel: "Sesi terkunci",
+    questionProgress: "Soal",
+    keyboardHint: "Pintasan keyboard: tekan 1–4 untuk memilih jawaban.",
+    showTranscript: "Tampilkan transkrip sementara",
+    hideTranscript: "Sembunyikan transkrip sementara",
+    transcriptLabel: "Transkrip sementara (audio belum tersedia)",
+    audioDeferredNotice:
+      "Audio listening ditunda pada paket mini ini. Gunakan tombol di bawah untuk membaca transkrip sementara saat berlatih.",
+    correctLabel: "Jawaban Benar",
+    incorrectLabel: "Kurang Tepat",
+    explanationLabel: "Pembahasan",
+    prevQuestion: "Sebelumnya",
+    nextQuestion: "Berikutnya",
+    reviewSection: "Tinjau Sesi",
+    prevSection: "Sesi Sebelumnya",
+    nextSection: "Lanjut ke Sesi Berikutnya",
+    submitExam: "Kirim & Lihat Hasil",
+    sectionReviewTitle: "Ringkasan Sesi",
+    sectionReviewSubtitle:
+      "Periksa kembali soal yang sudah dijawab sebelum melanjutkan.",
+    lockWarningOnAdvance:
+      "Perhatian: Setelah lanjut ke sesi berikutnya, Anda tidak dapat kembali ke sesi ini.",
+    answeredCount: "Terjawab",
+    unansweredLabel: "Belum dijawab",
+    backToQuestions: "Kembali ke Soal",
+    flagButton: "Tandai",
+    unflagButton: "Hapus Tanda",
+    resultTitle: "Hasil Simulasi",
+    resultPassed: "Lulus Estimasi",
+    resultNotPassed: "Belum Lulus Estimasi",
+    rawScoreLabel: "Skor Mentah",
+    estimatedScoreLabel: "Skor Estimasi",
+    passingThresholdLabel: "Ambang Lulus Estimasi",
+    sectionBreakdownTitle: "Rincian per Seksi",
+    disclaimerLabel: "Catatan Penting",
+    reviewAllTitle: "Pembahasan Lengkap",
+    yourAnswerLabel: "Jawaban Anda",
+    correctAnswerLabel: "Kunci Jawaban",
+    noAnswerLabel: "Tidak dijawab",
+    savedHistoryNotice:
+      "Percobaan ini tersimpan ke riwayat progres lokal dan jawaban salah tercatat di Bank Salah.",
+    saveHistoryError:
+      "Gagal menyimpan riwayat ujian ke penyimpanan lokal. Periksa pengaturan penyimpanan browser Anda.",
+    retryPractice: "Ulangi Mode Latihan",
+    retryExam: "Ulangi Mode Ujian",
+    backToHub: "Kembali ke Daftar Ujian",
+    historyTitle: "Riwayat Percobaan Lokal",
+    historyEmpty:
+      "Belum ada riwayat simulasi tersimpan. Mulai paket JLPT N5 mini di atas untuk mencatat percobaan pertama Anda.",
+    historyModePractice: "Latihan",
+    historyModeExam: "Ujian",
+  },
   footer: {
     disclaimer:
       "Seluruh simulasi JLPT, JFT-Basic, dan SSW merupakan soal latihan orisinal dengan skor estimasi lokal, bukan materi atau skor resmi.",
@@ -874,6 +1028,7 @@ const EN_MESSAGES: UiMessages = {
   nav: {
     kana: "Kana",
     n5: "N5",
+    exams: "Exams",
     progress: "Progress",
     roadmap: "Roadmap",
     licenses: "Sources & Licenses",
@@ -1312,6 +1467,87 @@ const EN_MESSAGES: UiMessages = {
     importSuccessMerge: "Backup merged with your local progress.",
     importSuccessReplace: "Local progress replaced with backup data.",
     openDetail: "Open",
+  },
+  exams: {
+    eyebrow: "Original Mock Exams",
+    hubTitle: "JLPT, JFT-Basic & SSW Mock Exams",
+    hubSubtitle:
+      "Practice with two modes: untimed Practice Mode with instant feedback, and timed Exam Mode reflecting real test navigation rules.",
+    emptyTitle: "No mock exam packages yet",
+    emptyBody: "Mock exam packages will appear here once validated.",
+    openExam: "Open Mock Exam",
+    sectionsLabel: "sections",
+    questionsLabel: "questions",
+    scaleLabel: "Estimated scale",
+    passingLabel: "Estimated pass threshold",
+    modePractice: "Practice Mode",
+    modePracticeDesc:
+      "No forced timer, instant answer feedback and explanations, plus a temporary transcript toggle for audio-less listening items.",
+    modeExam: "Exam Mode",
+    modeExamDesc:
+      "Timestamp-based countdown timer per section (safe across refresh), explanations hidden until submitted, and locked back navigation for JLPT.",
+    withoutListeningBadge: "Without Listening Mode",
+    withoutListeningNotice:
+      "Listening audio is not yet available in this mini set. In Exam Mode, the listening section is automatically excluded so the estimated score stays fair.",
+    lockedBackNavNotice:
+      "JLPT rule: Once you move to the next section, you cannot return to the previous section.",
+    romajiSuggestionTitle: "Exam Mode tip: turn off romaji",
+    romajiSuggestionBody:
+      "For a more realistic exam experience, consider turning off romaji aids during Exam Mode.",
+    turnOffRomaji: "Turn Off Romaji",
+    romajiAlreadyOff: "Romaji is already off — ready for Exam Mode.",
+    startButton: "Start Now",
+    timerLabel: "Section time left",
+    sectionLockedLabel: "Section locked",
+    questionProgress: "Question",
+    keyboardHint: "Keyboard shortcuts: press 1–4 to pick an answer.",
+    showTranscript: "Show temporary transcript",
+    hideTranscript: "Hide temporary transcript",
+    transcriptLabel: "Temporary transcript (audio unavailable)",
+    audioDeferredNotice:
+      "Listening audio is deferred in this mini set. Use the toggle below to read the temporary transcript while practicing.",
+    correctLabel: "Correct",
+    incorrectLabel: "Incorrect",
+    explanationLabel: "Explanation",
+    prevQuestion: "Previous",
+    nextQuestion: "Next",
+    reviewSection: "Review Section",
+    prevSection: "Previous Section",
+    nextSection: "Proceed to Next Section",
+    submitExam: "Submit & View Results",
+    sectionReviewTitle: "Section Summary",
+    sectionReviewSubtitle: "Double-check your answered questions before proceeding.",
+    lockWarningOnAdvance:
+      "Note: After proceeding to the next section, you cannot return to this section.",
+    answeredCount: "Answered",
+    unansweredLabel: "Unanswered",
+    backToQuestions: "Back to Questions",
+    flagButton: "Flag",
+    unflagButton: "Remove Flag",
+    resultTitle: "Mock Exam Results",
+    resultPassed: "Estimated Pass",
+    resultNotPassed: "Below Estimate",
+    rawScoreLabel: "Raw Score",
+    estimatedScoreLabel: "Estimated Score",
+    passingThresholdLabel: "Estimated Pass Threshold",
+    sectionBreakdownTitle: "Section Breakdown",
+    disclaimerLabel: "Important Notice",
+    reviewAllTitle: "Full Answer Review",
+    yourAnswerLabel: "Your Answer",
+    correctAnswerLabel: "Correct Answer",
+    noAnswerLabel: "Not answered",
+    savedHistoryNotice:
+      "This attempt was saved to local progress history and incorrect answers were recorded in your Wrong Answer Bank.",
+    saveHistoryError:
+      "Failed to save exam history to local storage. Check your browser storage settings.",
+    retryPractice: "Retry Practice Mode",
+    retryExam: "Retry Exam Mode",
+    backToHub: "Back to Mock Exams",
+    historyTitle: "Local Attempt History",
+    historyEmpty:
+      "No mock exam attempts recorded yet. Start the JLPT N5 mini set above to save your first attempt.",
+    historyModePractice: "Practice",
+    historyModeExam: "Exam",
   },
   footer: {
     disclaimer:
