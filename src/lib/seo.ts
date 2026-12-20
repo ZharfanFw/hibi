@@ -13,6 +13,7 @@ const DEFAULT_SITE_URL = "https://hibi.app";
 
 const CORE_ROUTES: readonly string[] = [
   "/",
+  "/learn",
   "/kana",
   "/n5",
   "/kanji",
@@ -90,6 +91,7 @@ export function buildPageMetadata({
 
 function collectDynamicPaths(): string[] {
   return [
+    ...CONTENT_BUNDLE.units.map((item) => `/learn/${item.slug}`),
     ...CONTENT_BUNDLE.kana.map((item) => `/kana/${getKanaSlug(item)}`),
     ...CONTENT_BUNDLE.kanji.map((item) => `/kanji/${getKanjiSlug(item)}`),
     ...CONTENT_BUNDLE.vocab.map((item) => `/vocab/${getVocabSlug(item)}`),
