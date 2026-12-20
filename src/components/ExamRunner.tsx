@@ -21,7 +21,9 @@ import {
   autoAdvanceIfExpired,
   createExamSession,
   getActiveSection,
+  getFlaggedQuestionIndexes,
   getRemainingSeconds,
+  goToNextFlaggedQuestion,
   goToNextSection,
   goToPreviousSection,
   goToQuestion,
@@ -682,6 +684,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   const answeredInSection = activeSection.questions.filter(
     (q) => session.answers[q.id] !== undefined,
   ).length;
+  const flaggedIndexesInSection = getFlaggedQuestionIndexes(session);
 
   return (
     <div className="space-y-6">
@@ -768,7 +771,22 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             <p className="tabular-nums text-xs font-semibold text-ink-muted">
               {messages.answeredCount}: {answeredInSection}/
               {activeSection.questions.length}
+              {activeSection.allowFlag && flaggedIndexesInSection.length > 0
+                ? ` · ${messages.flaggedCount}: ${flaggedIndexesInSection.length}`
+                : ""}
             </p>
+            {activeSection.allowFlag && flaggedIndexesInSection.length > 0 ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setSession((prev) => goToNextFlaggedQuestion(prev))
+                }
+                className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning/45 bg-warning-soft px-3.5 text-xs font-semibold text-warning hover:bg-warning-soft/80"
+              >
+                <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                {messages.jumpToFlagged} ({flaggedIndexesInSection.length})
+              </button>
+            ) : null}
           </div>
 
           <div className="grid grid-cols-5 gap-2 sm:grid-cols-8">
@@ -843,6 +861,20 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
               <p className="hidden text-xs text-ink-muted sm:block">
                 {messages.keyboardHint}
               </p>
+              {activeSection.allowFlag && flaggedIndexesInSection.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSession((prev) => goToNextFlaggedQuestion(prev))
+                  }
+                  className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning/45 bg-warning-soft px-3 text-xs font-semibold text-warning hover:bg-warning-soft/80"
+                >
+                  <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="tabular-nums">
+                    {messages.jumpToFlagged} ({flaggedIndexesInSection.length})
+                  </span>
+                </button>
+              ) : null}
               {activeSection.allowFlag ? (
                 <button
                   type="button"
@@ -850,7 +882,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                     setSession((prev) => toggleFlagQuestion(prev, activeQuestion.id))
                   }
                   aria-pressed={isFlagged}
-                  className={`inline-flex min-h-9 items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold ${
+                  className={`inline-flex min-h-11 items-center gap-1 rounded-lg border px-3 text-xs font-semibold ${
                     isFlagged
                       ? "border-warning bg-warning-soft text-warning"
                       : "border-border bg-canvas text-ink-secondary hover:bg-elevated"

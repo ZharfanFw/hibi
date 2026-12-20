@@ -7,7 +7,7 @@ import {
   EXAM_PACKAGES,
   findExamBySlug,
   getExamSlug,
-} from "@/data/exams-jlpt-n5";
+} from "@/data/exams";
 import {
   buildCrossLinkMap,
   collectSegmentRefIds,

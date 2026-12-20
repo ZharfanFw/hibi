@@ -248,6 +248,39 @@ export function toggleFlagQuestion(
   };
 }
 
+export function getFlaggedQuestionIndexes(session: ExamSessionState): number[] {
+  const section = getActiveSection(session);
+  if (!section || !section.allowFlag) {
+    return [];
+  }
+  const flaggedSet = new Set(session.flaggedQuestionIds);
+  const indexes: number[] = [];
+  section.questions.forEach((question, index) => {
+    if (flaggedSet.has(question.id)) {
+      indexes.push(index);
+    }
+  });
+  return indexes;
+}
+
+export function goToNextFlaggedQuestion(
+  session: ExamSessionState,
+): ExamSessionState {
+  if (session.stage === "intro" || session.stage === "submitted") {
+    return session;
+  }
+  const flaggedIndexes = getFlaggedQuestionIndexes(session);
+  if (flaggedIndexes.length === 0) {
+    return session;
+  }
+  const nextIndex =
+    session.stage === "section-review"
+      ? flaggedIndexes[0]
+      : (flaggedIndexes.find((idx) => idx > session.questionIndex) ??
+        flaggedIndexes[0]);
+  return goToQuestion(session, nextIndex);
+}
+
 export function goToQuestion(
   session: ExamSessionState,
   questionIndex: number,
@@ -351,7 +384,8 @@ export function scoreExamSession(
   const completedAt =
     completedAtIso ?? session.completedAt ?? new Date().toISOString();
   const sectionCount = Math.max(1, session.sections.length);
-  const sectionScaleMax = pkg.scaleMax / sectionCount;
+  const baseSectionScale = Math.floor(pkg.scaleMax / sectionCount);
+  const scaleRemainder = pkg.scaleMax % sectionCount;
   const originalSectionShare = pkg.scaleMax / Math.max(1, pkg.sections.length);
 
   let rawCorrect = 0;
@@ -360,7 +394,7 @@ export function scoreExamSession(
   let allSectionsPassed = true;
   const wrongQuestionIds: string[] = [];
 
-  const sectionResults: SectionScoreResult[] = session.sections.map((section) => {
+  const sectionResults: SectionScoreResult[] = session.sections.map((section, idx) => {
     let secCorrect = 0;
     const secTotal = section.questions.length;
 
@@ -376,7 +410,7 @@ export function scoreExamSession(
     rawCorrect += secCorrect;
     rawTotal += secTotal;
 
-    const scaledMax = Math.round(sectionScaleMax);
+    const scaledMax = baseSectionScale + (idx < scaleRemainder ? 1 : 0);
     const ratio = secTotal > 0 ? secCorrect / secTotal : 0;
     const secEstimated = Math.round(ratio * scaledMax);
     estimatedTotal += secEstimated;

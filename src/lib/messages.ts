@@ -461,6 +461,13 @@ export interface UiMessages {
     backToQuestions: string;
     flagButton: string;
     unflagButton: string;
+    flagSupportedLabel: string;
+    flaggedCount: string;
+    jumpToFlagged: string;
+    sectorLabel: string;
+    sswRoadmapTitle: string;
+    sswRoadmapSubtitle: string;
+    comingSoonLabel: string;
     resultTitle: string;
     resultPassed: string;
     resultNotPassed: string;
@@ -991,6 +998,14 @@ const ID_MESSAGES: UiMessages = {
     backToQuestions: "Kembali ke Soal",
     flagButton: "Tandai",
     unflagButton: "Hapus Tanda",
+    flagSupportedLabel: "Flag CBT aktif",
+    flaggedCount: "Ditandai",
+    jumpToFlagged: "Ke Soal Ditandai",
+    sectorLabel: "Sektor",
+    sswRoadmapTitle: "Sektor SSW (Modular)",
+    sswRoadmapSubtitle:
+      "Pengolahan Makanan sudah tersedia sebagai paket mini pertama. Sektor lainnya disiapkan bertahap dengan struktur modular.",
+    comingSoonLabel: "Segera Hadir",
     resultTitle: "Hasil Simulasi",
     resultPassed: "Lulus Estimasi",
     resultNotPassed: "Belum Lulus Estimasi",
@@ -1012,7 +1027,7 @@ const ID_MESSAGES: UiMessages = {
     backToHub: "Kembali ke Daftar Ujian",
     historyTitle: "Riwayat Percobaan Lokal",
     historyEmpty:
-      "Belum ada riwayat simulasi tersimpan. Mulai paket JLPT N5 mini di atas untuk mencatat percobaan pertama Anda.",
+      "Belum ada riwayat simulasi tersimpan. Mulai paket mini JLPT N5, JFT-Basic, atau SSW di atas untuk mencatat percobaan pertama Anda.",
     historyModePractice: "Latihan",
     historyModeExam: "Ujian",
   },
@@ -1524,6 +1539,14 @@ const EN_MESSAGES: UiMessages = {
     backToQuestions: "Back to Questions",
     flagButton: "Flag",
     unflagButton: "Remove Flag",
+    flagSupportedLabel: "CBT flag enabled",
+    flaggedCount: "Flagged",
+    jumpToFlagged: "Next Flagged",
+    sectorLabel: "Sector",
+    sswRoadmapTitle: "SSW Sectors (Modular)",
+    sswRoadmapSubtitle:
+      "Food Processing is available as the first mini set. Other sectors will be added gradually using the same modular structure.",
+    comingSoonLabel: "Coming soon",
     resultTitle: "Mock Exam Results",
     resultPassed: "Estimated Pass",
     resultNotPassed: "Below Estimate",
@@ -1545,7 +1568,7 @@ const EN_MESSAGES: UiMessages = {
     backToHub: "Back to Mock Exams",
     historyTitle: "Local Attempt History",
     historyEmpty:
-      "No mock exam attempts recorded yet. Start the JLPT N5 mini set above to save your first attempt.",
+      "No mock exam attempts recorded yet. Start a JLPT N5, JFT-Basic, or SSW mini set above to save your first attempt.",
     historyModePractice: "Practice",
     historyModeExam: "Exam",
   },

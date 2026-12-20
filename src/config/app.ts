@@ -124,12 +124,13 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
       id: "Format CBT 4 bagian dengan fitur flag soal dan estimasi skala 0–250 (ambang referensi ≥200).",
       en: "4-section CBT format with question flagging and estimated 0–250 scoring (reference pass ≥200).",
     },
-    status: "in-progress",
+    status: "available",
     itemCount: 0,
     plannedScope: {
       id: "1 paket mini (audio listening ditunda)",
       en: "1 mini set (listening audio deferred)",
     },
+    href: "/exams/jft-basic-mini",
     tier: "free",
   },
   {
@@ -143,12 +144,13 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
       id: "Sektor SSW pertama: istilah kerja, sanitasi, keselamatan pangan, dan skenario singkat.",
       en: "First SSW sector: workplace terms, sanitation, food safety, and short situational items.",
     },
-    status: "in-progress",
+    status: "available",
     itemCount: 0,
     plannedScope: {
       id: "1 paket mini (sektor pertama)",
       en: "1 mini set (first sector)",
     },
+    href: "/exams/ssw-food-processing-mini",
     tier: "free",
   },
   {
