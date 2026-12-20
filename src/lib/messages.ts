@@ -383,6 +383,20 @@ export interface UiMessages {
     statBookmarks: string;
     statWrongBank: string;
     statExamAttempts: string;
+    streakTitle: string;
+    streakCurrentLabel: string;
+    streakLongestLabel: string;
+    streakDaysUnit: string;
+    streakFreezeLabel: string;
+    streakFreezeHint: string;
+    dailyGoalTitle: string;
+    dailyGoalSelectLabel: string;
+    dailyGoalMinutesUnit: string;
+    dailyGoalCardsUnit: string;
+    dailyGoalMet: string;
+    dailyGoalProgressLabel: string;
+    badgesTitle: string;
+    badgesEmpty: string;
     bookmarksTitle: string;
     bookmarksEmpty: string;
     removeBookmark: string;
@@ -500,6 +514,7 @@ export interface UiMessages {
     filterJlpt: string;
     filterJft: string;
     filterSsw: string;
+    filterUnit: string;
     startDrill: string;
     practiceOne: string;
     removeItem: string;
@@ -956,6 +971,22 @@ const ID_MESSAGES: UiMessages = {
     statBookmarks: "Bookmark",
     statWrongBank: "Soal salah",
     statExamAttempts: "Simulasi",
+    streakTitle: "Streak Harian",
+    streakCurrentLabel: "Streak saat ini",
+    streakLongestLabel: "Terpanjang",
+    streakDaysUnit: "hari",
+    streakFreezeLabel: "Streak freeze tersisa",
+    streakFreezeHint:
+      "Token mingguan otomatis menutup hari terlewat agar streak tidak putus.",
+    dailyGoalTitle: "Target Harian",
+    dailyGoalSelectLabel: "Pilih target harian",
+    dailyGoalMinutesUnit: "menit",
+    dailyGoalCardsUnit: "kartu",
+    dailyGoalMet: "Target tercapai",
+    dailyGoalProgressLabel: "Progres target harian",
+    badgesTitle: "Badge Terbuka",
+    badgesEmpty:
+      "Belum ada badge terbuka. Tuntaskan Kana dasar, Unit N5, atau capai streak 7 hari.",
     bookmarksTitle: "Item yang Di-bookmark",
     bookmarksEmpty: "Belum ada item yang di-bookmark. Ketuk tombol Bookmark di halaman detail materi.",
     removeBookmark: "Hapus bookmark",
@@ -1088,6 +1119,7 @@ const ID_MESSAGES: UiMessages = {
     filterJlpt: "JLPT",
     filterJft: "JFT-Basic",
     filterSsw: "SSW",
+    filterUnit: "Unit",
     startDrill: "Mulai Latihan Ulang",
     practiceOne: "Latih",
     removeItem: "Hapus",
@@ -1549,6 +1581,22 @@ const EN_MESSAGES: UiMessages = {
     statBookmarks: "Bookmarks",
     statWrongBank: "Wrong bank",
     statExamAttempts: "Exams",
+    streakTitle: "Daily Streak",
+    streakCurrentLabel: "Current streak",
+    streakLongestLabel: "Longest",
+    streakDaysUnit: "days",
+    streakFreezeLabel: "Streak freeze left",
+    streakFreezeHint:
+      "Weekly tokens automatically close missed days so your streak stays alive.",
+    dailyGoalTitle: "Daily Goal",
+    dailyGoalSelectLabel: "Choose daily goal",
+    dailyGoalMinutesUnit: "minutes",
+    dailyGoalCardsUnit: "cards",
+    dailyGoalMet: "Goal met",
+    dailyGoalProgressLabel: "Daily goal progress",
+    badgesTitle: "Unlocked Badges",
+    badgesEmpty:
+      "No badges unlocked yet. Finish basic Kana, complete an N5 Unit, or reach a 7-day streak.",
     bookmarksTitle: "Bookmarked Items",
     bookmarksEmpty: "No bookmarked items yet. Tap Bookmark on any study detail page.",
     removeBookmark: "Remove bookmark",
@@ -1680,6 +1728,7 @@ const EN_MESSAGES: UiMessages = {
     filterJlpt: "JLPT",
     filterJft: "JFT-Basic",
     filterSsw: "SSW",
+    filterUnit: "Unit",
     startDrill: "Start Retry Drill",
     practiceOne: "Practice",
     removeItem: "Remove",

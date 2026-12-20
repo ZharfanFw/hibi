@@ -153,6 +153,7 @@ describe("wrong-answer bank domain", () => {
       jlpt: 1,
       jft: 0,
       ssw: 1,
+      unit: 0,
     });
   });
 

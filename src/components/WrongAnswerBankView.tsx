@@ -47,6 +47,7 @@ const SOURCE_BADGE_CLASS: Record<WrongAnswerSource, string> = {
   jlpt: "border-warning/35 bg-warning-soft text-warning",
   jft: "border-success/35 bg-success-soft text-success",
   ssw: "border-border-strong bg-elevated text-ink",
+  unit: "border-accent/35 bg-accent-soft/60 text-accent",
 };
 
 const SOURCE_FILTERS: readonly WrongAnswerFilter[] = [
@@ -55,6 +56,7 @@ const SOURCE_FILTERS: readonly WrongAnswerFilter[] = [
   "jlpt",
   "jft",
   "ssw",
+  "unit",
 ];
 
 function formatDateTime(iso: string, locale: Locale): string {
@@ -119,6 +121,8 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
           return t.filterJft;
         case "ssw":
           return t.filterSsw;
+        case "unit":
+          return t.filterUnit;
       }
     },
     [t],

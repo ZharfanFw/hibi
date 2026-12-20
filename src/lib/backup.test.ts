@@ -58,6 +58,37 @@ describe("progress backup export/import", () => {
       theme: "dark",
       showFurigana: false,
       showRomaji: false,
+      dailyGoal: { kind: "cards", target: 20 },
+    };
+    snapshot.unitProgress = {
+      "n5-u01-greetings": {
+        unitId: "n5-u01-greetings",
+        completedItemIds: ["kanji-n5-mizu"],
+        miniCheckBestScore: 80,
+        miniCheckAttempts: 2,
+        completedAt: "2026-12-20T03:00:00.000Z",
+        lastVisitedAt: "2026-12-20T04:00:00.000Z",
+      },
+    };
+    snapshot.streak = {
+      timezone: "Asia/Jakarta",
+      activeDates: ["2026-12-19", "2026-12-20"],
+      frozenDates: ["2026-12-18"],
+      freezeTokensRemaining: 1,
+      lastFreezeReplenishedWeek: "2026-W51",
+    };
+    snapshot.dailyActivity = {
+      "2026-12-20": { actions: 3, minutesEstimate: 12, cardsReviewed: 8 },
+    };
+    snapshot.badges = {
+      "streak-7": {
+        badgeId: "streak-7",
+        unlockedAt: "2026-12-20T06:00:00.000Z",
+      },
+    };
+    snapshot.onboarding = {
+      startedAt: "2026-12-01T00:00:00.000Z",
+      lastRoute: "/id/learn",
     };
 
     const json = serializeBackup(snapshot, exportedAt);
@@ -139,6 +170,142 @@ describe("progress backup export/import", () => {
     if (!extraKeyResult.ok) {
       expect(extraKeyResult.error.code).toBe("invalid_schema");
     }
+  });
+
+  it("migrates legacy v1 backup payloads on parse", () => {
+    const legacy = {
+      schemaVersion: 1,
+      exportedAt,
+      learningStates: { "kana-h-a": "mastered" },
+      srsCards: {},
+      wrongAnswers: {},
+      examAttempts: [],
+      bookmarks: ["kana-h-a"],
+      preferences: {
+        locale: "id",
+        theme: "light",
+        showFurigana: false,
+        showRomaji: false,
+      },
+    };
+    const parsed = parseBackupJson(JSON.stringify(legacy));
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.data.schemaVersion).toBe(STORAGE_SCHEMA_VERSION);
+    expect(parsed.data.exportedAt).toBe(exportedAt);
+    expect(parsed.data.learningStates).toEqual(legacy.learningStates);
+    expect(parsed.data.preferences.dailyGoal).toEqual({
+      kind: "minutes",
+      target: 10,
+    });
+    expect(parsed.data.badges).toEqual({});
+  });
+
+  it("merges v2 unit progress, streak, daily activity, badges, and onboarding deterministically", () => {
+    const current = createDefaultSnapshot();
+    current.unitProgress = {
+      "n5-u01-greetings": {
+        unitId: "n5-u01-greetings",
+        completedItemIds: ["kanji-a", "vocab-a"],
+        miniCheckBestScore: 70,
+        miniCheckAttempts: 2,
+        completedAt: "2026-12-20T05:00:00.000Z",
+        lastVisitedAt: "2026-12-20T06:00:00.000Z",
+      },
+    };
+    current.streak = {
+      timezone: "Asia/Jakarta",
+      activeDates: ["2026-12-19"],
+      frozenDates: ["2026-12-18"],
+      freezeTokensRemaining: 1,
+      lastFreezeReplenishedWeek: "2026-W51",
+    };
+    current.dailyActivity = {
+      "2026-12-19": { actions: 2, minutesEstimate: 5, cardsReviewed: 4 },
+    };
+    current.badges = {
+      "streak-7": {
+        badgeId: "streak-7",
+        unlockedAt: "2026-12-20T06:00:00.000Z",
+      },
+    };
+    current.onboarding = {
+      startedAt: "2026-12-10T00:00:00.000Z",
+      lastRoute: "/id/progress",
+    };
+
+    const incoming = createDefaultSnapshot();
+    incoming.unitProgress = {
+      "n5-u01-greetings": {
+        unitId: "n5-u01-greetings",
+        completedItemIds: ["vocab-b"],
+        miniCheckBestScore: 90,
+        miniCheckAttempts: 1,
+        completedAt: "2026-12-19T05:00:00.000Z",
+        lastVisitedAt: "2026-12-19T06:00:00.000Z",
+      },
+    };
+    incoming.streak = {
+      timezone: "Asia/Tokyo",
+      activeDates: ["2026-12-18", "2026-12-20"],
+      frozenDates: ["2026-12-17"],
+      freezeTokensRemaining: 2,
+      lastFreezeReplenishedWeek: "2026-W50",
+    };
+    incoming.dailyActivity = {
+      "2026-12-19": { actions: 4, minutesEstimate: 3, cardsReviewed: 9 },
+      "2026-12-20": { actions: 1, minutesEstimate: 10, cardsReviewed: 0 },
+    };
+    incoming.badges = {
+      "streak-7": {
+        badgeId: "streak-7",
+        unlockedAt: "2026-12-19T06:00:00.000Z",
+      },
+      "kana-complete": {
+        badgeId: "kana-complete",
+        unlockedAt: "2026-12-20T08:00:00.000Z",
+      },
+    };
+    incoming.onboarding = {
+      startedAt: "2026-12-01T00:00:00.000Z",
+      lastRoute: "/en/learn",
+    };
+
+    const merged = mergeProgressSnapshots(current, incoming);
+
+    expect(merged.unitProgress["n5-u01-greetings"]).toEqual({
+      unitId: "n5-u01-greetings",
+      completedItemIds: ["kanji-a", "vocab-a", "vocab-b"],
+      miniCheckBestScore: 90,
+      miniCheckAttempts: 2,
+      completedAt: "2026-12-19T05:00:00.000Z",
+      lastVisitedAt: "2026-12-20T06:00:00.000Z",
+    });
+    expect(merged.streak.activeDates).toEqual([
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20",
+    ]);
+    expect(merged.streak.frozenDates).toEqual(["2026-12-17"]);
+    expect(merged.dailyActivity).toEqual({
+      "2026-12-19": { actions: 4, minutesEstimate: 5, cardsReviewed: 9 },
+      "2026-12-20": { actions: 1, minutesEstimate: 10, cardsReviewed: 0 },
+    });
+    expect(merged.badges).toEqual({
+      "kana-complete": {
+        badgeId: "kana-complete",
+        unlockedAt: "2026-12-20T08:00:00.000Z",
+      },
+      "streak-7": {
+        badgeId: "streak-7",
+        unlockedAt: "2026-12-19T06:00:00.000Z",
+      },
+    });
+    expect(merged.onboarding).toEqual({
+      startedAt: "2026-12-01T00:00:00.000Z",
+      lastRoute: "/id/progress",
+    });
+    expect(mergeProgressSnapshots(current, incoming)).toEqual(merged);
   });
 
   it("merges incoming backup into current snapshot without dropping newer local progress", () => {

@@ -78,6 +78,7 @@ export function countActiveWrongAnswersBySource(
     jlpt: 0,
     jft: 0,
     ssw: 0,
+    unit: 0,
   };
 
   for (const entry of Object.values(wrongAnswers)) {

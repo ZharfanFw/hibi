@@ -5,7 +5,7 @@ import { AnalyticsSlot } from "@/components/AnalyticsSlot";
 import { AppPreferencesProvider } from "@/components/AppPreferencesProvider";
 import { APP_CONFIG } from "@/config/app";
 import { getSiteUrl } from "@/lib/seo";
-import { STORAGE_KEY } from "@/lib/storage";
+import { LEGACY_STORAGE_KEY, STORAGE_KEY } from "@/lib/storage";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -23,7 +23,7 @@ const notoSansJp = Noto_Sans_JP({
   preload: false,
 });
 
-const THEME_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(STORAGE_KEY)});var theme="system";if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.preferences&&parsed.preferences.theme){theme=parsed.preferences.theme;}}var prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;if(theme==="dark"||(theme==="system"&&prefersDark)){document.documentElement.classList.add("dark");}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||localStorage.getItem(${JSON.stringify(LEGACY_STORAGE_KEY)});var theme="system";if(raw){var parsed=JSON.parse(raw);if(parsed&&parsed.preferences&&parsed.preferences.theme){theme=parsed.preferences.theme;}}var prefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;if(theme==="dark"||(theme==="system"&&prefersDark)){document.documentElement.classList.add("dark");}}catch(e){}})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),

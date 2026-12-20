@@ -26,6 +26,7 @@ import { getDueCardIds } from "@/lib/srs";
 import { getStudyItemById, getStudyItemHref } from "@/lib/study-items";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
+import { ProgressGamificationPanel } from "./ProgressGamificationPanel";
 
 interface ProgressBackupPanelProps {
   locale: Locale;
@@ -227,6 +228,8 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           </div>
         </div>
       </section>
+
+      <ProgressGamificationPanel locale={locale} />
 
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <div className="space-y-1">

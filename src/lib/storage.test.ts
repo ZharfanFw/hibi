@@ -40,7 +40,19 @@ describe("storage repository", () => {
       theme: "system",
       showFurigana: true,
       showRomaji: true,
+      dailyGoal: { kind: "minutes", target: 10 },
     });
+    expect(result.data.unitProgress).toEqual({});
+    expect(result.data.dailyActivity).toEqual({});
+    expect(result.data.badges).toEqual({});
+    expect(result.data.streak).toEqual({
+      timezone: "UTC",
+      activeDates: [],
+      frozenDates: [],
+      freezeTokensRemaining: 2,
+      lastFreezeReplenishedWeek: "",
+    });
+    expect(result.data.onboarding).toEqual({});
   });
 
   it("persists and reloads updated preferences without losing other sections", () => {
@@ -52,6 +64,7 @@ describe("storage repository", () => {
       showFurigana: false,
       showRomaji: false,
       locale: "en",
+      dailyGoal: { kind: "cards", target: 20 },
     });
 
     expect(saved.ok).toBe(true);
@@ -64,6 +77,7 @@ describe("storage repository", () => {
       theme: "dark",
       showFurigana: false,
       showRomaji: false,
+      dailyGoal: { kind: "cards", target: 20 },
     });
     expect(reloaded.data.examAttempts).toEqual([]);
   });
@@ -93,6 +107,93 @@ describe("storage repository", () => {
     if (result.ok) return;
 
     expect(result.error.code).toBe("incompatible_version");
+  });
+
+  it("migrates legacy v1 data to v2 without losing existing progress", () => {
+    const v1 = {
+      schemaVersion: 1,
+      learningStates: { "kanji-n5-mizu": "mastered" },
+      srsCards: {
+        "kanji-n5-mizu": {
+          repetitions: 2,
+          intervalDays: 6,
+          easeFactor: 2.5,
+          dueAt: "2026-12-26T06:00:00.000Z",
+          lastReviewedAt: "2026-12-20T06:00:00.000Z",
+          lapses: 0,
+        },
+      },
+      wrongAnswers: {
+        "dokkai-n5-1-q1": {
+          questionId: "dokkai-n5-1-q1",
+          source: "dokkai",
+          wrongCount: 2,
+          lastWrongAt: "2026-12-20T05:00:00.000Z",
+          resolved: false,
+        },
+      },
+      examAttempts: [
+        {
+          attemptId: "att-1",
+          packageId: "jlpt-n5-mini",
+          examType: "jlpt",
+          mode: "exam",
+          withoutListening: true,
+          rawCorrect: 8,
+          rawTotal: 10,
+          estimatedScore: 144,
+          scaleMax: 180,
+          passedEstimate: true,
+          completedAt: "2026-12-20T04:00:00.000Z",
+        },
+      ],
+      bookmarks: ["kanji-n5-mizu"],
+      preferences: {
+        locale: "en",
+        theme: "dark",
+        showFurigana: false,
+        showRomaji: true,
+      },
+    };
+    const store = createMemoryStore({
+      "hibi.progress.v1": JSON.stringify(v1),
+    });
+    const repo = createStorageRepository(store);
+
+    const result = repo.load();
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.data.schemaVersion).toBe(2);
+    expect(result.data.learningStates).toEqual(v1.learningStates);
+    expect(result.data.srsCards).toEqual(v1.srsCards);
+    expect(result.data.wrongAnswers).toEqual(v1.wrongAnswers);
+    expect(result.data.examAttempts).toEqual(v1.examAttempts);
+    expect(result.data.bookmarks).toEqual(v1.bookmarks);
+    expect(result.data.preferences).toEqual({
+      ...v1.preferences,
+      dailyGoal: { kind: "minutes", target: 10 },
+    });
+    expect(result.data.unitProgress).toEqual({});
+    expect(result.data.streak.freezeTokensRemaining).toBe(2);
+    expect(result.data.dailyActivity).toEqual({});
+    expect(result.data.badges).toEqual({});
+    expect(result.data.onboarding).toEqual({});
+
+    const persisted = JSON.parse(store.getItem(STORAGE_KEY) ?? "{}");
+    expect(persisted.schemaVersion).toBe(2);
+  });
+
+  it("supports unit as a wrong-answer source", () => {
+    const repo = createStorageRepository(createMemoryStore());
+    const result = repo.recordWrongAnswer(
+      "unit-n5-01-q1",
+      "unit",
+      "2026-12-20T02:00:00.000Z",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data.wrongAnswers["unit-n5-01-q1"].source).toBe("unit");
   });
 
   it("returns write_failed error when underlying store throws", () => {

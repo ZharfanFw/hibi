@@ -25,10 +25,12 @@ import {
   toggleBookmarkItem,
   type SrsRating,
 } from "@/lib/srs";
+import { applyMeaningfulActivity, getLocalTimezone } from "@/lib/streak";
 import {
   applyWrongAnswer,
   createBrowserStorageRepository,
   createDefaultSnapshot,
+  type DailyGoalOption,
   type ExamAttemptSummary,
   type LearningStatus,
   type ProgressSnapshot,
@@ -51,6 +53,7 @@ interface AppPreferencesContextValue {
   cycleTheme: () => void;
   setTheme: (theme: ThemePreference) => void;
   syncLocale: (locale: Locale) => void;
+  setDailyGoal: (dailyGoal: DailyGoalOption) => boolean;
   setLearningStatus: (itemId: string, nextStatus: LearningStatus) => boolean;
   toggleBookmark: (itemId: string) => boolean;
   submitSrsReview: (itemId: string, rating: SrsRating) => boolean;
@@ -111,12 +114,29 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
 
     const result = repo.load();
     if (result.ok) {
-      snapshotRef.current = result.data;
+      const localTimezone = getLocalTimezone();
+      const normalized =
+        result.data.streak.activeDates.length === 0 &&
+        result.data.streak.frozenDates.length === 0 &&
+        result.data.streak.lastFreezeReplenishedWeek === "" &&
+        result.data.streak.timezone !== localTimezone
+          ? {
+              ...result.data,
+              streak: {
+                ...result.data.streak,
+                timezone: localTimezone,
+              },
+            }
+          : result.data;
+      if (normalized !== result.data) {
+        repo.save(normalized);
+      }
+      snapshotRef.current = normalized;
       statusRef.current = "ready";
-      setSnapshot(result.data);
+      setSnapshot(normalized);
       setError(null);
       setStatus("ready");
-      applyThemeClass(result.data.preferences.theme);
+      applyThemeClass(normalized.preferences.theme);
       return;
     }
 
@@ -220,13 +240,56 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     return true;
   }, []);
 
-  const setLearningStatus = useCallback(
-    (itemId: string, nextStatus: LearningStatus): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next = applyLearningStatus(snapshotRef.current, itemId, nextStatus);
+  const persistWithActivity = useCallback(
+    (
+      updated: ProgressSnapshot,
+      event: { minutesEstimate?: number; cardsReviewed?: number },
+      now: Date = new Date(),
+    ): boolean => {
+      const next = applyMeaningfulActivity(
+        updated,
+        event,
+        now,
+        getLocalTimezone(),
+      );
       return persistSnapshot(next);
     },
     [persistSnapshot],
+  );
+
+  const setDailyGoal = useCallback(
+    (dailyGoal: DailyGoalOption): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const current = snapshotRef.current;
+      const next: ProgressSnapshot = {
+        ...current,
+        preferences: {
+          ...current.preferences,
+          dailyGoal: { ...dailyGoal },
+        },
+      };
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const setLearningStatus = useCallback(
+    (itemId: string, nextStatus: LearningStatus): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const now = new Date();
+      const updated = applyLearningStatus(
+        snapshotRef.current,
+        itemId,
+        nextStatus,
+        now,
+      );
+      const next =
+        nextStatus !== "new"
+          ? persistWithActivity(updated, { minutesEstimate: 1 }, now)
+          : persistSnapshot(updated);
+      return next;
+    },
+    [persistSnapshot, persistWithActivity],
   );
 
   const toggleBookmark = useCallback(
@@ -241,10 +304,15 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
   const submitSrsReview = useCallback(
     (itemId: string, rating: SrsRating): boolean => {
       if (statusRef.current !== "ready") return false;
-      const next = applySrsReview(snapshotRef.current, itemId, rating);
-      return persistSnapshot(next);
+      const now = new Date();
+      const updated = applySrsReview(snapshotRef.current, itemId, rating, now);
+      return persistWithActivity(
+        updated,
+        { minutesEstimate: 1, cardsReviewed: 1 },
+        now,
+      );
     },
-    [persistSnapshot],
+    [persistWithActivity],
   );
 
   const importProgressSnapshot = useCallback(
@@ -266,10 +334,16 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
   const recordWrongAnswer = useCallback(
     (questionId: string, source: WrongAnswerSource): boolean => {
       if (statusRef.current !== "ready") return false;
-      const next = applyWrongAnswer(snapshotRef.current, questionId, source);
-      return persistSnapshot(next);
+      const now = new Date();
+      const updated = applyWrongAnswer(
+        snapshotRef.current,
+        questionId,
+        source,
+        now.toISOString(),
+      );
+      return persistWithActivity(updated, { minutesEstimate: 1 }, now);
     },
-    [persistSnapshot],
+    [persistWithActivity],
   );
 
   const resolveWrongAnswer = useCallback(
@@ -299,15 +373,15 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       source: WrongAnswerSource,
     ): boolean => {
       if (statusRef.current !== "ready") return false;
-      const next = applyExamAttempt(
+      const updated = applyExamAttempt(
         snapshotRef.current,
         summary,
         wrongQuestionIds,
         source,
       );
-      return persistSnapshot(next);
+      return persistWithActivity(updated, { minutesEstimate: 5 }, new Date());
     },
-    [persistSnapshot],
+    [persistWithActivity],
   );
 
   const retryLoad = useCallback(() => {
@@ -341,6 +415,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       cycleTheme,
       setTheme,
       syncLocale,
+      setDailyGoal,
       setLearningStatus,
       toggleBookmark,
       submitSrsReview,
@@ -362,6 +437,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       resolveWrongAnswer,
       resetLocalData,
       retryLoad,
+      setDailyGoal,
       setLearningStatus,
       setTheme,
       snapshot,
