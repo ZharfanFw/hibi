@@ -28,6 +28,17 @@ function findChromeBinary() {
   );
 }
 
+function buildGuestEnv() {
+  const env = { ...process.env };
+  delete env.NEXT_PUBLIC_SUPABASE_URL;
+  delete env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  delete env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  delete env.SUPABASE_URL;
+  delete env.SUPABASE_SERVICE_ROLE_KEY;
+  delete env.SUPABASE_ANON_KEY;
+  return env;
+}
+
 async function waitForHttp(url, timeoutMs = 15000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
@@ -97,13 +108,22 @@ async function evalJs(cdp, expression) {
 
 async function navigate(cdp, url) {
   await cdp.send("Page.navigate", { url });
-  // Wait for load + hydration tick
   for (let i = 0; i < 60; i += 1) {
     const state = await evalJs(cdp, "document.readyState").catch(() => "");
     if (state === "complete") break;
     await new Promise((r) => setTimeout(r, 100));
   }
   await new Promise((r) => setTimeout(r, 250));
+}
+
+async function waitForUrl(cdp, predicate, timeoutMs = 6000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const href = await evalJs(cdp, "window.location.href").catch(() => "");
+    if (predicate(href)) return href;
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return evalJs(cdp, "window.location.href").catch(() => "");
 }
 
 async function setViewport(cdp, width, height, mobile = false) {
@@ -113,6 +133,17 @@ async function setViewport(cdp, width, height, mobile = false) {
     deviceScaleFactor: mobile ? 2 : 1,
     mobile,
   });
+}
+
+async function clearStorage(cdp) {
+  await evalJs(
+    cdp,
+    `(() => {
+      try { localStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch {}
+      return true;
+    })()`,
+  );
 }
 
 async function main() {
@@ -132,7 +163,7 @@ async function main() {
       serverProc = spawn(
         "npx",
         ["next", "start", "-p", String(PORT), "-H", "127.0.0.1"],
-        { stdio: "pipe" },
+        { stdio: "pipe", env: buildGuestEnv() },
       );
       await waitForHttp(`${BASE_URL}/id`);
     }
@@ -160,7 +191,7 @@ async function main() {
     }
     record("seo-and-pwa-assets", true, `${assetChecks.length} endpoints 200 OK`);
 
-    // 2. Verify no external analytics scripts by default on /id and /en
+    // 2. Bilingual SEO, no default analytics & full SSR landing HTML
     for (const loc of ["id", "en"]) {
       const html = await (await fetch(`${BASE_URL}/${loc}`)).text();
       assert.ok(!html.includes("plausible.io"), `${loc} leaked plausible`);
@@ -169,10 +200,52 @@ async function main() {
       assert.ok(html.includes('property="og:title"'), `${loc} missing og:title`);
       assert.ok(html.includes('hrefLang="id"'), `${loc} missing hrefLang id`);
       assert.ok(html.includes('hrefLang="en"'), `${loc} missing hrefLang en`);
+      assert.ok(html.includes('id="sandbox"'), `${loc} SSR missing sandbox`);
+      assert.ok(
+        html.includes(loc === "id" ? "Coba Sekarang (Tamu)" : "Try Now (Guest)"),
+        `${loc} SSR missing guest CTA`,
+      );
     }
-    record("bilingual-seo-and-no-default-analytics", true);
+    record("bilingual-seo-and-ssr-landing", true);
 
-    // 3. Launch headless Chromium
+    // 3. All legacy & core routes return HTTP 200 in both id and en
+    const bilingualRoutes = [
+      "",
+      "/learn",
+      "/learn/perkenalan-harian",
+      "/learn/sekolah-belajar",
+      "/learn/makanan-sifat-ajakan",
+      "/kana",
+      "/n5",
+      "/kanji",
+      "/vocab",
+      "/bunpou",
+      "/dokkai",
+      "/choukai",
+      "/review",
+      "/wrong-answers",
+      "/exams",
+      "/progress",
+      "/licenses",
+    ];
+    const routeFailures = [];
+    for (const loc of ["id", "en"]) {
+      for (const path of bilingualRoutes) {
+        const res = await fetch(`${BASE_URL}/${loc}${path}`);
+        if (res.status !== 200) {
+          routeFailures.push(`/${loc}${path}: ${res.status}`);
+        }
+      }
+    }
+    record(
+      "legacy-routes-200-bilingual",
+      routeFailures.length === 0,
+      routeFailures.length === 0
+        ? `${bilingualRoutes.length} routes x 2 locales = ${bilingualRoutes.length * 2} HTTP 200`
+        : routeFailures.join("; "),
+    );
+
+    // 4. Launch headless Chromium
     const chromeBin = findChromeBinary();
     chromeProc = spawn(
       chromeBin,
@@ -196,14 +269,322 @@ async function main() {
     await cdp.connect();
     await cdp.send("Page.enable");
     await cdp.send("Runtime.enable");
-
-    const consoleErrors = [];
     cdp.events = [];
 
-    // 4. Desktop & mobile layout, overflow, and basic a11y audit
-    const coreRoutes = [
+    // 5. Landing page & 3 interactive previews with empty storage (id & en)
+    await setViewport(cdp, 1280, 800, false);
+    await navigate(cdp, `${BASE_URL}/id`);
+    await clearStorage(cdp);
+    await navigate(cdp, `${BASE_URL}/id`);
+
+    const landingIdCheck = await evalJs(
+      cdp,
+      `(async () => {
+        const sandbox = document.querySelector('#sandbox');
+        if (!sandbox) return { ok: false, reason: 'missing #sandbox' };
+
+        // Demo 1: Furigana & Romaji toggles
+        const furiganaBtn = Array.from(sandbox.querySelectorAll('button')).find(b => /furigana/i.test(b.innerText));
+        const romajiBtn = Array.from(sandbox.querySelectorAll('button')).find(b => /romaji/i.test(b.innerText));
+        const rtBefore = sandbox.querySelectorAll('ruby rt').length;
+        const romajiBefore = /mainichi/i.test(sandbox.innerText);
+        if (furiganaBtn) furiganaBtn.click();
+        if (romajiBtn) romajiBtn.click();
+        await new Promise(r => setTimeout(r, 80));
+        const rtAfterOff = sandbox.querySelectorAll('ruby rt').length;
+        const romajiAfterOff = /mainichi/i.test(sandbox.innerText);
+        if (furiganaBtn) furiganaBtn.click();
+        if (romajiBtn) romajiBtn.click();
+        await new Promise(r => setTimeout(r, 80));
+        const rtAfterOn = sandbox.querySelectorAll('ruby rt').length;
+
+        // Demo 2: KanjiVG stroke order viewer (lazy SVG load + Play)
+        await new Promise(r => setTimeout(r, 450));
+        const strokePaths = sandbox.querySelectorAll('svg path').length;
+        const playBtn = Array.from(sandbox.querySelectorAll('button')).find(b => /^(putar|play|ulangi|replay)$/i.test((b.innerText || '').trim()));
+        let playToggled = false;
+        if (playBtn && !playBtn.disabled) {
+          playBtn.click();
+          await new Promise(r => setTimeout(r, 150));
+          playToggled = Array.from(sandbox.querySelectorAll('button')).some(b => /jeda|pause/i.test((b.innerText || '').trim()));
+        }
+
+        // Demo 3: Flashcard reveal + SRS rating
+        const revealBtn = Array.from(sandbox.querySelectorAll('button')).find(b => /tampilkan jawaban|lihat jawaban|show answer|reveal/i.test(b.innerText));
+        let revealedOk = false;
+        let ratedOk = false;
+        if (revealBtn) {
+          revealBtn.click();
+          await new Promise(r => setTimeout(r, 100));
+          revealedOk = sandbox.innerText.includes('たべる') && /makan/i.test(sandbox.innerText);
+          const goodBtn = Array.from(sandbox.querySelectorAll('button')).find(b => /baik|good/i.test(b.innerText));
+          if (goodBtn) {
+            goodBtn.click();
+            await new Promise(r => setTimeout(r, 100));
+            ratedOk = Array.from(sandbox.querySelectorAll('button')).some(b => /coba ulang|coba lagi|try again|ulangi|reset/i.test(b.innerText));
+          }
+        }
+
+        return {
+          rtBefore,
+          rtAfterOff,
+          rtAfterOn,
+          romajiBefore,
+          romajiAfterOff,
+          strokePaths,
+          playToggled,
+          revealedOk,
+          ratedOk,
+          hasGuestCta: /coba sekarang/i.test(document.body.innerText),
+        };
+      })()`,
+    );
+    record(
+      "landing-id-3-interactive-demos",
+      Boolean(
+        landingIdCheck.rtBefore > 0 &&
+          landingIdCheck.rtAfterOff === 0 &&
+          landingIdCheck.rtAfterOn > 0 &&
+          landingIdCheck.romajiBefore &&
+          !landingIdCheck.romajiAfterOff &&
+          landingIdCheck.strokePaths > 0 &&
+          landingIdCheck.playToggled &&
+          landingIdCheck.revealedOk &&
+          landingIdCheck.ratedOk &&
+          landingIdCheck.hasGuestCta,
+      ),
+      JSON.stringify(landingIdCheck),
+    );
+
+    const homeCheck = await evalJs(
+      cdp,
+      `(() => {
+        const text = document.body.innerText;
+        return {
+          hasN4: text.includes("JLPT N4"),
+          hasN3: text.includes("JLPT N3"),
+          hasComingSoon: text.toLowerCase().includes("segera hadir"),
+        };
+      })()`,
+    );
+    record(
+      "home-honest-roadmap-counts",
+      homeCheck.hasN4 && homeCheck.hasN3 && homeCheck.hasComingSoon,
+      JSON.stringify(homeCheck),
+    );
+
+    await navigate(cdp, `${BASE_URL}/en`);
+    const landingEnCheck = await evalJs(
+      cdp,
+      `(() => ({
+        hasSandbox: !!document.querySelector('#sandbox'),
+        hasGuestCta: /try now/i.test(document.body.innerText),
+        hasH1: !!document.querySelector('h1'),
+        staysOnEn: window.location.pathname === '/en',
+      }))()`,
+    );
+    record(
+      "landing-en-empty-storage",
+      Boolean(
+        landingEnCheck.hasSandbox &&
+          landingEnCheck.hasGuestCta &&
+          landingEnCheck.hasH1 &&
+          landingEnCheck.staysOnEn,
+      ),
+      JSON.stringify(landingEnCheck),
+    );
+
+    // 6. Guest CTA -> /id/learn, onboarding persisted, auto-route, ?intro=1 bypass
+    await navigate(cdp, `${BASE_URL}/id`);
+    await evalJs(
+      cdp,
+      `(() => {
+        const btn = Array.from(document.querySelectorAll('button')).find(b => /coba sekarang/i.test(b.innerText));
+        if (btn) btn.click();
+        return Boolean(btn);
+      })()`,
+    );
+    const afterCtaUrl = await waitForUrl(cdp, (u) => u.includes("/id/learn"));
+    const onboardingStored = await evalJs(
+      cdp,
+      `(() => {
+        const keys = Object.keys(localStorage);
+        for (const k of keys) {
+          const v = localStorage.getItem(k) || '';
+          if (v.includes('onboarding') || v.includes('lastVisitedPath')) return { key: k, ok: true };
+        }
+        return { keys, ok: false };
+      })()`,
+    );
+
+    await navigate(cdp, `${BASE_URL}/id`);
+    const autoRoutedUrl = await waitForUrl(cdp, (u) => u.includes("/id/learn"));
+
+    await navigate(cdp, `${BASE_URL}/id?intro=1`);
+    await new Promise((r) => setTimeout(r, 350));
+    const introBypassCheck = await evalJs(
+      cdp,
+      `(() => ({
+        url: window.location.pathname + window.location.search,
+        hasSandbox: !!document.querySelector('#sandbox'),
+        hasGuestCta: /coba sekarang/i.test(document.body.innerText),
+      }))()`,
+    );
+    record(
+      "guest-cta-onboarding-and-autoroute",
+      Boolean(
+        afterCtaUrl.includes("/id/learn") &&
+          onboardingStored.ok &&
+          autoRoutedUrl.includes("/id/learn") &&
+          introBypassCheck.url.includes("/id?intro=1") &&
+          introBypassCheck.hasSandbox &&
+          introBypassCheck.hasGuestCta,
+      ),
+      JSON.stringify({
+        afterCta: afterCtaUrl.replace(BASE_URL, ""),
+        onboardingKey: onboardingStored.key ?? null,
+        autoRouted: autoRoutedUrl.replace(BASE_URL, ""),
+        introBypass: introBypassCheck,
+      }),
+    );
+
+    // 7. Wrong answer bank empty state before unit mini-check
+    await navigate(cdp, `${BASE_URL}/id/wrong-answers`);
+    const wrongEmptyOk = await evalJs(
+      cdp,
+      `/bank soal salah|wrong/i.test(document.body.innerText) && /belum ada|kosong|empty/i.test(document.body.innerText)`,
+    );
+    record("wrong-answer-bank-empty-state", Boolean(wrongEmptyOk));
+
+    // 8. Units 1-3 learning flow: mark item complete, submit mini-check, streak & wrong bank
+    await navigate(cdp, `${BASE_URL}/id/learn/perkenalan-harian`);
+    await new Promise((r) => setTimeout(r, 300));
+    const unit1Check = await evalJs(
+      cdp,
+      `(async () => {
+        const bar = document.querySelector('[role="progressbar"]');
+        const beforeVal = Number(bar?.getAttribute('aria-valuenow') ?? -1);
+
+        // Mark first item complete
+        const completeBtn = Array.from(document.querySelectorAll('main button')).find(b => /tandai selesai/i.test(b.innerText) && !b.disabled);
+        if (!completeBtn) return { ok: false, reason: 'no complete btn' };
+        completeBtn.click();
+        await new Promise(r => setTimeout(r, 150));
+        const afterItemVal = Number(bar?.getAttribute('aria-valuenow') ?? -1);
+
+        // Answer all mini-check questions: choose option 2 on Q1 (guaranteed wrong for UNIT_1_MINI_CHECK)
+        const miniSection = Array.from(document.querySelectorAll('main section')).find(s => /mini-check/i.test(s.innerText));
+        if (!miniSection) return { ok: false, reason: 'no mini-check section' };
+        const questionCards = Array.from(miniSection.querySelectorAll('article'));
+        questionCards.forEach((card, idx) => {
+          const opts = Array.from(card.querySelectorAll('button'));
+          const pick = idx === 0 && opts.length > 1 ? opts[1] : opts[0];
+          if (pick) pick.click();
+        });
+        await new Promise(r => setTimeout(r, 150));
+
+        const submitBtn = Array.from(miniSection.querySelectorAll('button')).find(b => /kirim mini-check/i.test(b.innerText));
+        if (!submitBtn || submitBtn.disabled) return { ok: false, reason: 'submit disabled' };
+        submitBtn.click();
+        await new Promise(r => setTimeout(r, 250));
+
+        const statusText = (miniSection.querySelector('[role="status"]')?.innerText || '').trim();
+        const afterSubmitVal = Number(bar?.getAttribute('aria-valuenow') ?? -1);
+        return {
+          ok: afterItemVal > beforeVal && statusText.length > 0,
+          beforeVal,
+          afterItemVal,
+          afterSubmitVal,
+          questionCount: questionCards.length,
+          mentionsWrongBank: /bank soal salah/i.test(statusText),
+        };
+      })()`,
+    );
+
+    await navigate(cdp, `${BASE_URL}/id/wrong-answers`);
+    await new Promise((r) => setTimeout(r, 250));
+    const wrongPopulatedCheck = await evalJs(
+      cdp,
+      `(() => {
+        const text = document.body.innerText;
+        return {
+          notEmpty: !/belum ada jawaban salah|belum ada soal salah/i.test(text),
+          hasUnitWrongItem: text.includes('おはよう'),
+        };
+      })()`,
+    );
+
+    await navigate(cdp, `${BASE_URL}/id/progress`);
+    await new Promise((r) => setTimeout(r, 250));
+    const streakCheck = await evalJs(
+      cdp,
+      `(() => {
+        const raw = localStorage.getItem('hibi:progress:v1') || localStorage.getItem('hibi:progress:v2') || '';
+        const text = document.body.innerText;
+        let streakCount = 0;
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const val = localStorage.getItem(localStorage.key(i)) || '';
+          try {
+            const parsed = JSON.parse(val);
+            if (Array.isArray(parsed?.streak?.activeDates) && parsed.streak.activeDates.length >= 1) {
+              streakCount = parsed.streak.activeDates.length;
+            }
+          } catch {}
+        }
+        return {
+          streakCount,
+          hasBackupControls: /export|ekspor/i.test(text) && /import|impor/i.test(text),
+          hasStreakUi: /streak|hari/i.test(text),
+          rawLen: raw.length,
+        };
+      })()`,
+    );
+
+    // Check Units 2 & 3 render and allow marking item complete
+    const otherUnitsOk = [];
+    for (const slug of ["sekolah-belajar", "makanan-sifat-ajakan"]) {
+      await navigate(cdp, `${BASE_URL}/id/learn/${slug}`);
+      await new Promise((r) => setTimeout(r, 200));
+      const res = await evalJs(
+        cdp,
+        `(async () => {
+          const bar = document.querySelector('[role="progressbar"]');
+          const beforeVal = Number(bar?.getAttribute('aria-valuenow') ?? -1);
+          const btn = Array.from(document.querySelectorAll('main button')).find(b => /tandai selesai/i.test(b.innerText) && !b.disabled);
+          if (btn) btn.click();
+          await new Promise(r => setTimeout(r, 120));
+          const afterVal = Number(bar?.getAttribute('aria-valuenow') ?? -1);
+          return { beforeVal, afterVal, hasH1: !!document.querySelector('h1') };
+        })()`,
+      );
+      otherUnitsOk.push({ slug, ...res });
+    }
+
+    record(
+      "units-1-to-3-minicheck-streak-and-wrong-bank",
+      Boolean(
+        unit1Check.ok &&
+          unit1Check.mentionsWrongBank &&
+          wrongPopulatedCheck.hasUnitWrongItem &&
+          streakCheck.streakCount >= 1 &&
+          otherUnitsOk.every((u) => u.hasH1 && u.afterVal > u.beforeVal),
+      ),
+      JSON.stringify({
+        unit1Check,
+        wrongPopulatedCheck,
+        streakCount: streakCheck.streakCount,
+        otherUnitsOk,
+      }),
+    );
+
+    record("progress-backup-controls", Boolean(streakCheck.hasBackupControls));
+
+    // 9. Desktop & Mobile (390px & 320px) layout, bottom tab bar, overflow & >=44px touch targets
+    const auditRoutes = [
       "/id",
       "/en",
+      "/id/learn",
+      "/id/learn/perkenalan-harian",
       "/id/kana",
       "/id/kana/hira-a",
       "/id/n5",
@@ -222,19 +603,28 @@ async function main() {
       "/id/wrong-answers",
       "/id/licenses",
     ];
+    const bottomNavCheckRoutes = new Set([
+      "/id/learn",
+      "/id/learn/perkenalan-harian",
+      "/id/n5",
+      "/id/review",
+      "/id/exams",
+    ]);
 
     const viewports = [
-      { label: "desktop", width: 1280, height: 800, mobile: false },
-      { label: "mobile", width: 390, height: 844, mobile: true },
+      { label: "desktop-1280", width: 1280, height: 800, mobile: false },
+      { label: "mobile-390", width: 390, height: 844, mobile: true },
+      { label: "mobile-320", width: 320, height: 568, mobile: true },
     ];
 
     const overflowIssues = [];
     const a11yIssues = [];
+    const bottomNavIssues = [];
     const smallTouchTargets = [];
 
     for (const vp of viewports) {
       await setViewport(cdp, vp.width, vp.height, vp.mobile);
-      for (const route of coreRoutes) {
+      for (const route of auditRoutes) {
         await navigate(cdp, `${BASE_URL}${route}`);
         const check = await evalJs(
           cdp,
@@ -249,17 +639,44 @@ async function main() {
               const txt = (b.innerText || '').trim();
               return !txt && !b.getAttribute('aria-label') && !b.getAttribute('title');
             }).length;
+
+            let bottomNav = null;
+            if (${vp.mobile} && ${bottomNavCheckRoutes.has(route)}) {
+              const nav = document.querySelector('nav[aria-label="Navigasi seluler"]');
+              if (!nav) {
+                bottomNav = { ok: false, reason: 'missing bottom nav' };
+              } else {
+                const nr = nav.getBoundingClientRect();
+                const links = Array.from(nav.querySelectorAll('a[href]'));
+                const clipped = links.some(a => {
+                  const r = a.getBoundingClientRect();
+                  return r.left < -1 || r.right > window.innerWidth + 1 || r.height < 44;
+                });
+                const labelClipped = links.some(a => {
+                  const span = a.querySelector('span');
+                  return span ? span.scrollWidth > span.clientWidth + 1 : false;
+                });
+                bottomNav = {
+                  ok: links.length === 4 && nr.height > 0 && !clipped && !labelClipped,
+                  count: links.length,
+                  navHeight: Math.round(nr.height),
+                  clipped,
+                  labelClipped,
+                  minLinkH: Math.round(Math.min(...links.map(a => a.getBoundingClientRect().height))),
+                };
+              }
+            }
+
             const smallTargets = [];
             if (${vp.mobile}) {
-              const els = document.querySelectorAll('main button, main a[href], header button, header a[href]');
+              const els = document.querySelectorAll('main button, main a[href], header button, header a[href], nav[aria-label="Navigasi seluler"] a[href]');
               for (const el of els) {
                 const r = el.getBoundingClientRect();
                 const style = window.getComputedStyle(el);
                 if (r.width === 0 || r.height === 0 || style.display === 'none' || style.visibility === 'hidden') continue;
-                // Skip inline text links/buttons inside paragraphs or ruby annotations
                 if ((el.tagName === 'A' || el.tagName === 'BUTTON') && el.closest('p, li.prose, td')) continue;
                 if (el.getAttribute('data-inline-link') === 'true') continue;
-                if (r.height < 40) {
+                if (r.height < 44) {
                   smallTargets.push({
                     tag: el.tagName,
                     text: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 30),
@@ -269,7 +686,18 @@ async function main() {
                 }
               }
             }
-            return { overflow, scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth, hasMain, hasH1, imgsMissingAlt, unnamedButtons, smallTargets };
+
+            return {
+              overflow,
+              scrollW: document.documentElement.scrollWidth,
+              innerW: window.innerWidth,
+              hasMain,
+              hasH1,
+              imgsMissingAlt,
+              unnamedButtons,
+              bottomNav,
+              smallTargets,
+            };
           })()`,
         );
 
@@ -278,13 +706,24 @@ async function main() {
             `${vp.label} ${route} (${check.scrollW}px > ${check.innerW}px)`,
           );
         }
-        if (!check.hasMain || !check.hasH1 || check.imgsMissingAlt > 0 || check.unnamedButtons > 0) {
+        if (
+          !check.hasMain ||
+          !check.hasH1 ||
+          check.imgsMissingAlt > 0 ||
+          check.unnamedButtons > 0
+        ) {
           a11yIssues.push(
             `${vp.label} ${route}: main=${check.hasMain} h1=${check.hasH1} imgNoAlt=${check.imgsMissingAlt} unnamedBtn=${check.unnamedButtons}`,
           );
         }
+        if (check.bottomNav && !check.bottomNav.ok) {
+          bottomNavIssues.push(
+            `${vp.label} ${route}: ${JSON.stringify(check.bottomNav)}`,
+          );
+        }
         if (check.smallTargets.length > 0) {
           smallTouchTargets.push({
+            vp: vp.label,
             route,
             count: check.smallTargets.length,
             samples: check.smallTargets.slice(0, 3),
@@ -297,45 +736,33 @@ async function main() {
       "no-horizontal-overflow",
       overflowIssues.length === 0,
       overflowIssues.length === 0
-        ? `${coreRoutes.length} routes x 2 viewports`
+        ? `${auditRoutes.length} routes x 3 viewports (1280/390/320)`
         : overflowIssues.join("; "),
     );
     record(
       "basic-accessibility-audit",
       a11yIssues.length === 0,
       a11yIssues.length === 0
-        ? `${coreRoutes.length} routes x 2 viewports`
+        ? `${auditRoutes.length} routes x 3 viewports`
         : a11yIssues.join("; "),
     );
     record(
-      "mobile-touch-targets-info",
+      "mobile-bottom-tab-bar-no-clipping",
+      bottomNavIssues.length === 0,
+      bottomNavIssues.length === 0
+        ? `${bottomNavCheckRoutes.size} routes x 2 mobile viewports (390/320)`
+        : bottomNavIssues.join("; "),
+    );
+    record(
+      "mobile-touch-targets-44px",
       smallTouchTargets.length === 0,
       smallTouchTargets.length === 0
-        ? "all sampled targets >=40px"
+        ? "all sampled primary targets >=44px"
         : JSON.stringify(smallTouchTargets.slice(0, 6)),
     );
 
-    // 5. Interactive flows (desktop viewport)
+    // 10. Desktop interactive regressions
     await setViewport(cdp, 1280, 800, false);
-
-    // 5a. Locale switch + honest N4/N3 + Licenses page
-    await navigate(cdp, `${BASE_URL}/id`);
-    const homeCheck = await evalJs(
-      cdp,
-      `(() => {
-        const text = document.body.innerText;
-        return {
-          hasN4: text.includes("JLPT N4"),
-          hasN3: text.includes("JLPT N3"),
-          hasComingSoon: text.toLowerCase().includes("segera hadir"),
-        };
-      })()`,
-    );
-    record(
-      "home-honest-roadmap-counts",
-      homeCheck.hasN4 && homeCheck.hasN3 && homeCheck.hasComingSoon,
-      JSON.stringify(homeCheck),
-    );
 
     await navigate(cdp, `${BASE_URL}/id/licenses`);
     const licenseOk = await evalJs(
@@ -344,8 +771,8 @@ async function main() {
     );
     record("licenses-kanjivg-attribution", Boolean(licenseOk));
 
-    // 5b. Theme toggle persistence across reload (explicitly turn dark ON)
-    await navigate(cdp, `${BASE_URL}/id`);
+    // Theme toggle persistence across reload (explicitly turn dark ON)
+    await navigate(cdp, `${BASE_URL}/id?intro=1`);
     const themeToggleRes = await evalJs(
       cdp,
       `(async () => {
@@ -361,7 +788,7 @@ async function main() {
         return { found: true, initialDark, darkAfterToggle: darkNow };
       })()`,
     );
-    await navigate(cdp, `${BASE_URL}/id`);
+    await navigate(cdp, `${BASE_URL}/id?intro=1`);
     const darkAfterReload = await evalJs(
       cdp,
       `document.documentElement.classList.contains('dark')`,
@@ -372,7 +799,7 @@ async function main() {
       JSON.stringify({ ...themeToggleRes, darkAfterReload }),
     );
 
-    // 5c. Kana stroke order lazy SVG load
+    // Kana stroke order lazy SVG load
     await navigate(cdp, `${BASE_URL}/id/kana/hira-a`);
     await new Promise((r) => setTimeout(r, 600));
     const strokeCheck = await evalJs(
@@ -388,12 +815,12 @@ async function main() {
       JSON.stringify(strokeCheck),
     );
 
-    // 5d. Global search lazy-load index
-    await navigate(cdp, `${BASE_URL}/id`);
+    // Global search lazy-load index inside app shell (/id/learn)
+    await navigate(cdp, `${BASE_URL}/id/learn`);
     const searchCheck = await evalJs(
       cdp,
       `(async () => {
-        const btn = Array.from(document.querySelectorAll('button')).find(b => /cari|search/i.test(b.getAttribute('aria-label') || b.innerText || ''));
+        const btn = Array.from(document.querySelectorAll('header button')).find(b => /cari|search/i.test(b.getAttribute('aria-label') || b.innerText || ''));
         if (!btn) return { opened: false };
         btn.click();
         await new Promise(r => setTimeout(r, 300));
@@ -412,7 +839,7 @@ async function main() {
       JSON.stringify(searchCheck),
     );
 
-    // 5e. Dokkai cross-link popover & quiz section
+    // Dokkai cross-link popover & quiz section
     await navigate(cdp, `${BASE_URL}/id/dokkai/asa-seikatsu`);
     const dokkaiCheck = await evalJs(
       cdp,
@@ -438,7 +865,7 @@ async function main() {
       JSON.stringify(dokkaiCheck),
     );
 
-    // 5f. Exams: JLPT, JFT-Basic, SSW
+    // Exams: JLPT, JFT-Basic (Indonesian labels), SSW
     await navigate(cdp, `${BASE_URL}/id/exams/jlpt-n5-mini`);
     const jlptOk = await evalJs(
       cdp,
@@ -450,11 +877,39 @@ async function main() {
     record("exam-jlpt-n5-mini-page", Boolean(jlptOk));
 
     await navigate(cdp, `${BASE_URL}/id/exams/jft-basic-mini`);
-    const jftOk = await evalJs(
+    const jftCheck = await evalJs(
       cdp,
-      `document.body.innerText.includes('JFT') && /250/.test(document.body.innerText)`,
+      `(() => {
+        const t = document.body.innerText;
+        const requiredIdLabels = [
+          'Aksara & Kosakata',
+          'Percakapan & Ungkapan',
+          'Listening (Audio Ditunda)',
+          'Pemahaman Bacaan',
+        ];
+        const leakedEnLabels = [
+          'Script & Vocab',
+          'Conversation & Expression',
+          'Listening (Audio Deferred)',
+        ];
+        return {
+          hasJft: t.includes('JFT'),
+          hasScale250: /250/.test(t),
+          missingId: requiredIdLabels.filter(l => !t.includes(l)),
+          leakedEn: leakedEnLabels.filter(l => t.includes(l)),
+        };
+      })()`,
     );
-    record("exam-jft-basic-mini-page", Boolean(jftOk));
+    record(
+      "exam-jft-basic-id-labels",
+      Boolean(
+        jftCheck.hasJft &&
+          jftCheck.hasScale250 &&
+          jftCheck.missingId.length === 0 &&
+          jftCheck.leakedEn.length === 0,
+      ),
+      JSON.stringify(jftCheck),
+    );
 
     await navigate(cdp, `${BASE_URL}/id/exams/ssw-food-processing-mini`);
     const sswOk = await evalJs(
@@ -463,22 +918,7 @@ async function main() {
     );
     record("exam-ssw-food-processing-page", Boolean(sswOk));
 
-    // 5g. Progress backup page & Wrong Answer Bank empty state
-    await navigate(cdp, `${BASE_URL}/id/progress`);
-    const progressOk = await evalJs(
-      cdp,
-      `/export|ekspor/i.test(document.body.innerText) && /import|impor/i.test(document.body.innerText)`,
-    );
-    record("progress-backup-controls", Boolean(progressOk));
-
-    await navigate(cdp, `${BASE_URL}/id/wrong-answers`);
-    const wrongAnswersOk = await evalJs(
-      cdp,
-      `/bank soal salah|wrong/i.test(document.body.innerText) && /belum ada|kosong|empty/i.test(document.body.innerText)`,
-    );
-    record("wrong-answer-bank-empty-state", Boolean(wrongAnswersOk));
-
-    // 5h. SRS review page loads
+    // SRS review page loads
     await navigate(cdp, `${BASE_URL}/id/review`);
     const reviewOk = await evalJs(
       cdp,
@@ -486,16 +926,32 @@ async function main() {
     );
     record("srs-review-page", Boolean(reviewOk));
 
-    // Collect runtime exceptions
+    // Collect runtime exceptions & console.error events
+    const runtimeExceptions = [];
+    const consoleErrors = [];
     for (const ev of cdp.events) {
       if (ev.method === "Runtime.exceptionThrown") {
-        consoleErrors.push(ev.params?.exceptionDetails?.text ?? "exception");
+        runtimeExceptions.push(ev.params?.exceptionDetails?.text ?? "exception");
+      } else if (
+        ev.method === "Runtime.consoleAPICalled" &&
+        ev.params?.type === "error"
+      ) {
+        const msg = (ev.params.args ?? [])
+          .map((a) => a.value ?? a.description ?? "")
+          .join(" ")
+          .trim();
+        consoleErrors.push(msg || "console.error");
       }
     }
     record(
       "zero-runtime-exceptions",
+      runtimeExceptions.length === 0,
+      runtimeExceptions.join("; "),
+    );
+    record(
+      "zero-console-errors",
       consoleErrors.length === 0,
-      consoleErrors.join("; "),
+      consoleErrors.slice(0, 5).join(" | "),
     );
 
     const failed = results.filter((r) => !r.ok);

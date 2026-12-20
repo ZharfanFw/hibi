@@ -310,7 +310,7 @@ export function FlashcardReviewSession({
                 setKindFilter(kind);
                 setRevealed(false);
               }}
-              className={`inline-flex min-h-10 items-center rounded-lg border px-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors ${
                 isActive
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -332,7 +332,7 @@ export function FlashcardReviewSession({
                 setUnitFilter(e.target.value);
                 setRevealed(false);
               }}
-              className="min-h-10 rounded-lg border border-border-strong bg-canvas px-2.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+              className="min-h-11 rounded-lg border border-border-strong bg-canvas px-2.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
             >
               <option value="all">{messages.review.filterUnitAll}</option>
               {N5_UNITS.map((unit) => (
@@ -351,7 +351,7 @@ export function FlashcardReviewSession({
               );
               setRevealed(false);
             }}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
           >
             <Repeat2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>
@@ -368,7 +368,7 @@ export function FlashcardReviewSession({
           aria-pressed={cramMode}
           onClick={toggleCramMode}
           title={messages.review.cramModeHint}
-          className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
             cramMode
               ? "border-warning bg-warning-soft text-warning"
               : "border-border-strong bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -421,7 +421,7 @@ export function FlashcardReviewSession({
               <button
                 type="button"
                 onClick={handleUndo}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3.5 text-xs font-semibold text-ink hover:bg-elevated"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3.5 text-xs font-semibold text-ink hover:bg-elevated"
               >
                 <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {messages.review.undoButton}
@@ -454,7 +454,7 @@ export function FlashcardReviewSession({
                 <button
                   type="button"
                   onClick={handleConfirmStarterDeck}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-accent px-4 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-4 text-xs font-semibold text-accent-ink hover:bg-accent-hover"
                 >
                   <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                   {messages.review.starterConfirmButton}
@@ -462,7 +462,7 @@ export function FlashcardReviewSession({
                 <button
                   type="button"
                   onClick={() => setShowStarterPreview(false)}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-elevated"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-4 text-xs font-semibold text-ink hover:bg-elevated"
                 >
                   {messages.review.starterCancelButton}
                 </button>

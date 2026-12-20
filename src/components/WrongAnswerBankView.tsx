@@ -399,7 +399,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
               </span>
               <Link
                 href={`/${locale}${meta.parentHrefSuffix}`}
-                className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                className="inline-flex min-h-11 items-center gap-1 font-medium text-accent hover:underline"
               >
                 {t.openSource}
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -707,7 +707,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
                           </span>
                           <Link
                             href={`/${locale}${meta.parentHrefSuffix}`}
-                            className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                            className="inline-flex min-h-11 items-center gap-1 font-medium text-accent hover:underline"
                           >
                             {t.openSource}
                             <ExternalLink
