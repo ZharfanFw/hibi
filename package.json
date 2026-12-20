@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "validate:content": "node scripts/validate-content.mjs",
-    "prebuild": "npm run validate:content",
+    "build:search-index": "node scripts/build-search-index.mjs",
+    "prebuild": "npm run validate:content && npm run build:search-index",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",

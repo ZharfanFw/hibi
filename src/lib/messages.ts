@@ -299,6 +299,33 @@ export interface UiMessages {
     usageLabel: string;
     visitSource: string;
   };
+  search: {
+    triggerLabel: string;
+    triggerAriaLabel: string;
+    dialogTitle: string;
+    inputLabel: string;
+    placeholder: string;
+    clearQuery: string;
+    closeLabel: string;
+    filterGroupLabel: string;
+    filterAll: string;
+    kindKana: string;
+    kindKanji: string;
+    kindVocab: string;
+    kindGrammar: string;
+    loadingTitle: string;
+    loadingBody: string;
+    errorTitle: string;
+    errorBody: string;
+    retry: string;
+    idleTitle: string;
+    idleBody: string;
+    emptyTitle: string;
+    emptyBody: string;
+    resultsLabel: string;
+    resultsCountLabel: string;
+    keyboardHint: string;
+  };
   footer: {
     disclaimer: string;
     licenseLink: string;
@@ -631,6 +658,33 @@ const ID_MESSAGES: UiMessages = {
     licenseLabel: "Lisensi",
     usageLabel: "Penggunaan",
     visitSource: "Kunjungi sumber resmi",
+  },
+  search: {
+    triggerLabel: "Cari",
+    triggerAriaLabel: "Buka pencarian global (Ctrl+K)",
+    dialogTitle: "Pencarian materi Jepang",
+    inputLabel: "Kata kunci pencarian",
+    placeholder: "Cari kanji, kana, romaji, arti ID/EN, atau bunpou…",
+    clearQuery: "Hapus kata kunci",
+    closeLabel: "Tutup pencarian",
+    filterGroupLabel: "Filter kategori pencarian",
+    filterAll: "Semua",
+    kindKana: "Kana",
+    kindKanji: "Kanji",
+    kindVocab: "Kosakata",
+    kindGrammar: "Bunpou",
+    loadingTitle: "Memuat indeks pencarian…",
+    loadingBody: "Diunduh sekali saat pencarian dibuka agar halaman awal tetap ringan.",
+    errorTitle: "Gagal memuat indeks pencarian",
+    errorBody: "Periksa koneksi Anda lalu coba muat ulang indeks pencarian.",
+    retry: "Coba lagi",
+    idleTitle: "Cari materi dari seluruh Hibi",
+    idleBody: "Ketik kanji (水), kana (みず), romaji (mizu), arti Bahasa Indonesia/Inggris, atau pola bunpou (です).",
+    emptyTitle: "Tidak ada hasil yang cocok",
+    emptyBody: "Coba gunakan kata kunci lain, romaji, atau ubah filter kategori.",
+    resultsLabel: "Hasil pencarian",
+    resultsCountLabel: "hasil",
+    keyboardHint: "↑↓ navigasi · Enter buka · Esc tutup",
   },
   footer: {
     disclaimer:
@@ -965,6 +1019,33 @@ const EN_MESSAGES: UiMessages = {
     licenseLabel: "License",
     usageLabel: "Usage",
     visitSource: "Visit official source",
+  },
+  search: {
+    triggerLabel: "Search",
+    triggerAriaLabel: "Open global search (Ctrl+K)",
+    dialogTitle: "Search Japanese study material",
+    inputLabel: "Search query",
+    placeholder: "Search kanji, kana, romaji, ID/EN meaning, or bunpou…",
+    clearQuery: "Clear query",
+    closeLabel: "Close search",
+    filterGroupLabel: "Search category filters",
+    filterAll: "All",
+    kindKana: "Kana",
+    kindKanji: "Kanji",
+    kindVocab: "Vocab",
+    kindGrammar: "Bunpou",
+    loadingTitle: "Loading search index…",
+    loadingBody: "Downloaded once on demand to keep the initial page load lightweight.",
+    errorTitle: "Could not load search index",
+    errorBody: "Check your connection and try loading the search index again.",
+    retry: "Retry",
+    idleTitle: "Search across Hibi",
+    idleBody: "Type kanji (水), kana (みず), romaji (mizu), Indonesian/English meanings, or a bunpou pattern (です).",
+    emptyTitle: "No matching results",
+    emptyBody: "Try another keyword, romaji spelling, or switch the category filter.",
+    resultsLabel: "Search results",
+    resultsCountLabel: "results",
+    keyboardHint: "↑↓ navigate · Enter open · Esc close",
   },
   footer: {
     disclaimer:

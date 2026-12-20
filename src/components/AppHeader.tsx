@@ -9,6 +9,7 @@ import { switchLocalePath, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import type { ThemePreference } from "@/lib/storage";
 import { useAppPreferences } from "./AppPreferencesProvider";
+import { GlobalSearch } from "./GlobalSearch";
 
 interface AppHeaderProps {
   locale: Locale;
@@ -137,6 +138,8 @@ export function AppHeader({ locale }: AppHeaderProps) {
             role="group"
             aria-label={messages.controls.groupLabel}
           >
+            <GlobalSearch locale={locale} />
+
             <button
               type="button"
               onClick={toggleFurigana}
