@@ -26,6 +26,7 @@ import {
   type SrsRating,
 } from "@/lib/srs";
 import { applyMeaningfulActivity, getLocalTimezone } from "@/lib/streak";
+import { markOnboardingStarted as applyMarkOnboardingStarted } from "@/lib/landing";
 import type { LearningUnit } from "@/lib/content/schema";
 import {
   applyUnitItemCompletion,
@@ -80,6 +81,7 @@ interface AppPreferencesContextValue {
     unit: LearningUnit,
     answers: Readonly<Record<string, string | undefined>>,
   ) => { ok: boolean; result: MiniCheckResult } | null;
+  markOnboardingStarted: (lastRoute?: string) => boolean;
   retryLoad: () => void;
   resetLocalData: () => void;
 }
@@ -431,6 +433,36 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistSnapshot],
   );
 
+  const markOnboardingStarted = useCallback(
+    (lastRoute?: string): boolean => {
+      if (statusRef.current === "error") return false;
+      if (statusRef.current === "loading") {
+        const repo = createBrowserStorageRepository();
+        if (!repo) return false;
+        const loaded = repo.load();
+        if (!loaded.ok) return false;
+        const next = applyMarkOnboardingStarted(
+          loaded.data,
+          new Date(),
+          lastRoute,
+        );
+        const saved = repo.save(next);
+        if (!saved.ok) return false;
+        snapshotRef.current = saved.data;
+        setSnapshot(saved.data);
+        return true;
+      }
+      const next = applyMarkOnboardingStarted(
+        snapshotRef.current,
+        new Date(),
+        lastRoute,
+      );
+      if (next === snapshotRef.current) return true;
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
   const retryLoad = useCallback(() => {
     setStatus("loading");
     loadFromStorage();
@@ -473,6 +505,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       recordExamAttempt,
       completeUnitItem,
       submitUnitMiniCheck,
+      markOnboardingStarted,
       retryLoad,
       resetLocalData,
     }),
@@ -481,6 +514,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       cycleTheme,
       error,
       importProgressSnapshot,
+      markOnboardingStarted,
       recordExamAttempt,
       recordWrongAnswer,
       removeWrongAnswer,

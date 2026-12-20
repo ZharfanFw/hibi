@@ -621,6 +621,64 @@ export interface UiMessages {
     introLink: string;
     localFirstNote: string;
   };
+  landing: {
+    signIn: string;
+    ctaGuest: string;
+    ctaSignIn: string;
+    heroNote: string;
+    loginModalTitle: string;
+    loginModalBadge: string;
+    loginModalBody: string;
+    loginModalPoint1: string;
+    loginModalPoint2: string;
+    loginModalClose: string;
+    sandboxEyebrow: string;
+    sandboxTitle: string;
+    sandboxSubtitle: string;
+    sandboxBadge: string;
+    demo1Title: string;
+    demo1Desc: string;
+    demo1Meaning: string;
+    demo1FuriganaLabel: string;
+    demo1RomajiLabel: string;
+    demo2Title: string;
+    demo2Desc: string;
+    demo2CharLabel: string;
+    demo2AttributionPrefix: string;
+    demo2AttributionLink: string;
+    demo3Title: string;
+    demo3Desc: string;
+    demo3FrontHint: string;
+    demo3RevealCta: string;
+    demo3ExampleMeaning: string;
+    demo3RatePrompt: string;
+    demo3RatedPrefix: string;
+    demo3RatedSuffix: string;
+    demo3ResetCta: string;
+    demo3IntervalAgain: string;
+    demo3IntervalHard: string;
+    demo3IntervalGood: string;
+    demo3IntervalEasy: string;
+    curriculumEyebrow: string;
+    curriculumTitle: string;
+    curriculumSubtitle: string;
+    curriculumKanaTitle: string;
+    curriculumKanaScope: string;
+    curriculumN5Title: string;
+    curriculumN5Scope: string;
+    curriculumVocabWord: string;
+    curriculumExamsTitle: string;
+    curriculumExamsScope: string;
+    curriculumOriginalItemsWord: string;
+    curriculumChoukaiNote: string;
+    curriculumPlannedTitle: string;
+    curriculumPlannedN4: string;
+    curriculumPlannedN3: string;
+    curriculumPlannedSsw: string;
+    curriculumSoonBadge: string;
+    bottomCtaTitle: string;
+    bottomCtaBody: string;
+  };
   dashboard: {
     eyebrow: string;
     title: string;
@@ -1345,6 +1403,74 @@ const ID_MESSAGES: UiMessages = {
     progressLink: "Progres & Data",
     introLink: "Tentang Hibi",
     localFirstNote: "Penyimpanan lokal · Tanpa pelacakan bawaan",
+  },
+  landing: {
+    signIn: "Masuk",
+    ctaGuest: "Coba Sekarang (Tamu)",
+    ctaSignIn: "Masuk & Simpan Progress",
+    heroNote:
+      "Progres mode tamu disimpan di browser perangkat ini dan dapat digabung ke akun nanti.",
+    loginModalTitle: "Sinkronisasi Akun Segera Hadir",
+    loginModalBadge: "Mode Tamu Aktif",
+    loginModalBody:
+      "Login akun (Google OAuth & Email Magic Link) sedang disiapkan agar progresmu dapat tersinkron lintas perangkat.",
+    loginModalPoint1:
+      "Koneksi cloud Supabase belum diaktifkan di lingkungan ini.",
+    loginModalPoint2:
+      "Kamu bisa mulai belajar penuh sekarang sebagai tamu — progres lokalmu akan digabung otomatis tanpa hilang saat login tersedia.",
+    loginModalClose: "Tutup",
+    sandboxEyebrow: "Coba langsung",
+    sandboxTitle: "Tiga preview interaktif tanpa perlu login",
+    sandboxSubtitle:
+      "Semua interaksi di bawah ini berjalan terpisah dan tidak mengubah progres belajarmu.",
+    sandboxBadge: "Sandbox lokal",
+    demo1Title: "1. Toggle Furigana & Romaji",
+    demo1Desc:
+      "Nyalakan atau matikan bantuan baca sesuai tingkat kenyamananmu saat membaca kalimat N5.",
+    demo1Meaning: "Setiap hari, saya belajar bahasa Jepang.",
+    demo1FuriganaLabel: "Furigana",
+    demo1RomajiLabel: "Romaji",
+    demo2Title: "2. Urutan Goresan Kana",
+    demo2Desc:
+      "Animasi goresan asli berbasis SVG KanjiVG yang dapat diputar, dijeda, atau diulang.",
+    demo2CharLabel: "Huruf hiragana a",
+    demo2AttributionPrefix: "Data goresan:",
+    demo2AttributionLink: "KanjiVG (CC BY-SA 3.0)",
+    demo3Title: "3. Flashcard Active Recall",
+    demo3Desc:
+      "Coba balik kartu kosakata N5 dan pilih penilaian contoh seperti pada sesi review SRS.",
+    demo3FrontHint: "Tebak cara baca dan artinya sebelum membuka jawaban.",
+    demo3RevealCta: "Tampilkan Jawaban",
+    demo3ExampleMeaning: "Setiap pagi saya makan roti.",
+    demo3RatePrompt: "Seberapa mudah kamu mengingatnya?",
+    demo3RatedPrefix: "Contoh selesai — kartu akan diulang lagi dalam",
+    demo3RatedSuffix: "(tidak disimpan ke progres).",
+    demo3ResetCta: "Coba ulang kartu",
+    demo3IntervalAgain: "10 mnt",
+    demo3IntervalHard: "1 hari",
+    demo3IntervalGood: "3 hari",
+    demo3IntervalEasy: "7 hari",
+    curriculumEyebrow: "Peta kurikulum jujur",
+    curriculumTitle: "Mulai dari dasar, cakupan nyata tanpa angka palsu",
+    curriculumSubtitle:
+      "Seluruh hitungan di bawah berasal langsung dari konten aktif di repositori. Materi lanjutan ditambahkan bertahap.",
+    curriculumKanaTitle: "Tahap 1 · Hiragana & Katakana",
+    curriculumKanaScope: "karakter aktif lengkap dengan urutan goresan KanjiVG.",
+    curriculumN5Title: "Tahap 2 · JLPT N5 Unit 1–3",
+    curriculumN5Scope: "unit terpadu berisi",
+    curriculumVocabWord: "kosakata",
+    curriculumExamsTitle: "Tahap 3 · Simulasi Mini",
+    curriculumExamsScope: "paket aktif (JLPT N5, JFT-Basic, SSW Pengolahan Makanan) dengan total",
+    curriculumOriginalItemsWord: "soal orisinal.",
+    curriculumChoukaiNote: "slot choukai (audio menyusul)",
+    curriculumPlannedTitle: "Tahapan Berikutnya",
+    curriculumPlannedN4: "JLPT N4",
+    curriculumPlannedN3: "JLPT N3",
+    curriculumPlannedSsw: "Sektor SSW Lainnya",
+    curriculumSoonBadge: "Segera Hadir",
+    bottomCtaTitle: "Siap mulai hari ini?",
+    bottomCtaBody:
+      "Langsung buka beranda belajar sebagai tamu tanpa mendaftar. Kembali kapan saja ke halaman ini lewat tautan Tentang Hibi di footer.",
   },
   dashboard: {
     eyebrow: "Ruang belajar",
@@ -2077,6 +2203,74 @@ const EN_MESSAGES: UiMessages = {
     progressLink: "Progress & Data",
     introLink: "About Hibi",
     localFirstNote: "Local-first storage · No default tracking",
+  },
+  landing: {
+    signIn: "Sign In",
+    ctaGuest: "Try Now (Guest)",
+    ctaSignIn: "Sign In & Save Progress",
+    heroNote:
+      "Guest progress is stored locally in this browser and can be merged into your account later.",
+    loginModalTitle: "Account Sync Coming Soon",
+    loginModalBadge: "Guest Mode Active",
+    loginModalBody:
+      "Account sign-in (Google OAuth & Email Magic Link) is being wired so your study progress syncs across devices.",
+    loginModalPoint1:
+      "Supabase cloud credentials are not configured in this environment yet.",
+    loginModalPoint2:
+      "You can start learning right away as a guest — your local progress will merge non-destructively once sign-in is enabled.",
+    loginModalClose: "Close",
+    sandboxEyebrow: "Try it live",
+    sandboxTitle: "Three interactive previews, no sign-in required",
+    sandboxSubtitle:
+      "Every control below runs in an isolated sandbox and never modifies your study progress.",
+    sandboxBadge: "Local sandbox",
+    demo1Title: "1. Furigana & Romaji Toggles",
+    demo1Desc:
+      "Switch reading aids on or off on an authentic N5 sentence as your reading confidence grows.",
+    demo1Meaning: "Every day, I study Japanese.",
+    demo1FuriganaLabel: "Furigana",
+    demo1RomajiLabel: "Romaji",
+    demo2Title: "2. Kana Stroke Order",
+    demo2Desc:
+      "Real KanjiVG SVG stroke animation you can play, pause, or replay step by step.",
+    demo2CharLabel: "Hiragana character a",
+    demo2AttributionPrefix: "Stroke data:",
+    demo2AttributionLink: "KanjiVG (CC BY-SA 3.0)",
+    demo3Title: "3. Active Recall Flashcard",
+    demo3Desc:
+      "Flip an N5 vocabulary card and test the rating flow used in daily SRS reviews.",
+    demo3FrontHint: "Recall the reading and meaning before flipping.",
+    demo3RevealCta: "Show Answer",
+    demo3ExampleMeaning: "I eat bread every morning.",
+    demo3RatePrompt: "How well did you recall it?",
+    demo3RatedPrefix: "Preview complete — scheduled again in",
+    demo3RatedSuffix: "(not saved to progress).",
+    demo3ResetCta: "Reset card",
+    demo3IntervalAgain: "10 min",
+    demo3IntervalHard: "1 day",
+    demo3IntervalGood: "3 days",
+    demo3IntervalEasy: "7 days",
+    curriculumEyebrow: "Honest curriculum map",
+    curriculumTitle: "Start with foundations, real counts only",
+    curriculumSubtitle:
+      "Every number below is computed directly from active repository content. Higher levels roll out gradually.",
+    curriculumKanaTitle: "Stage 1 · Hiragana & Katakana",
+    curriculumKanaScope: "active characters with KanjiVG stroke order.",
+    curriculumN5Title: "Stage 2 · JLPT N5 Units 1–3",
+    curriculumN5Scope: "guided units covering",
+    curriculumVocabWord: "vocab",
+    curriculumExamsTitle: "Stage 3 · Mini Mock Exams",
+    curriculumExamsScope: "active packages (JLPT N5, JFT-Basic, SSW Food Processing) totaling",
+    curriculumOriginalItemsWord: "original items.",
+    curriculumChoukaiNote: "choukai slots (audio pending)",
+    curriculumPlannedTitle: "Coming Next",
+    curriculumPlannedN4: "JLPT N4",
+    curriculumPlannedN3: "JLPT N3",
+    curriculumPlannedSsw: "Other SSW Sectors",
+    curriculumSoonBadge: "Coming Soon",
+    bottomCtaTitle: "Ready to start today?",
+    bottomCtaBody:
+      "Jump straight into the learning dashboard as a guest without creating an account. Revisit this intro anytime via About Hibi in the footer.",
   },
   dashboard: {
     eyebrow: "Study workspace",
