@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, X } from "lucide-react";
 import type { KanaCategory, KanaCol, KanaRow, KanaScript } from "@/lib/content/schema";
 import {
   KANA_ROWS_BASIC,
@@ -11,9 +12,11 @@ import {
   KANA_VOWEL_COLS,
   KANA_YOON_COLS,
 } from "@/lib/kana-layout";
-import type { Locale } from "@/lib/i18n";
+import type { BilingualText, Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import type { LearningStatus } from "@/lib/storage";
 import { useAppPreferences } from "./AppPreferencesProvider";
+import { BilingualCopy } from "./BilingualCopy";
 
 export interface KanaChartItem {
   id: string;
@@ -23,10 +26,17 @@ export interface KanaChartItem {
   category: KanaCategory;
   row: KanaRow;
   col: KanaCol;
+  example?: {
+    word: string;
+    reading: string;
+    romaji: string;
+    meaning: BilingualText;
+  };
 }
 
 interface KanaChartBrowserProps {
   locale: Locale;
+  initialScript?: KanaScript;
   hiragana: readonly KanaChartItem[];
   katakana: readonly KanaChartItem[];
 }
@@ -44,6 +54,9 @@ interface KanaGridSectionProps {
   entries: readonly KanaChartItem[];
   showRomaji: boolean;
   locale: Locale;
+  learningStates: Record<string, LearningStatus>;
+  selectedId: string | null;
+  onSelect: (item: KanaChartItem) => void;
 }
 
 function KanaGridSection({
@@ -55,6 +68,9 @@ function KanaGridSection({
   entries,
   showRomaji,
   locale,
+  learningStates,
+  selectedId,
+  onSelect,
 }: KanaGridSectionProps) {
   const messages = getMessages(locale);
   const byCell = useMemo(() => {
@@ -112,6 +128,9 @@ function KanaGridSection({
                       entry={singleEntry}
                       showRomaji={showRomaji}
                       locale={locale}
+                      mastery={learningStates[singleEntry.id] ?? "new"}
+                      selected={selectedId === singleEntry.id}
+                      onSelect={onSelect}
                     />
                     <div className="col-span-4" aria-hidden="true" />
                   </div>
@@ -140,6 +159,9 @@ function KanaGridSection({
                         entry={entry}
                         showRomaji={showRomaji}
                         locale={locale}
+                        mastery={learningStates[entry.id] ?? "new"}
+                        selected={selectedId === entry.id}
+                        onSelect={onSelect}
                       />
                     );
                   })}
@@ -157,19 +179,51 @@ function KanaCell({
   entry,
   showRomaji,
   locale,
+  mastery,
+  selected,
+  onSelect,
 }: {
   entry: KanaChartItem;
   showRomaji: boolean;
   locale: Locale;
+  mastery: LearningStatus;
+  selected: boolean;
+  onSelect: (item: KanaChartItem) => void;
 }) {
   const messages = getMessages(locale);
+  const masteryLabel =
+    mastery === "mastered"
+      ? messages.learning.statusMastered
+      : mastery === "learning"
+        ? messages.learning.statusLearning
+        : messages.learning.statusNew;
+  const dotClass =
+    mastery === "mastered"
+      ? "bg-success"
+      : mastery === "learning"
+        ? "bg-accent"
+        : "bg-border-strong/60";
+  const borderClass = selected
+    ? "border-accent bg-accent-soft ring-2 ring-accent/35"
+    : mastery === "mastered"
+      ? "border-success/50 bg-success-soft/40 hover:border-success"
+      : mastery === "learning"
+        ? "border-accent/45 bg-accent-soft/30 hover:border-accent"
+        : "border-border bg-canvas/60 hover:border-accent/60 hover:bg-accent-soft";
 
   return (
-    <Link
-      href={`/${locale}/kana/${entry.slug}`}
-      aria-label={`${messages.kana.openDetailPrefix} ${entry.char} (${entry.romaji})`}
-      className="group flex min-h-14 w-full flex-col items-center justify-center rounded-xl border border-border bg-canvas/60 px-1 py-2 text-center transition-colors hover:border-accent/60 hover:bg-accent-soft active:scale-[0.98] sm:min-h-[4.5rem] sm:px-2"
+    <button
+      type="button"
+      onClick={() => onSelect(entry)}
+      aria-pressed={selected}
+      aria-label={`${entry.char} (${entry.romaji}) — ${masteryLabel}`}
+      className={`group relative flex min-h-14 w-full flex-col items-center justify-center rounded-xl border px-1 py-2 text-center transition-colors active:scale-[0.98] sm:min-h-[4.5rem] sm:px-2 ${borderClass}`}
     >
+      <span
+        aria-hidden="true"
+        title={masteryLabel}
+        className={`absolute top-1.5 right-1.5 h-2 w-2 rounded-full ${dotClass}`}
+      />
       <span
         className={`jp-text font-medium leading-tight text-ink transition-colors group-hover:text-accent ${
           entry.category === "yoon"
@@ -184,18 +238,20 @@ function KanaCell({
           {entry.romaji}
         </span>
       ) : null}
-    </Link>
+    </button>
   );
 }
 
 export function KanaChartBrowser({
   locale,
+  initialScript = "hiragana",
   hiragana,
   katakana,
 }: KanaChartBrowserProps) {
   const messages = getMessages(locale);
-  const { status, preferences, toggleRomaji } = useAppPreferences();
-  const [script, setScript] = useState<KanaScript>("hiragana");
+  const { status, snapshot, preferences, toggleRomaji } = useAppPreferences();
+  const [script, setScript] = useState<KanaScript>(initialScript);
+  const [previewItem, setPreviewItem] = useState<KanaChartItem | null>(null);
 
   useEffect(() => {
     const syncFromQuery = () => {
@@ -205,17 +261,35 @@ export function KanaChartBrowser({
         setScript(queryScript);
       }
     };
-    syncFromQuery();
     window.addEventListener("popstate", syncFromQuery);
     return () => window.removeEventListener("popstate", syncFromQuery);
   }, []);
 
+  useEffect(() => {
+    if (!previewItem) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPreviewItem(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [previewItem]);
+
   function selectScript(next: KanaScript) {
     setScript(next);
+    setPreviewItem(null);
     const url = new URL(window.location.href);
     url.searchParams.set("script", next);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }
+
+  function handleSelectCell(item: KanaChartItem) {
+    setPreviewItem((current) => (current?.id === item.id ? null : item));
+  }
+
+  const learningStates: Record<string, LearningStatus> =
+    status === "ready" ? snapshot.learningStates : {};
 
   const activeList = script === "hiragana" ? hiragana : katakana;
   const basic = useMemo(
@@ -317,11 +391,30 @@ export function KanaChartBrowser({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
-          {script === "hiragana"
-            ? messages.kana.hiraganaDesc
-            : messages.kana.katakanaDesc}
-        </p>
+        <div className="space-y-2">
+          <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+            {script === "hiragana"
+              ? messages.kana.hiraganaDesc
+              : messages.kana.katakanaDesc}
+          </p>
+          <div
+            aria-label={messages.kana.masteryLegendLabel}
+            className="flex flex-wrap items-center gap-3 text-xs text-ink-muted"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-border-strong/60" aria-hidden="true" />
+              {messages.learning.statusNew}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true" />
+              {messages.learning.statusLearning}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-success" aria-hidden="true" />
+              {messages.learning.statusMastered}
+            </span>
+          </div>
+        </div>
 
         <nav
           aria-label={messages.kana.categoryNavLabel}
@@ -369,6 +462,9 @@ export function KanaChartBrowser({
           entries={basic}
           showRomaji={showRomaji}
           locale={locale}
+          learningStates={learningStates}
+          selectedId={previewItem?.id ?? null}
+          onSelect={handleSelectCell}
         />
 
         <KanaGridSection
@@ -380,6 +476,9 @@ export function KanaChartBrowser({
           entries={dakuten}
           showRomaji={showRomaji}
           locale={locale}
+          learningStates={learningStates}
+          selectedId={previewItem?.id ?? null}
+          onSelect={handleSelectCell}
         />
 
         <KanaGridSection
@@ -391,6 +490,9 @@ export function KanaChartBrowser({
           entries={handakuten}
           showRomaji={showRomaji}
           locale={locale}
+          learningStates={learningStates}
+          selectedId={previewItem?.id ?? null}
+          onSelect={handleSelectCell}
         />
 
         <KanaGridSection
@@ -402,8 +504,81 @@ export function KanaChartBrowser({
           entries={yoon}
           showRomaji={showRomaji}
           locale={locale}
+          learningStates={learningStates}
+          selectedId={previewItem?.id ?? null}
+          onSelect={handleSelectCell}
         />
       </div>
+
+      {previewItem ? (
+        <aside
+          aria-label={messages.kana.previewTitle}
+          className="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-2xl rounded-2xl border border-border-strong bg-surface p-4 shadow-2xl sm:bottom-6 sm:p-5"
+        >
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="jp-text flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-border bg-canvas text-4xl font-medium text-ink">
+                {previewItem.char}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-accent">
+                    {messages.kana.previewReadingLabel}: {previewItem.romaji}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                      (learningStates[previewItem.id] ?? "new") === "mastered"
+                        ? "border-success/40 bg-success-soft text-success"
+                        : (learningStates[previewItem.id] ?? "new") === "learning"
+                          ? "border-accent/40 bg-accent-soft text-accent"
+                          : "border-border bg-elevated text-ink-muted"
+                    }`}
+                  >
+                    {(learningStates[previewItem.id] ?? "new") === "mastered"
+                      ? messages.learning.statusMastered
+                      : (learningStates[previewItem.id] ?? "new") === "learning"
+                        ? messages.learning.statusLearning
+                        : messages.learning.statusNew}
+                  </span>
+                </div>
+                {previewItem.example ? (
+                  <p className="text-sm text-ink-secondary">
+                    <span className="font-medium text-ink-muted">
+                      {messages.kana.previewExampleLabel}:{" "}
+                    </span>
+                    <span className="jp-text font-semibold text-ink">
+                      {previewItem.example.word}
+                    </span>{" "}
+                    <span className="text-xs text-ink-muted">
+                      ({previewItem.example.reading} · {previewItem.example.romaji})
+                    </span>{" "}
+                    — <BilingualCopy content={previewItem.example.meaning} locale={locale} />
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPreviewItem(null)}
+              aria-label={messages.kana.previewClose}
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-canvas text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <Link
+              href={`/${locale}/kana/${previewItem.slug}`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-4 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+            >
+              {messages.kana.previewStrokeLink}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </aside>
+      ) : null}
     </div>
   );
 }

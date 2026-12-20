@@ -1,7 +1,16 @@
+import type { ChoukaiSlotItem } from "@/data/choukai-n5";
 import type { ContentBundle } from "@/lib/content/schema";
 import type { BilingualText } from "@/lib/i18n";
 
-export type SearchItemKind = "kana" | "kanji" | "vocab" | "grammar";
+export type SearchItemKind =
+  | "kana"
+  | "kanji"
+  | "vocab"
+  | "grammar"
+  | "unit"
+  | "dokkai"
+  | "choukai"
+  | "exam";
 
 export interface SearchIndexItem {
   id: string;
@@ -48,7 +57,10 @@ function uniqueKeywords(values: readonly (string | undefined)[]): string[] {
   return result;
 }
 
-export function buildSearchIndex(bundle: ContentBundle): SearchIndex {
+export function buildSearchIndex(
+  bundle: ContentBundle,
+  choukaiSlots: readonly ChoukaiSlotItem[] = [],
+): SearchIndex {
   const items: SearchIndexItem[] = [];
 
   for (const entry of bundle.kana) {
@@ -137,6 +149,96 @@ export function buildSearchIndex(bundle: ContentBundle): SearchIndex {
         entry.explanation.en,
         entry.notes?.id,
         entry.notes?.en,
+      ]),
+    });
+  }
+
+  for (const unit of bundle.units) {
+    items.push({
+      id: unit.id,
+      kind: "unit",
+      term: `Unit ${unit.order}`,
+      reading: unit.level,
+      meaning: unit.title,
+      meta: `${unit.level} · ${unit.estimatedMinutes}m`,
+      keywords: uniqueKeywords([
+        unit.slug,
+        unit.title.id,
+        unit.title.en,
+        unit.summary.id,
+        unit.summary.en,
+        `unit ${unit.order}`,
+      ]),
+    });
+  }
+
+  for (const entry of bundle.dokkai) {
+    const readingText = entry.segments.map((seg) => seg.surface).join("");
+    items.push({
+      id: entry.id,
+      kind: "dokkai",
+      term: "読解",
+      reading: entry.jlptLevel,
+      meaning: entry.title,
+      meta: entry.jlptLevel,
+      keywords: uniqueKeywords([
+        "dokkai",
+        "bacaan",
+        "reading",
+        entry.title.id,
+        entry.title.en,
+        entry.translation.id,
+        entry.translation.en,
+        readingText,
+      ]),
+    });
+  }
+
+  for (const slot of choukaiSlots) {
+    const transcriptSurface = slot.segments.map((seg) => seg.surface).join("");
+    items.push({
+      id: slot.id,
+      kind: "choukai",
+      term: "聴解",
+      reading: slot.jlptLevel,
+      meaning: slot.title,
+      meta: slot.jlptLevel,
+      keywords: uniqueKeywords([
+        "choukai",
+        "listening",
+        "dengar",
+        "mendengarkan",
+        slot.title.id,
+        slot.title.en,
+        slot.context.id,
+        slot.context.en,
+        slot.audio.transcript?.id,
+        slot.audio.transcript?.en,
+        transcriptSurface,
+      ]),
+    });
+  }
+
+  for (const pkg of bundle.examPackages) {
+    const typeLabel = pkg.examType.toUpperCase();
+    items.push({
+      id: pkg.id,
+      kind: "exam",
+      term: typeLabel,
+      reading: pkg.sector ?? "",
+      meaning: pkg.title,
+      meta: pkg.sector ? `${typeLabel} · ${pkg.sector}` : typeLabel,
+      keywords: uniqueKeywords([
+        pkg.examType,
+        pkg.sector,
+        "exam",
+        "ujian",
+        "simulasi",
+        "mock",
+        pkg.title.id,
+        pkg.title.en,
+        pkg.description.id,
+        pkg.description.en,
       ]),
     });
   }

@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useId, useMemo, useState } from "react";
+import { ArrowRight, Search, X } from "lucide-react";
 import type { VocabEntry } from "@/lib/content/schema";
 import { type BilingualText, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import type { LearningStatus } from "@/lib/storage";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { KanaRomajiText } from "./KanaRomajiText";
+
+export interface VocabUnitOption {
+  id: string;
+  order: number;
+  title: BilingualText;
+}
 
 export interface VocabSummaryItem {
   id: string;
@@ -19,11 +26,13 @@ export interface VocabSummaryItem {
   meaning: BilingualText;
   partOfSpeech: VocabEntry["partOfSpeech"];
   hasConjugation: boolean;
+  unitIds?: readonly string[];
 }
 
 interface VocabBrowserProps {
   locale: Locale;
   items: readonly VocabSummaryItem[];
+  units?: readonly VocabUnitOption[];
 }
 
 const FILTER_ORDER: readonly ("all" | VocabEntry["partOfSpeech"])[] = [
@@ -40,10 +49,17 @@ const FILTER_ORDER: readonly ("all" | VocabEntry["partOfSpeech"])[] = [
   "particle",
 ];
 
-export function VocabBrowser({ locale, items }: VocabBrowserProps) {
+export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
   const messages = getMessages(locale);
-  const { preferences } = useAppPreferences();
+  const { status: prefsStatus, snapshot, preferences } = useAppPreferences();
+  const searchInputId = useId();
+  const [query, setQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<"all" | VocabEntry["partOfSpeech"]>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | LearningStatus>("all");
+  const [unitFilter, setUnitFilter] = useState<string>("all");
+
+  const learningStates: Record<string, LearningStatus> =
+    prefsStatus === "ready" ? snapshot.learningStates : {};
 
   const countsByPos = useMemo(() => {
     const map = new Map<string, number>();
@@ -58,12 +74,162 @@ export function VocabBrowser({ locale, items }: VocabBrowserProps) {
   );
 
   const visibleItems = useMemo(() => {
-    if (activeFilter === "all") return items;
-    return items.filter((item) => item.partOfSpeech === activeFilter);
-  }, [activeFilter, items]);
+    const normalizedQuery = query.trim().toLowerCase().normalize("NFKC");
+    return items.filter((item) => {
+      if (activeFilter !== "all" && item.partOfSpeech !== activeFilter) {
+        return false;
+      }
+      if (unitFilter !== "all") {
+        if (!item.unitIds || !item.unitIds.includes(unitFilter)) {
+          return false;
+        }
+      }
+      if (statusFilter !== "all") {
+        const itemStatus: LearningStatus = learningStates[item.id] ?? "new";
+        if (itemStatus !== statusFilter) {
+          return false;
+        }
+      }
+      if (normalizedQuery) {
+        const haystack = [
+          item.word,
+          item.reading,
+          item.romaji,
+          item.meaning.id,
+          item.meaning.en ?? "",
+        ]
+          .join(" ")
+          .toLowerCase()
+          .normalize("NFKC");
+        if (!haystack.includes(normalizedQuery)) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [activeFilter, items, learningStates, query, statusFilter, unitFilter]);
+
+  function resetAllFilters() {
+    setQuery("");
+    setActiveFilter("all");
+    setStatusFilter("all");
+    setUnitFilter("all");
+  }
+
+  const statusFilters: readonly { value: "all" | LearningStatus; label: string }[] = [
+    { value: "all", label: messages.vocab.filterAll },
+    { value: "new", label: messages.learning.statusNew },
+    { value: "learning", label: messages.learning.statusLearning },
+    { value: "mastered", label: messages.learning.statusMastered },
+  ];
 
   return (
     <div className="space-y-6">
+      <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <div className="relative">
+          <label htmlFor={searchInputId} className="sr-only">
+            {messages.vocab.searchLabel}
+          </label>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted"
+            aria-hidden="true"
+          />
+          <input
+            id={searchInputId}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={messages.vocab.searchPlaceholder}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            className="min-h-11 w-full rounded-xl border border-border bg-canvas pr-12 pl-10 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+          />
+          {query.trim().length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={messages.vocab.clearSearch}
+              className="absolute top-1/2 right-1 inline-flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div
+            role="group"
+            aria-label={messages.vocab.statusFilterLabel}
+            className="flex flex-wrap items-center gap-2"
+          >
+            <span className="text-xs font-semibold text-ink-muted">
+              {messages.vocab.statusFilterLabel}:
+            </span>
+            {statusFilters.map((filter) => {
+              const selected = statusFilter === filter.value;
+              return (
+                <button
+                  key={filter.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setStatusFilter(filter.value)}
+                  className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors active:scale-[0.98] ${
+                    selected
+                      ? "border-accent bg-accent text-accent-ink"
+                      : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {units.length > 0 ? (
+            <div
+              role="group"
+              aria-label={messages.vocab.unitFilterLabel}
+              className="flex flex-wrap items-center gap-2"
+            >
+              <span className="text-xs font-semibold text-ink-muted">
+                {messages.vocab.unitFilterLabel}:
+              </span>
+              <button
+                type="button"
+                aria-pressed={unitFilter === "all"}
+                onClick={() => setUnitFilter("all")}
+                className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors active:scale-[0.98] ${
+                  unitFilter === "all"
+                    ? "border-accent bg-accent text-accent-ink"
+                    : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+                }`}
+              >
+                {messages.vocab.unitAll}
+              </button>
+              {units.map((unit) => {
+                const selected = unitFilter === unit.id;
+                return (
+                  <button
+                    key={unit.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setUnitFilter(unit.id)}
+                    className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors active:scale-[0.98] ${
+                      selected
+                        ? "border-accent bg-accent text-accent-ink"
+                        : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+                    }`}
+                  >
+                    Unit {unit.order}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
@@ -120,7 +286,7 @@ export function VocabBrowser({ locale, items }: VocabBrowserProps) {
           </p>
           <button
             type="button"
-            onClick={() => setActiveFilter("all")}
+            onClick={resetAllFilters}
             className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent-soft px-4 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-ink"
           >
             {messages.vocab.resetFilter}
@@ -130,6 +296,7 @@ export function VocabBrowser({ locale, items }: VocabBrowserProps) {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visibleItems.map((item) => {
             const hasSeparateReading = item.reading !== item.word;
+            const itemStatus: LearningStatus = learningStates[item.id] ?? "new";
 
             return (
               <Link
@@ -151,10 +318,25 @@ export function VocabBrowser({ locale, items }: VocabBrowserProps) {
                         item.word
                       )}
                     </span>
-                    <ArrowRight
-                      className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
-                      aria-hidden="true"
-                    />
+                    <div className="flex items-center gap-1.5">
+                      {prefsStatus === "ready" && itemStatus !== "new" ? (
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                            itemStatus === "mastered"
+                              ? "border-success/40 bg-success-soft text-success"
+                              : "border-accent/40 bg-accent-soft text-accent"
+                          }`}
+                        >
+                          {itemStatus === "mastered"
+                            ? messages.learning.statusMastered
+                            : messages.learning.statusLearning}
+                        </span>
+                      ) : null}
+                      <ArrowRight
+                        className="mt-1 h-4 w-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent"
+                        aria-hidden="true"
+                      />
+                    </div>
                   </div>
 
                   <KanaRomajiText

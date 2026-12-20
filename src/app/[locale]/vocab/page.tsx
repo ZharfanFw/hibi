@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { VocabBrowser, type VocabSummaryItem } from "@/components/VocabBrowser";
+import { VocabBrowser, type VocabSummaryItem, type VocabUnitOption } from "@/components/VocabBrowser";
 import { APP_CONFIG } from "@/config/app";
+import { N5_UNITS } from "@/data/units-n5";
 import { VOCAB_N5, getVocabSlug } from "@/data/vocab-n5";
 import { isConjugatablePartOfSpeech } from "@/lib/conjugation";
 import { isLocale } from "@/lib/i18n";
@@ -41,6 +42,22 @@ export default async function VocabIndexPage({
   }
   const messages = getMessages(locale);
 
+  const sortedUnits = [...N5_UNITS].sort((a, b) => a.order - b.order);
+  const unitOptions: VocabUnitOption[] = sortedUnits.map((unit) => ({
+    id: unit.id,
+    order: unit.order,
+    title: unit.title,
+  }));
+
+  const unitIdsByVocab = new Map<string, string[]>();
+  for (const unit of sortedUnits) {
+    for (const vocabId of unit.vocabIds) {
+      const existing = unitIdsByVocab.get(vocabId) ?? [];
+      existing.push(unit.id);
+      unitIdsByVocab.set(vocabId, existing);
+    }
+  }
+
   const summaryItems: VocabSummaryItem[] = VOCAB_N5.map((entry) => ({
     id: entry.id,
     slug: getVocabSlug(entry),
@@ -50,6 +67,7 @@ export default async function VocabIndexPage({
     meaning: entry.meaning,
     partOfSpeech: entry.partOfSpeech,
     hasConjugation: isConjugatablePartOfSpeech(entry.partOfSpeech),
+    unitIds: unitIdsByVocab.get(entry.id) ?? [],
   }));
 
   return (
@@ -76,7 +94,7 @@ export default async function VocabIndexPage({
         </div>
       </div>
 
-      <VocabBrowser locale={locale} items={summaryItems} />
+      <VocabBrowser locale={locale} items={summaryItems} units={unitOptions} />
     </div>
   );
 }

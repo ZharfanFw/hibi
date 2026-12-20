@@ -228,14 +228,22 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
     kanji: messages.search.kindKanji,
     vocab: messages.search.kindVocab,
     grammar: messages.search.kindGrammar,
+    unit: messages.search.kindUnit,
+    dokkai: messages.search.kindDokkai,
+    choukai: messages.search.kindChoukai,
+    exam: messages.search.kindExam,
   };
 
   const filters: readonly { value: FilterKind; label: string }[] = [
     { value: "all", label: messages.search.filterAll },
+    { value: "unit", label: messages.search.kindUnit },
     { value: "kana", label: messages.search.kindKana },
     { value: "kanji", label: messages.search.kindKanji },
     { value: "vocab", label: messages.search.kindVocab },
     { value: "grammar", label: messages.search.kindGrammar },
+    { value: "dokkai", label: messages.search.kindDokkai },
+    { value: "choukai", label: messages.search.kindChoukai },
+    { value: "exam", label: messages.search.kindExam },
   ];
 
   const hasQuery = query.trim().length > 0;
@@ -354,7 +362,7 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
                       setActiveIndex(0);
                       inputRef.current?.focus();
                     }}
-                    className={`inline-flex min-h-9 items-center rounded-full border px-3 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                       selected
                         ? "border-accent bg-accent-soft text-accent"
                         : "border-border bg-surface text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -428,7 +436,7 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
                     {messages.search.idleBody}
                   </p>
                   <div className="mt-2 flex flex-wrap justify-center gap-2">
-                    {["水", "mizu", "makan", "です"].map((sample) => (
+                    {["水", "mizu", "Unit 1", "JLPT", "です"].map((sample) => (
                       <button
                         key={sample}
                         type="button"
@@ -437,7 +445,7 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
                           setActiveIndex(0);
                           inputRef.current?.focus();
                         }}
-                        className="inline-flex min-h-9 items-center rounded-lg border border-border bg-canvas px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+                        className="inline-flex min-h-11 items-center rounded-lg border border-border bg-canvas px-3.5 text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
                       >
                         {sample}
                       </button>

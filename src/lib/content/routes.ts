@@ -16,5 +16,15 @@ export function resolveContentHref(refId: string, locale: Locale): string | null
   if (refId.startsWith("dokkai-n5-")) {
     return `/${locale}/dokkai/${refId.slice("dokkai-n5-".length)}`;
   }
+  if (refId.startsWith("choukai-")) {
+    return `/${locale}/choukai`;
+  }
+  if (refId.startsWith("exam-")) {
+    return `/${locale}/exams/${refId.slice("exam-".length)}`;
+  }
+  const unitMatch = refId.match(/^n[1-5]-u\d+-(.+)$/);
+  if (unitMatch) {
+    return `/${locale}/learn/${unitMatch[1]}`;
+  }
   return null;
 }

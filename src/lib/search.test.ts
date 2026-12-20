@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import type { ChoukaiSlotItem } from "@/data/choukai-n5";
+import { resolveContentHref } from "@/lib/content/routes";
 import type { ContentBundle } from "@/lib/content/schema";
 import { buildSearchIndex, searchIndex } from "./search";
 
@@ -171,15 +173,124 @@ function makeBundle(): ContentBundle {
         sourceType: "original",
       },
     ],
-    dokkai: [],
-    units: [],
-    examPackages: [],
+    dokkai: [
+      {
+        id: "dokkai-n5-asa-seikatsu",
+        title: { id: "Pagi di Rumah", en: "Morning at Home" },
+        segments: [{ surface: "朝", reading: "あさ", romaji: "asa" }],
+        translation: {
+          id: "Saya bangun pagi setiap hari.",
+          en: "I wake up early every morning.",
+        },
+        questions: [
+          {
+            id: "dokkai-n5-asa-seikatsu-q1",
+            type: "reading",
+            prompt: { id: "Kapan bangun?", en: "When wake up?" },
+            options: [{ id: "a", label: { id: "Pagi", en: "Morning" } }],
+            answerOptionId: "a",
+            explanation: { id: "Dijelaskan di teks.", en: "Stated in text." },
+          },
+        ],
+        jlptLevel: "N5",
+        sourceType: "original",
+      },
+    ],
+    units: [
+      {
+        id: "n5-u01-perkenalan-harian",
+        slug: "perkenalan-harian",
+        order: 1,
+        level: "N5",
+        title: {
+          id: "Perkenalan & Rutinitas Pagi",
+          en: "Introductions & Morning Routine",
+        },
+        summary: {
+          id: "Sapaan dan kebiasaan pagi sederhana.",
+          en: "Greetings and simple morning habits.",
+        },
+        estimatedMinutes: 18,
+        kanjiIds: ["kanji-n5-nichi"],
+        vocabIds: ["vocab-n5-mizu"],
+        grammarIds: ["grammar-n5-desu"],
+        dokkaiIds: ["dokkai-n5-asa-seikatsu"],
+        miniCheck: [
+          {
+            id: "n5-u01-mini-q1",
+            type: "vocab",
+            prompt: { id: "Apa arti mizu?", en: "What does mizu mean?" },
+            options: [{ id: "a", label: { id: "Air", en: "Water" } }],
+            answerOptionId: "a",
+            explanation: { id: "Air.", en: "Water." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ],
+    examPackages: [
+      {
+        id: "exam-jlpt-n5-mini",
+        examType: "jlpt",
+        title: { id: "Simulasi Mini JLPT N5", en: "JLPT N5 Mini Mock" },
+        description: {
+          id: "Latihan ujian JLPT N5 ringkas.",
+          en: "Short JLPT N5 mock exam.",
+        },
+        scaleMax: 180,
+        passingScore: 80,
+        lockSectionBackNavigation: true,
+        sections: [
+          {
+            id: "exam-jlpt-n5-mini-sec-1",
+            title: { id: "Kosakata", en: "Vocabulary" },
+            kind: "vocab-kanji",
+            timeLimitSec: 300,
+            allowFlag: true,
+            questions: [
+              {
+                id: "exam-jlpt-n5-mini-q1",
+                type: "vocab",
+                prompt: { id: "Soal 1", en: "Question 1" },
+                options: [{ id: "a", label: { id: "A", en: "A" } }],
+                answerOptionId: "a",
+                explanation: { id: "Penjelasan", en: "Explanation" },
+              },
+            ],
+          },
+        ],
+        sourceType: "original",
+      },
+    ],
   };
 }
 
+function makeChoukaiSlots(): readonly ChoukaiSlotItem[] {
+  return [
+    {
+      id: "choukai-n5-greeting",
+      title: { id: "Sapaan Pagi di Kelas", en: "Morning Greeting in Class" },
+      context: {
+        id: "Percakapan singkat antara pelajar dan guru.",
+        en: "Short greeting between a student and teacher.",
+      },
+      jlptLevel: "N5",
+      segments: [{ surface: "先生", reading: "せんせい", romaji: "sensei" }],
+      audio: {
+        durationSec: 12,
+        transcript: {
+          id: "Guru, selamat pagi.",
+          en: "Teacher, good morning.",
+        },
+      },
+      sourceType: "original",
+    },
+  ];
+}
+
 describe("search index and matcher", () => {
-  it("builds serializable index entries for kana, kanji, vocab, and grammar", () => {
-    const index = buildSearchIndex(makeBundle());
+  it("builds serializable index entries for all content kinds including unit, dokkai, choukai, and exam", () => {
+    const index = buildSearchIndex(makeBundle(), makeChoukaiSlots());
     expect(index.version).toBe(1);
     expect(index.items.map((item) => item.id)).toEqual([
       "kana-h-a",
@@ -191,7 +302,33 @@ describe("search index and matcher", () => {
       "vocab-n5-mizuumi",
       "grammar-n5-desu",
       "grammar-n5-wo",
+      "n5-u01-perkenalan-harian",
+      "dokkai-n5-asa-seikatsu",
+      "choukai-n5-greeting",
+      "exam-jlpt-n5-mini",
     ]);
+  });
+
+  it("matches unit, dokkai, choukai, and exam packages by id/en titles and resolves locale routes", () => {
+    const index = buildSearchIndex(makeBundle(), makeChoukaiSlots());
+
+    const unitResults = searchIndex(index, "Rutinitas Pagi", { kind: "unit" });
+    expect(unitResults.map((r) => r.id)).toEqual(["n5-u01-perkenalan-harian"]);
+    expect(resolveContentHref(unitResults[0].id, "id")).toBe("/id/learn/perkenalan-harian");
+    expect(resolveContentHref(unitResults[0].id, "en")).toBe("/en/learn/perkenalan-harian");
+
+    const dokkaiResults = searchIndex(index, "Morning at Home", { kind: "dokkai" });
+    expect(dokkaiResults.map((r) => r.id)).toEqual(["dokkai-n5-asa-seikatsu"]);
+    expect(resolveContentHref(dokkaiResults[0].id, "id")).toBe("/id/dokkai/asa-seikatsu");
+
+    const choukaiResults = searchIndex(index, "Sapaan Pagi di Kelas", { kind: "choukai" });
+    expect(choukaiResults.map((r) => r.id)).toEqual(["choukai-n5-greeting"]);
+    expect(resolveContentHref(choukaiResults[0].id, "en")).toBe("/en/choukai");
+
+    const examResults = searchIndex(index, "JLPT N5 Mini Mock", { kind: "exam" });
+    expect(examResults.map((r) => r.id)).toEqual(["exam-jlpt-n5-mini"]);
+    expect(resolveContentHref(examResults[0].id, "id")).toBe("/id/exams/jlpt-n5-mini");
+    expect(resolveContentHref(examResults[0].id, "en")).toBe("/en/exams/jlpt-n5-mini");
   });
 
   it("matches by kanji character and ranks exact match above partial matches", () => {

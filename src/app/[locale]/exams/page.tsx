@@ -189,7 +189,7 @@ export default async function ExamsHubPage({
               {sector.status === "available" && sector.examSlug ? (
                 <Link
                   href={`/${locale}/exams/${sector.examSlug}`}
-                  className="mt-3 inline-flex min-h-10 items-center gap-1 text-xs font-semibold text-accent hover:text-accent-hover"
+                  className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-accent hover:text-accent-hover"
                 >
                   {messages.openExam}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { KanaChartBrowser, type KanaChartItem } from "@/components/KanaChartBrowser";
 import { APP_CONFIG } from "@/config/app";
 import { HIRAGANA_LIST, KATAKANA_LIST, getKanaSlug } from "@/data/kana";
-import type { KanaEntry } from "@/lib/content/schema";
+import type { KanaEntry, KanaScript } from "@/lib/content/schema";
 import { isLocale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
@@ -16,6 +16,14 @@ function toChartItems(entries: readonly KanaEntry[]): KanaChartItem[] {
     category: entry.category,
     row: entry.row,
     col: entry.col,
+    example: entry.examples[0]
+      ? {
+          word: entry.examples[0].word,
+          reading: entry.examples[0].reading,
+          romaji: entry.examples[0].romaji,
+          meaning: entry.examples[0].meaning,
+        }
+      : undefined,
   }));
 }
 
@@ -42,13 +50,21 @@ export async function generateMetadata({
 
 export default async function KanaChartPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ script?: string | string[] }>;
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) {
     notFound();
   }
+  const resolvedSearchParams = await searchParams;
+  const scriptParam = Array.isArray(resolvedSearchParams.script)
+    ? resolvedSearchParams.script[0]
+    : resolvedSearchParams.script;
+  const initialScript: KanaScript =
+    scriptParam === "katakana" ? "katakana" : "hiragana";
   const messages = getMessages(locale);
 
   return (
@@ -67,6 +83,7 @@ export default async function KanaChartPage({
 
       <KanaChartBrowser
         locale={locale}
+        initialScript={initialScript}
         hiragana={toChartItems(HIRAGANA_LIST)}
         katakana={toChartItems(KATAKANA_LIST)}
       />

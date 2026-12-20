@@ -167,6 +167,12 @@ export interface UiMessages {
     attributionPrefix: string;
     attributionLinkText: string;
     attributionSuffix: string;
+    previewTitle: string;
+    previewReadingLabel: string;
+    previewExampleLabel: string;
+    previewStrokeLink: string;
+    previewClose: string;
+    masteryLegendLabel: string;
   };
   n5: {
     eyebrow: string;
@@ -345,6 +351,12 @@ export interface UiMessages {
     countLabel: string;
     filterLabel: string;
     filterAll: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    clearSearch: string;
+    statusFilterLabel: string;
+    unitFilterLabel: string;
+    unitAll: string;
     emptyFilter: string;
     resetFilter: string;
     meaningLabel: string;
@@ -405,6 +417,10 @@ export interface UiMessages {
     kindKanji: string;
     kindVocab: string;
     kindGrammar: string;
+    kindUnit: string;
+    kindDokkai: string;
+    kindChoukai: string;
+    kindExam: string;
     loadingTitle: string;
     loadingBody: string;
     errorTitle: string;
@@ -932,6 +948,12 @@ const ID_MESSAGES: UiMessages = {
     attributionPrefix: "Data urutan goresan SVG berasal dari pihak ketiga:",
     attributionLinkText: "KanjiVG (CC BY-SA 3.0)",
     attributionSuffix: "— terpisah dari penjelasan dan contoh orisinal Hibi.",
+    previewTitle: "Pratinjau cepat",
+    previewReadingLabel: "Bacaan",
+    previewExampleLabel: "Contoh",
+    previewStrokeLink: "Lihat urutan goresan",
+    previewClose: "Tutup pratinjau",
+    masteryLegendLabel: "Status penguasaan",
   },
   n5: {
     eyebrow: "Kurikulum JLPT N5",
@@ -1126,8 +1148,14 @@ const ID_MESSAGES: UiMessages = {
     countLabel: "kosakata terverifikasi",
     filterLabel: "Saring berdasarkan kelas kata",
     filterAll: "Semua",
-    emptyFilter: "Tidak ada kosakata pada kategori kelas kata ini.",
-    resetFilter: "Tampilkan semua",
+    searchLabel: "Cari kosakata",
+    searchPlaceholder: "Cari kata Jepang, kana, romaji, atau arti…",
+    clearSearch: "Hapus pencarian",
+    statusFilterLabel: "Status belajar",
+    unitFilterLabel: "Filter Unit",
+    unitAll: "Semua Unit",
+    emptyFilter: "Tidak ada kosakata yang cocok dengan pencarian atau filter ini.",
+    resetFilter: "Reset filter",
     meaningLabel: "Arti",
     exampleLabel: "Contoh kalimat",
     conjugationTitle: "Tabel Konjugasi Otomatis",
@@ -1181,7 +1209,7 @@ const ID_MESSAGES: UiMessages = {
     triggerAriaLabel: "Buka pencarian global (Ctrl+K)",
     dialogTitle: "Pencarian materi Jepang",
     inputLabel: "Kata kunci pencarian",
-    placeholder: "Cari kanji, kana, romaji, arti ID/EN, atau bunpou…",
+    placeholder: "Cari kanji, kana, romaji, arti ID/EN, unit, bacaan, atau ujian…",
     clearQuery: "Hapus kata kunci",
     closeLabel: "Tutup pencarian",
     filterGroupLabel: "Filter kategori pencarian",
@@ -1190,6 +1218,10 @@ const ID_MESSAGES: UiMessages = {
     kindKanji: "Kanji",
     kindVocab: "Kosakata",
     kindGrammar: "Bunpou",
+    kindUnit: "Unit",
+    kindDokkai: "Dokkai",
+    kindChoukai: "Choukai",
+    kindExam: "Ujian",
     loadingTitle: "Memuat indeks pencarian…",
     loadingBody: "Diunduh sekali saat pencarian dibuka agar halaman awal tetap ringan.",
     errorTitle: "Gagal memuat indeks pencarian",
@@ -1760,6 +1792,12 @@ const EN_MESSAGES: UiMessages = {
     attributionPrefix: "Stroke-order SVG data is third-party:",
     attributionLinkText: "KanjiVG (CC BY-SA 3.0)",
     attributionSuffix: "— kept separate from original Hibi explanations and examples.",
+    previewTitle: "Quick preview",
+    previewReadingLabel: "Reading",
+    previewExampleLabel: "Example",
+    previewStrokeLink: "Open stroke order",
+    previewClose: "Close preview",
+    masteryLegendLabel: "Mastery status",
   },
   n5: {
     eyebrow: "JLPT N5 Curriculum",
@@ -1954,8 +1992,14 @@ const EN_MESSAGES: UiMessages = {
     countLabel: "verified words",
     filterLabel: "Filter by part of speech",
     filterAll: "All",
-    emptyFilter: "No vocabulary entries match this part of speech.",
-    resetFilter: "Show all",
+    searchLabel: "Search vocabulary",
+    searchPlaceholder: "Search Japanese word, kana, romaji, or meaning…",
+    clearSearch: "Clear search",
+    statusFilterLabel: "Study status",
+    unitFilterLabel: "Filter by Unit",
+    unitAll: "All Units",
+    emptyFilter: "No vocabulary entries match this search or filter.",
+    resetFilter: "Reset filters",
     meaningLabel: "Meaning",
     exampleLabel: "Example sentence",
     conjugationTitle: "Automatic Conjugation Table",
@@ -2009,7 +2053,7 @@ const EN_MESSAGES: UiMessages = {
     triggerAriaLabel: "Open global search (Ctrl+K)",
     dialogTitle: "Search Japanese study material",
     inputLabel: "Search query",
-    placeholder: "Search kanji, kana, romaji, ID/EN meaning, or bunpou…",
+    placeholder: "Search kanji, kana, romaji, ID/EN meaning, unit, reading, or exam…",
     clearQuery: "Clear query",
     closeLabel: "Close search",
     filterGroupLabel: "Search category filters",
@@ -2018,6 +2062,10 @@ const EN_MESSAGES: UiMessages = {
     kindKanji: "Kanji",
     kindVocab: "Vocab",
     kindGrammar: "Bunpou",
+    kindUnit: "Unit",
+    kindDokkai: "Dokkai",
+    kindChoukai: "Choukai",
+    kindExam: "Exam",
     loadingTitle: "Loading search index…",
     loadingBody: "Downloaded once on demand to keep the initial page load lightweight.",
     errorTitle: "Could not load search index",

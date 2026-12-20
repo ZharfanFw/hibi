@@ -52,9 +52,10 @@ registerHooks({
 });
 
 const { CONTENT_BUNDLE } = await import("@/data/bundle");
+const { CHOUKAI_SLOTS_N5 } = await import("@/data/choukai-n5");
 const { buildSearchIndex } = await import("@/lib/search");
 
-const index = buildSearchIndex(CONTENT_BUNDLE);
+const index = buildSearchIndex(CONTENT_BUNDLE, CHOUKAI_SLOTS_N5);
 mkdirSync(path.dirname(outputPath), { recursive: true });
 const json = JSON.stringify(index);
 writeFileSync(outputPath, json, "utf8");
