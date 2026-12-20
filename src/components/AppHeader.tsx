@@ -88,7 +88,11 @@ export function AppHeader({ locale }: AppHeaderProps) {
     {
       href: `/${locale}/progress`,
       label: messages.nav.progress,
-      matches: [`/${locale}/progress`, `/${locale}/review`],
+      matches: [
+        `/${locale}/progress`,
+        `/${locale}/review`,
+        `/${locale}/wrong-answers`,
+      ],
     },
     { href: `/${locale}#roadmap`, label: messages.nav.roadmap, matches: [] },
     { href: `/${locale}/licenses`, label: messages.nav.licenses, matches: [`/${locale}/licenses`] },

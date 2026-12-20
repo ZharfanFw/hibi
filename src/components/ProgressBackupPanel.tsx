@@ -205,13 +205,26 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
             </span>{" "}
             {messages.progress.dueTodayBadge}
           </p>
-          <Link
-            href={`/${locale}/review`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
-          >
-            {messages.progress.openReview}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/${locale}/wrong-answers`}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+            >
+              {messages.wrongBank.openBankLink}
+              {wrongCount > 0 ? (
+                <span className="tabular-nums rounded bg-danger-soft px-1.5 py-0.5 text-xs font-semibold text-danger">
+                  {wrongCount}
+                </span>
+              ) : null}
+            </Link>
+            <Link
+              href={`/${locale}/review`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+            >
+              {messages.progress.openReview}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 

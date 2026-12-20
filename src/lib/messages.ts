@@ -490,6 +490,52 @@ export interface UiMessages {
     historyModePractice: string;
     historyModeExam: string;
   };
+  wrongBank: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    filterGroupLabel: string;
+    filterAll: string;
+    filterDokkai: string;
+    filterJlpt: string;
+    filterJft: string;
+    filterSsw: string;
+    startDrill: string;
+    practiceOne: string;
+    removeItem: string;
+    removeSuccess: string;
+    saveError: string;
+    wrongCountPrefix: string;
+    wrongCountSuffix: string;
+    lastWrongLabel: string;
+    openSource: string;
+    missingQuestionTitle: string;
+    missingQuestionBody: string;
+    emptyTitle: string;
+    emptyBody: string;
+    emptyActionDokkai: string;
+    emptyActionExams: string;
+    filteredEmptyTitle: string;
+    filteredEmptyBody: string;
+    showAllFilter: string;
+    drillTitle: string;
+    drillProgress: string;
+    drillKeyboardHint: string;
+    drillExit: string;
+    drillCorrectLabel: string;
+    drillIncorrectLabel: string;
+    drillClearedBadge: string;
+    drillKeptBadge: string;
+    drillExplanationLabel: string;
+    drillNext: string;
+    drillFinish: string;
+    drillCompleteTitle: string;
+    drillCompleteBody: string;
+    drillClearedCount: string;
+    drillRemainingCount: string;
+    drillBackToBank: string;
+    openBankLink: string;
+  };
   footer: {
     disclaimer: string;
     licenseLink: string;
@@ -1031,6 +1077,57 @@ const ID_MESSAGES: UiMessages = {
     historyModePractice: "Latihan",
     historyModeExam: "Ujian",
   },
+  wrongBank: {
+    eyebrow: "Latihan Ulang Terarah",
+    title: "Bank Soal Salah",
+    subtitle:
+      "Seluruh kesalahan dari kuis dokkai dan simulasi ujian (JLPT N5, JFT-Basic, dan SSW) terkumpul otomatis di sini. Jawab benar dalam latihan ulang untuk mengeluarkannya dari antrean aktif.",
+    filterGroupLabel: "Filter sumber soal",
+    filterAll: "Semua",
+    filterDokkai: "Dokkai",
+    filterJlpt: "JLPT",
+    filterJft: "JFT-Basic",
+    filterSsw: "SSW",
+    startDrill: "Mulai Latihan Ulang",
+    practiceOne: "Latih",
+    removeItem: "Hapus",
+    removeSuccess: "Soal dihapus dari Bank Soal Salah.",
+    saveError: "Gagal menyimpan perubahan ke penyimpanan lokal.",
+    wrongCountPrefix: "Salah",
+    wrongCountSuffix: "×",
+    lastWrongLabel: "Terakhir salah",
+    openSource: "Buka materi",
+    missingQuestionTitle: "Data soal tidak ditemukan di katalog saat ini",
+    missingQuestionBody:
+      "Soal ini mungkin telah berubah atau dihapus dari paket materi. Anda tetap dapat menghapusnya secara manual dari antrean.",
+    emptyTitle: "Antrean kosong — belum ada soal yang perlu diulang",
+    emptyBody:
+      "Setiap kali Anda menjawab salah pada kuis dokkai atau simulasi ujian, soal tersebut akan otomatis masuk ke sini agar mudah dilatih kembali.",
+    emptyActionDokkai: "Latihan Dokkai",
+    emptyActionExams: "Buka Simulasi Ujian",
+    filteredEmptyTitle: "Tidak ada soal salah untuk sumber ini",
+    filteredEmptyBody:
+      "Tidak ditemukan soal aktif pada filter yang dipilih. Coba pilih filter sumber lain atau tampilkan semua.",
+    showAllFilter: "Tampilkan Semua",
+    drillTitle: "Sesi Latihan Ulang Terarah",
+    drillProgress: "Soal",
+    drillKeyboardHint: "Shortcut keyboard: tekan 1–4 untuk memilih jawaban.",
+    drillExit: "Kembali ke daftar",
+    drillCorrectLabel: "Benar!",
+    drillIncorrectLabel: "Belum tepat",
+    drillClearedBadge: "Selesai · keluar dari antrean aktif",
+    drillKeptBadge: "Tetap di antrean aktif · penghitung kesalahan bertambah",
+    drillExplanationLabel: "Pembahasan",
+    drillNext: "Soal Berikutnya",
+    drillFinish: "Selesaikan Sesi",
+    drillCompleteTitle: "Sesi latihan ulang selesai",
+    drillCompleteBody:
+      "Progres Anda langsung tersimpan secara lokal di perangkat ini.",
+    drillClearedCount: "Berhasil dibersihkan",
+    drillRemainingCount: "Masih di antrean aktif",
+    drillBackToBank: "Kembali ke Bank Soal Salah",
+    openBankLink: "Bank Soal Salah",
+  },
   footer: {
     disclaimer:
       "Seluruh simulasi JLPT, JFT-Basic, dan SSW merupakan soal latihan orisinal dengan skor estimasi lokal, bukan materi atau skor resmi.",
@@ -1571,6 +1668,57 @@ const EN_MESSAGES: UiMessages = {
       "No mock exam attempts recorded yet. Start a JLPT N5, JFT-Basic, or SSW mini set above to save your first attempt.",
     historyModePractice: "Practice",
     historyModeExam: "Exam",
+  },
+  wrongBank: {
+    eyebrow: "Targeted Retry Practice",
+    title: "Wrong Answer Bank",
+    subtitle:
+      "Mistakes from dokkai quizzes and mock exams (JLPT N5, JFT-Basic, and SSW) are automatically collected here. Answer a question correctly in retry mode to clear it from your active queue.",
+    filterGroupLabel: "Filter by source",
+    filterAll: "All",
+    filterDokkai: "Dokkai",
+    filterJlpt: "JLPT",
+    filterJft: "JFT-Basic",
+    filterSsw: "SSW",
+    startDrill: "Start Retry Drill",
+    practiceOne: "Practice",
+    removeItem: "Remove",
+    removeSuccess: "Question removed from Wrong Answer Bank.",
+    saveError: "Failed to save changes to local storage.",
+    wrongCountPrefix: "Missed",
+    wrongCountSuffix: "×",
+    lastWrongLabel: "Last missed",
+    openSource: "Open source",
+    missingQuestionTitle: "Question data not found in current catalog",
+    missingQuestionBody:
+      "This item may have changed or been removed from the content bundle. You can still remove it manually from the queue.",
+    emptyTitle: "All clear — no active mistakes to retry",
+    emptyBody:
+      "Whenever you miss a question in a dokkai quiz or mock exam, it is automatically added here for focused review.",
+    emptyActionDokkai: "Practice Dokkai",
+    emptyActionExams: "Open Mock Exams",
+    filteredEmptyTitle: "No active mistakes for this source",
+    filteredEmptyBody:
+      "There are no unresolved questions under the selected filter. Switch filters or view all sources.",
+    showAllFilter: "Show All",
+    drillTitle: "Targeted Retry Drill",
+    drillProgress: "Question",
+    drillKeyboardHint: "Keyboard shortcuts: press 1–4 to choose an answer.",
+    drillExit: "Back to list",
+    drillCorrectLabel: "Correct!",
+    drillIncorrectLabel: "Not quite",
+    drillClearedBadge: "Cleared from active queue",
+    drillKeptBadge: "Kept in queue · mistake count incremented",
+    drillExplanationLabel: "Explanation",
+    drillNext: "Next Question",
+    drillFinish: "Finish Session",
+    drillCompleteTitle: "Retry session complete",
+    drillCompleteBody:
+      "Your updates have been saved locally on this device.",
+    drillClearedCount: "Cleared this session",
+    drillRemainingCount: "Still in active queue",
+    drillBackToBank: "Back to Wrong Answer Bank",
+    openBankLink: "Wrong Answer Bank",
   },
   footer: {
     disclaimer:

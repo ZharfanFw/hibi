@@ -78,6 +78,17 @@ export function LocalProgressCard({ locale }: { locale: Locale }) {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
+            href={`/${locale}/wrong-answers`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+          >
+            {messages.wrongBank.openBankLink}
+            {wrongCount > 0 ? (
+              <span className="tabular-nums rounded bg-danger-soft px-1.5 py-0.5 text-[11px] font-semibold text-danger">
+                {wrongCount}
+              </span>
+            ) : null}
+          </Link>
+          <Link
             href={`/${locale}/review`}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-3.5 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
           >

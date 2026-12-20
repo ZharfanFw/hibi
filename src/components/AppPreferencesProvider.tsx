@@ -16,6 +16,10 @@ import {
 } from "@/lib/backup";
 import { applyExamAttempt } from "@/lib/exam-engine";
 import {
+  removeWrongAnswer as removeWrongAnswerEntry,
+  resolveWrongAnswer as resolveWrongAnswerEntry,
+} from "@/lib/wrong-answer-bank";
+import {
   applyLearningStatus,
   applySrsReview,
   toggleBookmarkItem,
@@ -55,6 +59,8 @@ interface AppPreferencesContextValue {
     mode: ImportMode,
   ) => boolean;
   recordWrongAnswer: (questionId: string, source: WrongAnswerSource) => boolean;
+  resolveWrongAnswer: (questionId: string) => boolean;
+  removeWrongAnswer: (questionId: string) => boolean;
   recordExamAttempt: (
     summary: ExamAttemptSummary,
     wrongQuestionIds: readonly string[],
@@ -266,6 +272,26 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistSnapshot],
   );
 
+  const resolveWrongAnswer = useCallback(
+    (questionId: string): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = resolveWrongAnswerEntry(snapshotRef.current, questionId);
+      if (next === snapshotRef.current) return true;
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
+  const removeWrongAnswer = useCallback(
+    (questionId: string): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const next = removeWrongAnswerEntry(snapshotRef.current, questionId);
+      if (next === snapshotRef.current) return true;
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
   const recordExamAttempt = useCallback(
     (
       summary: ExamAttemptSummary,
@@ -320,6 +346,8 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       submitSrsReview,
       importProgressSnapshot,
       recordWrongAnswer,
+      resolveWrongAnswer,
+      removeWrongAnswer,
       recordExamAttempt,
       retryLoad,
       resetLocalData,
@@ -330,6 +358,8 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       importProgressSnapshot,
       recordExamAttempt,
       recordWrongAnswer,
+      removeWrongAnswer,
+      resolveWrongAnswer,
       resetLocalData,
       retryLoad,
       setLearningStatus,
