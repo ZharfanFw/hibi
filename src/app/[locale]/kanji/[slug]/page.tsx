@@ -105,13 +105,13 @@ export default async function KanjiDetailPage({
 
         <div className="space-y-5 lg:col-span-6">
           <LearningStatusControls itemId={entry.id} locale={locale} />
-          <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-5 border-b border-border pb-5">
               <h1 className="jp-text text-7xl font-medium leading-none text-ink">
                 {entry.char}
               </h1>
               <div className="space-y-1">
-                <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                <p className="text-xs font-medium text-ink-muted">
                   {messages.kanji.meaningLabel}
                 </p>
                 <p className="text-xl font-semibold text-ink">
@@ -126,8 +126,8 @@ export default async function KanjiDetailPage({
             </div>
 
             <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border bg-canvas/70 p-4">
-                <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+              <div className="rounded-lg bg-elevated/45 p-4">
+                <dt className="text-xs font-medium text-ink-muted">
                   {messages.kanji.onyomiLabel}
                 </dt>
                 <dd className="jp-text mt-1 text-lg font-medium text-ink">
@@ -135,8 +135,8 @@ export default async function KanjiDetailPage({
                 </dd>
               </div>
 
-              <div className="rounded-xl border border-border bg-canvas/70 p-4">
-                <dt className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+              <div className="rounded-lg bg-elevated/45 p-4">
+                <dt className="text-xs font-medium text-ink-muted">
                   {messages.kanji.kunyomiLabel}
                 </dt>
                 <dd className="jp-text mt-1 text-lg font-medium text-ink">
@@ -146,7 +146,7 @@ export default async function KanjiDetailPage({
             </dl>
 
             <div className="mt-5">
-              <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+              <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                 <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 {messages.kanji.examplesLabel}
               </h2>
@@ -188,12 +188,12 @@ export default async function KanjiDetailPage({
                       {href ? (
                         <Link
                           href={href}
-                          className="block rounded-xl border border-border bg-canvas/70 p-4 transition-colors hover:border-accent/50 hover:bg-accent-soft/40"
+                          className="block rounded-lg bg-elevated/45 p-4 transition-colors hover:bg-accent-soft/45"
                         >
                           {content}
                         </Link>
                       ) : (
-                        <div className="rounded-xl border border-border bg-canvas/70 p-4">
+                        <div className="rounded-lg bg-elevated/45 p-4">
                           {content}
                         </div>
                       )}

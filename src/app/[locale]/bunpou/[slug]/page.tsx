@@ -94,9 +94,9 @@ export default async function BunpouDetailPage({
 
       <LearningStatusControls itemId={entry.id} locale={locale} />
 
-      <article className="space-y-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <article className="space-y-6 rounded-xl border border-border bg-surface p-5 sm:p-6">
         <header className="space-y-2 border-b border-border pb-5">
-          <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          <p className="text-xs font-medium text-ink-muted">
             {messages.bunpou.patternLabel}
           </p>
           <p className="jp-text text-3xl font-semibold tracking-tight text-accent sm:text-4xl">
@@ -109,7 +109,7 @@ export default async function BunpouDetailPage({
         </header>
 
         <section className="space-y-2">
-          <h2 className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          <h2 className="text-xs font-medium text-ink-muted">
             {messages.bunpou.explanationLabel}
           </h2>
           <p className="text-base leading-relaxed text-ink">
@@ -118,8 +118,8 @@ export default async function BunpouDetailPage({
         </section>
 
         {entry.notes ? (
-          <section className="rounded-xl border border-accent/25 bg-accent-soft/45 p-4">
-            <h2 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-accent uppercase">
+          <section className="rounded-lg bg-accent-soft/45 p-4">
+            <h2 className="flex items-center gap-1.5 text-xs font-medium text-accent">
               <Info className="h-3.5 w-3.5" aria-hidden="true" />
               {messages.bunpou.notesLabel}
             </h2>
@@ -131,7 +131,7 @@ export default async function BunpouDetailPage({
 
         <section className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+            <h2 className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
               <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               {messages.bunpou.examplesLabel}
             </h2>
@@ -142,7 +142,7 @@ export default async function BunpouDetailPage({
             {entry.examples.map((example, idx) => (
               <li
                 key={`${entry.id}-ex-${idx}`}
-                className="rounded-xl border border-border bg-canvas/70 p-4 sm:p-5"
+                className="rounded-lg bg-elevated/45 p-4 sm:p-5"
               >
                 <AnnotatedText
                   segments={example.segments}

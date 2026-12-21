@@ -92,9 +92,9 @@ export default async function DokkaiDetailPage({
         </div>
       </div>
 
-      <article className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <article className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
         <header className="space-y-1.5 border-b border-border pb-4">
-          <p className="text-xs font-semibold tracking-wide text-accent uppercase">
+          <p className="text-xs font-medium text-accent">
             {messages.dokkai.passageLabel}
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -108,12 +108,12 @@ export default async function DokkaiDetailPage({
             <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>{messages.dokkai.popoverHint}</span>
           </div>
-          <div className="rounded-xl border border-border bg-canvas/70 p-5 sm:p-6">
+          <div className="rounded-lg bg-elevated/45 p-5 sm:p-6">
             <AnnotatedText
               segments={entry.segments}
               crossLinks={crossLinks}
               locale={locale}
-              textClassName="jp-text text-xl font-medium tracking-wide text-ink sm:text-2xl"
+              textClassName="jp-text text-xl font-medium text-ink sm:text-2xl"
               romajiClassName="mt-4 border-t border-border pt-3 text-sm leading-relaxed text-ink-secondary"
             />
           </div>

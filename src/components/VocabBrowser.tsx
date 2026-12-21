@@ -125,7 +125,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <div className="space-y-4 rounded-xl border border-border bg-surface p-4 sm:p-5">
         <div className="relative">
           <label htmlFor={searchInputId} className="sr-only">
             {messages.vocab.searchLabel}

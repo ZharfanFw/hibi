@@ -101,21 +101,18 @@ export default async function N5HubPage({
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+        <p className="text-xs font-medium text-accent">
           {messages.n5.eyebrow}
         </p>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {messages.n5.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="tabular-nums rounded-full border border-success/30 bg-success-soft px-3 py-1 text-xs font-semibold text-success">
-              {totalCount} {messages.n5.verifiedSummary}
-            </span>
-            <span className="tabular-nums rounded-full border border-warning/30 bg-warning-soft px-3 py-1 text-xs font-semibold text-warning">
-              {choukaiSlotCount} {messages.n5.pendingChoukaiSummary}
-            </span>
-          </div>
+          <p className="tabular-nums text-xs font-medium text-ink-secondary">
+            <span className="text-success">{totalCount} {messages.n5.verifiedSummary}</span>
+            <span className="mx-1.5 text-ink-muted" aria-hidden="true">·</span>
+            <span className="text-warning">{choukaiSlotCount} {messages.n5.pendingChoukaiSummary}</span>
+          </p>
         </div>
         <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
           {messages.n5.subtitle}
@@ -128,14 +125,14 @@ export default async function N5HubPage({
           return (
             <article
               key={card.id}
-              className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-border-strong"
+              className="flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-6 transition-colors hover:border-border-strong"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-accent">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <span className="tabular-nums rounded-full border border-border bg-elevated px-2.5 py-0.5 text-xs font-semibold text-ink-secondary">
+                  <span className="tabular-nums text-xs font-medium text-ink-muted">
                     {card.count} {messages.n5.itemCountUnit}
                   </span>
                 </div>
@@ -160,10 +157,10 @@ export default async function N5HubPage({
           );
         })}
 
-        <article className="flex h-full flex-col justify-between rounded-2xl border border-dashed border-border-strong bg-surface/80 p-6 sm:col-span-2">
+        <article className="flex h-full flex-col justify-between rounded-xl border border-dashed border-border-strong bg-surface/80 p-6 sm:col-span-2">
           <div className="space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-warning/35 bg-warning-soft text-warning">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-warning-soft text-warning">
                 <choukaiCard.icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
@@ -207,7 +204,7 @@ export default async function N5HubPage({
             {units.map((unit) => (
               <article
                 key={unit.id}
-                className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent/50"
+                className="flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/50"
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">

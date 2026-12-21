@@ -287,7 +287,7 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
             aria-modal="true"
             aria-labelledby={titleId}
             onKeyDown={handleDialogKeyDown}
-            className="flex max-h-[82dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl"
+            className="flex max-h-[82dvh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl"
           >
             <h2 id={titleId} className="sr-only">
               {messages.search.dialogTitle}
@@ -503,7 +503,7 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
                             </span>
                             <div className="min-w-0 space-y-0.5">
                               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                <span className="rounded bg-elevated px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-secondary">
+                                <span className="rounded bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-ink-secondary">
                                   {kindLabels[item.kind]}
                                 </span>
                                 {item.reading ? (

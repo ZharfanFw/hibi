@@ -19,7 +19,7 @@ export function VocabHeaderTerm({
 
   return (
     <div className="space-y-1.5">
-      <h1 className="jp-text text-4xl font-medium tracking-wide text-ink sm:text-5xl">
+      <h1 className="jp-text text-4xl font-medium text-ink sm:text-5xl">
         {hasSeparateReading ? (
           <ruby>
             {word}

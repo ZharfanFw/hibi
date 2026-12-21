@@ -217,7 +217,7 @@ export function StrokeOrderViewer({
   }
 
   return (
-    <section className="flex flex-col rounded-2xl border border-border bg-surface p-4 sm:p-6">
+    <section className="flex flex-col rounded-xl border border-border bg-surface p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold tracking-tight text-ink">
           {messages.kana.viewerTitle}

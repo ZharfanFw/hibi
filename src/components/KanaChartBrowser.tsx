@@ -103,13 +103,13 @@ function KanaGridSection({
           {messages.kana.emptySection}
         </p>
       ) : (
-        <div className="rounded-2xl border border-border bg-surface p-2.5 sm:p-4">
+        <div className="rounded-xl border border-border bg-surface p-2.5 sm:p-4">
           <div className={`grid gap-1 sm:gap-2 ${gridTemplateClass}`}>
             <div aria-hidden="true" />
             {cols.map((col) => (
               <div
                 key={col}
-                className="pb-1 text-center text-xs font-semibold tracking-wider text-ink-muted uppercase"
+                className="pb-1 text-center text-xs font-semibold text-ink-muted uppercase"
               >
                 {col}
               </div>
@@ -314,7 +314,7 @@ export function KanaChartBrowser({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div
           role="tablist"
           aria-label={messages.kana.scriptTabsLabel}
@@ -513,7 +513,7 @@ export function KanaChartBrowser({
       {previewItem ? (
         <aside
           aria-label={messages.kana.previewTitle}
-          className="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-2xl rounded-2xl border border-border-strong bg-surface p-4 shadow-2xl sm:bottom-6 sm:p-5"
+          className="fixed inset-x-3 bottom-20 z-40 mx-auto max-w-2xl rounded-xl border border-border-strong bg-surface p-4 shadow-2xl sm:bottom-6 sm:p-5"
         >
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
@@ -522,7 +522,7 @@ export function KanaChartBrowser({
               </div>
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-accent">
+                  <span className="text-xs font-medium text-accent">
                     {messages.kana.previewReadingLabel}: {previewItem.romaji}
                   </span>
                   <span

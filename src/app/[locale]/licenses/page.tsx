@@ -122,7 +122,7 @@ export default async function LicensesPage({
         </Link>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-accent">
             {messages.licenses.eyebrow}
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">

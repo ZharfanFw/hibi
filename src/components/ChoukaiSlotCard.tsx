@@ -31,7 +31,7 @@ export function ChoukaiSlotCard({
   );
 
   return (
-    <div className="rounded-2xl border border-dashed border-border-strong bg-elevated/55 p-4 sm:p-5">
+    <div className="rounded-xl border border-dashed border-border-strong bg-elevated/55 p-4 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           <span
@@ -84,9 +84,9 @@ export function ChoukaiSlotCard({
       {hasTranscript && showTranscript ? (
         <div
           id={panelId}
-          className="mt-4 space-y-3 rounded-xl border border-border bg-surface p-4"
+          className="mt-4 space-y-3 rounded-lg bg-surface p-4"
         >
-          <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+          <p className="text-[11px] font-medium text-ink-muted">
             {messages.transcriptLabel}
           </p>
 
@@ -101,7 +101,7 @@ export function ChoukaiSlotCard({
 
           {audio?.transcript ? (
             <div className="border-t border-border pt-3">
-              <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+              <p className="text-[11px] font-medium text-ink-muted">
                 {messages.translationLabel}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-ink-secondary">

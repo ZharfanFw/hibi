@@ -52,14 +52,14 @@ export default async function DokkaiIndexPage({
         </Link>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-accent">
             {messages.dokkai.eyebrow}
           </p>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
               {messages.dokkai.title}
             </h1>
-            <span className="tabular-nums rounded-full border border-border-strong bg-elevated px-3 py-1 text-xs font-semibold text-ink-secondary">
+            <span className="tabular-nums text-xs font-medium text-ink-secondary">
               {DOKKAI_N5.length} {messages.dokkai.countLabel}
             </span>
           </div>
@@ -70,7 +70,7 @@ export default async function DokkaiIndexPage({
       </div>
 
       {DOKKAI_N5.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border-strong bg-surface p-6 text-sm text-ink-secondary">
+        <p className="rounded-xl border border-dashed border-border-strong bg-surface p-6 text-sm text-ink-secondary">
           {messages.dokkai.emptyList}
         </p>
       ) : (
@@ -85,11 +85,11 @@ export default async function DokkaiIndexPage({
               <Link
                 key={entry.id}
                 href={`/${locale}/dokkai/${getDokkaiSlug(entry)}`}
-                className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-accent-soft/25"
+                className="group flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent/50 hover:bg-accent-soft/25"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-accent">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
                       <BookOpen className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="tabular-nums rounded-md border border-border bg-elevated px-2 py-0.5 text-[11px] font-semibold text-ink-secondary">

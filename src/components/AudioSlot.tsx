@@ -35,7 +35,7 @@ export function AudioSlot({ audio, locale, label }: AudioSlotProps) {
             <VolumeX className="h-4 w-4" />
           </span>
           <div className="min-w-0 space-y-1">
-            <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+            <p className="text-xs font-medium text-ink-muted">
               {displayLabel}
             </p>
             <p className="text-sm font-medium text-ink">
@@ -53,7 +53,7 @@ export function AudioSlot({ audio, locale, label }: AudioSlotProps) {
   return (
     <div className="rounded-xl border border-border bg-elevated/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+        <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
           <Volume2 className="h-4 w-4 text-accent" aria-hidden="true" />
           <span>{displayLabel}</span>
         </div>

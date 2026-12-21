@@ -93,7 +93,7 @@ export default async function VocabDetailPage({
 
       <LearningStatusControls itemId={entry.id} locale={locale} />
 
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-6 border-b border-border pb-5">
           <VocabHeaderTerm
             word={entry.word}
@@ -102,7 +102,7 @@ export default async function VocabDetailPage({
           />
 
           <div className="space-y-1 sm:text-right">
-            <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+            <p className="text-xs font-medium text-ink-muted">
               {messages.vocab.meaningLabel}
             </p>
             <p className="text-2xl font-semibold text-ink">
@@ -113,7 +113,7 @@ export default async function VocabDetailPage({
 
         <div className="mt-5 space-y-5">
           <div>
-            <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+            <h2 className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-ink-muted">
               <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               {messages.vocab.exampleLabel}
             </h2>
@@ -121,7 +121,7 @@ export default async function VocabDetailPage({
               {entry.examples.map((example, idx) => (
                 <li
                   key={`${entry.id}-ex-${idx}`}
-                  className="rounded-xl border border-border bg-canvas/70 p-4 sm:p-5"
+                  className="rounded-lg bg-elevated/45 p-4 sm:p-5"
                 >
                   <AnnotatedText segments={example.segments} locale={locale} />
                   <p className="mt-2.5 text-sm font-medium text-ink">

@@ -40,9 +40,9 @@ export function DokkaiTranslationToggle({
       {open ? (
         <div
           id={panelId}
-          className="rounded-xl border border-border bg-canvas/80 p-4 text-sm leading-relaxed text-ink-secondary"
+          className="rounded-lg bg-elevated/45 p-4 text-sm leading-relaxed text-ink-secondary"
         >
-          <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+          <p className="text-[11px] font-medium text-ink-muted">
             {messages.translationLabel}
           </p>
           <p className="mt-1 text-ink">

@@ -146,7 +146,7 @@ export default async function KanaDetailPage({
 
         <div className="space-y-5 lg:col-span-6">
           <LearningStatusControls itemId={entry.id} locale={locale} />
-          <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
               <div className="flex items-baseline gap-4">
                 <h1 className="jp-text text-6xl font-medium leading-none text-ink sm:text-7xl">
@@ -165,7 +165,7 @@ export default async function KanaDetailPage({
 
             <div className="mt-5 space-y-5">
               <div>
-                <h2 className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-ink-muted uppercase">
+                <h2 className="mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-muted">
                   <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   {messages.kana.exampleLabel}
                 </h2>
@@ -173,7 +173,7 @@ export default async function KanaDetailPage({
                   {entry.examples.map((example) => (
                     <li
                       key={`${example.word}-${example.romaji}`}
-                      className="rounded-xl border border-border bg-canvas/70 p-4"
+                      className="rounded-lg bg-elevated/45 p-4"
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="jp-text text-2xl font-medium text-ink">
@@ -193,8 +193,8 @@ export default async function KanaDetailPage({
               </div>
 
               {entry.note ? (
-                <div className="rounded-xl border border-accent/25 bg-accent-soft/60 p-4">
-                  <h2 className="text-xs font-semibold tracking-wide text-accent uppercase">
+                <div className="rounded-lg bg-accent-soft/60 p-4">
+                  <h2 className="text-xs font-medium text-accent">
                     {messages.kana.noteLabel}
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-ink">

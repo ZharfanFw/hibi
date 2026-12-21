@@ -101,7 +101,7 @@ export function DokkaiQuizCard({ questions, locale }: DokkaiQuizCardProps) {
   const correctCount = Object.values(answers).filter((a) => a.isCorrect).length;
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -116,7 +116,7 @@ export function DokkaiQuizCard({ questions, locale }: DokkaiQuizCardProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="tabular-nums rounded-full border border-border-strong bg-elevated px-3 py-1 text-xs font-semibold text-ink-secondary">
+          <span className="tabular-nums text-xs font-medium text-ink-secondary">
             {messages.scoreLabel}: {correctCount}/{questions.length}
           </span>
           {answeredCount > 0 ? (
@@ -251,7 +251,7 @@ export function DokkaiQuizCard({ questions, locale }: DokkaiQuizCardProps) {
                     </div>
 
                     <div className="mt-2 text-ink">
-                      <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+                      <p className="text-[11px] font-medium text-ink-muted">
                         {messages.explanationLabel}
                       </p>
                       <p className="mt-0.5 leading-relaxed">

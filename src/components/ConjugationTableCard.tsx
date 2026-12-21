@@ -38,7 +38,7 @@ export function ConjugationTableCard({
   return (
     <section
       aria-labelledby="conjugation-heading"
-      className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+      className="rounded-xl border border-border bg-surface p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
@@ -60,9 +60,9 @@ export function ConjugationTableCard({
         ) : null}
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+      <div className="mt-4 overflow-x-auto rounded-lg">
         <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-elevated/80 text-xs font-semibold tracking-wide text-ink-secondary uppercase">
+          <thead className="bg-elevated/70 text-xs font-medium text-ink-secondary">
             <tr>
               <th scope="col" className="px-4 py-3">
                 {messages.vocab.conjugationFormColumn}

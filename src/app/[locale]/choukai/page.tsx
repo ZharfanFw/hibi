@@ -55,7 +55,7 @@ export default async function ChoukaiPage({
         </Link>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-accent">
             {messages.choukai.eyebrow}
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -74,7 +74,7 @@ export default async function ChoukaiPage({
       </div>
 
       {CHOUKAI_SLOTS_N5.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border-strong bg-surface p-6 text-sm text-ink-secondary">
+        <p className="rounded-xl border border-dashed border-border-strong bg-surface p-6 text-sm text-ink-secondary">
           {messages.choukai.emptyList}
         </p>
       ) : (
@@ -86,7 +86,7 @@ export default async function ChoukaiPage({
             return (
               <article
                 key={slot.id}
-                className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
+                className="space-y-4 rounded-xl border border-border bg-surface p-5 sm:p-6"
               >
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-2">

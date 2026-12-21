@@ -46,7 +46,7 @@ export function ReadingAidPreview({ locale }: { locale: Locale }) {
   return (
     <div className="rounded-xl border border-border bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+        <p className="text-xs font-medium text-ink-muted">
           {messages.home.previewLabel}
         </p>
         <div className="flex items-center gap-2 text-xs text-ink-secondary">
@@ -75,7 +75,7 @@ export function ReadingAidPreview({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <p className="jp-text mt-5 text-2xl font-medium tracking-wide text-ink sm:text-[1.75rem]">
+      <p className="jp-text mt-5 text-2xl font-medium text-ink sm:text-[1.75rem]">
         {SAMPLE_SENTENCE.map((segment, index) =>
           segment.reading ? (
             <ruby key={`${segment.surface}-${index}`}>

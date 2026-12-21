@@ -77,7 +77,7 @@ function CrossLinkPopover({
       id={popoverId}
       role="dialog"
       aria-label={`${info.term} — ${kindLabel}`}
-      className={`fixed inset-x-4 bottom-4 z-50 block rounded-2xl border border-border-strong bg-surface p-4 text-left font-sans text-sm font-normal tracking-normal text-ink shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:bottom-auto sm:mt-2 sm:w-80 sm:rounded-xl ${
+      className={`fixed inset-x-4 bottom-4 z-50 block rounded-xl border border-border-strong bg-surface p-4 text-left font-sans text-sm font-normal tracking-normal text-ink shadow-lg sm:absolute sm:inset-x-auto sm:top-full sm:bottom-auto sm:mt-2 sm:w-80 ${
         alignRight ? "sm:right-0 sm:left-auto" : "sm:left-0 sm:right-auto"
       }`}
     >
@@ -108,7 +108,7 @@ function CrossLinkPopover({
       </span>
 
       <span className="mt-2.5 block">
-        <span className="block text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+        <span className="block text-[11px] font-medium text-ink-muted">
           {messages.meaningLabel}
         </span>
         <span className="mt-0.5 block text-sm font-medium text-ink">
@@ -163,7 +163,7 @@ export function AnnotatedText({
   segments,
   locale,
   crossLinks,
-  textClassName = "jp-text text-xl font-medium tracking-wide text-ink sm:text-2xl",
+  textClassName = "jp-text text-xl font-medium text-ink sm:text-2xl",
   romajiClassName = "mt-1.5 text-sm text-ink-secondary",
 }: AnnotatedTextProps) {
   const { preferences } = useAppPreferences();

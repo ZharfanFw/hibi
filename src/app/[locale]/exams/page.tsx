@@ -49,7 +49,7 @@ export default async function ExamsHubPage({
   return (
     <div className="space-y-10">
       <header className="space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-accent uppercase">
+        <div className="inline-flex items-center gap-2 text-xs font-medium text-accent">
           <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
           <span>{messages.eyebrow}</span>
         </div>
@@ -62,7 +62,7 @@ export default async function ExamsHubPage({
       </header>
 
       {visiblePackages.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-border-strong bg-surface p-6">
+        <section className="rounded-xl border border-dashed border-border-strong bg-surface p-6">
           <h2 className="text-base font-semibold text-ink">
             {messages.emptyTitle}
           </h2>
@@ -82,37 +82,47 @@ export default async function ExamsHubPage({
             return (
               <article
                 key={pkg.id}
-                className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-border-strong"
+                className="flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-6 transition-colors hover:border-border-strong"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md border border-accent/35 bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent uppercase">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent uppercase">
                       {pkg.examType}
                     </span>
-                    {pkg.sector ? (
-                      <span className="rounded-full border border-border-strong bg-elevated px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
-                        {messages.sectorLabel}: {pkg.sector}
-                      </span>
-                    ) : null}
                     {examPrep.withoutListening ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
                         <VolumeX className="h-3 w-3" aria-hidden="true" />
                         {messages.withoutListeningBadge}
                       </span>
                     ) : null}
-                    {pkg.lockSectionBackNavigation ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-elevated px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
-                        <Lock className="h-3 w-3" aria-hidden="true" />
-                        {messages.sectionLockedLabel}
-                      </span>
-                    ) : null}
-                    {supportsFlag ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/60 px-2.5 py-0.5 text-xs font-medium text-accent">
-                        <Flag className="h-3 w-3" aria-hidden="true" />
-                        {messages.flagSupportedLabel}
-                      </span>
-                    ) : null}
                   </div>
+                  {(pkg.sector || pkg.lockSectionBackNavigation || supportsFlag) ? (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+                      {pkg.sector ? (
+                        <span>
+                          {messages.sectorLabel}: {pkg.sector}
+                        </span>
+                      ) : null}
+                      {pkg.sector && (pkg.lockSectionBackNavigation || supportsFlag) ? (
+                        <span aria-hidden="true">·</span>
+                      ) : null}
+                      {pkg.lockSectionBackNavigation ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Lock className="h-3 w-3" aria-hidden="true" />
+                          {messages.sectionLockedLabel}
+                        </span>
+                      ) : null}
+                      {pkg.lockSectionBackNavigation && supportsFlag ? (
+                        <span aria-hidden="true">·</span>
+                      ) : null}
+                      {supportsFlag ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Flag className="h-3 w-3" aria-hidden="true" />
+                          {messages.flagSupportedLabel}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   <h2 className="text-xl font-bold tracking-tight text-ink">
                     <BilingualCopy content={pkg.title} locale={locale} />
@@ -149,7 +159,7 @@ export default async function ExamsHubPage({
         </section>
       )}
 
-      <section className="space-y-4 rounded-2xl border border-border bg-surface p-6">
+      <section className="space-y-4 rounded-xl border border-border bg-surface p-6">
         <div className="space-y-1">
           <h2 className="text-lg font-bold tracking-tight text-ink">
             {messages.sswRoadmapTitle}
@@ -163,7 +173,7 @@ export default async function ExamsHubPage({
           {SSW_SECTORS.map((sector) => (
             <div
               key={sector.id}
-              className="flex h-full flex-col justify-between rounded-xl border border-border bg-canvas/70 p-4"
+              className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">

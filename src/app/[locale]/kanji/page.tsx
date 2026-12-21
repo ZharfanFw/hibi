@@ -52,7 +52,7 @@ export default async function KanjiIndexPage({
         </Link>
 
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-accent">
             {messages.kanji.eyebrow}
           </p>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
