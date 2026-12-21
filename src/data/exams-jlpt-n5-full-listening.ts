@@ -29,7 +29,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "ぎゅうにゅう"), opt("b", "パン"), opt("c", "りんご"), opt("d", "みず")],
     answerOptionId: "b",
     ttsScript: { text: "スーパーで まず なにを かいますか。ぎゅうにゅうは あとで いいです。さきに パンを かいましょう。", rate: 0.9 },
-    audio: { durationSec: 12, transcript: { id: "A: Beli apa dulu di supermarket? B: Susu nanti saja. Kita beli roti dulu.", en: "A: What should we buy first? B: Milk can wait. Let's buy bread first." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-01.mp3", durationSec: 12, transcript: { id: "A: Beli apa dulu di supermarket? B: Susu nanti saja. Kita beli roti dulu.", en: "A: What should we buy first? B: Milk can wait. Let's buy bread first." } },
     explanation: { id: "Pembicara berkata さきに パンを かいましょう (mari beli roti dulu).", en: "The speaker says let's buy bread first." },
   },
   {
@@ -40,7 +40,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "10:00"), opt("b", "10:30"), opt("c", "11:00"), opt("d", "11:30")],
     answerOptionId: "b",
     ttsScript: { text: "あした なんじに あいますか。10じは はやいですね。10じはんに えきで あいましょう。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "A: Besok bertemu jam berapa? B: Jam 10 terlalu cepat. Jam 10.30 di stasiun saja.", en: "A: What time tomorrow? B: 10 is too early. Let's meet at 10:30 at the station." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-02.mp3", durationSec: 11, transcript: { id: "A: Besok bertemu jam berapa? B: Jam 10 terlalu cepat. Jam 10.30 di stasiun saja.", en: "A: What time tomorrow? B: 10 is too early. Let's meet at 10:30 at the station." } },
     explanation: { id: "Mereka sepakat bertemu pukul 10じはん (10:30).", en: "They agreed to meet at 10:30." },
   },
   {
@@ -51,7 +51,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "かばんの なか"), opt("b", "せんせいの つくえの うえ"), opt("c", "うしろの いす"), opt("d", "としょかん")],
     answerOptionId: "b",
     ttsScript: { text: "せんせい、ノートは どこに おきますか。かばんに いれないで、わたしの つくえの うえに おいてください。", rate: 0.9 },
-    audio: { durationSec: 12, transcript: { id: "Siswa: Guru, buku catatan ditaruh di mana? Guru: Jangan dimasukkan ke tas, taruh di atas meja saya.", en: "Student: Where do I put the notebook? Teacher: Don't put it in your bag; put it on my desk." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-03.mp3", durationSec: 12, transcript: { id: "Siswa: Guru, buku catatan ditaruh di mana? Guru: Jangan dimasukkan ke tas, taruh di atas meja saya.", en: "Student: Where do I put the notebook? Teacher: Don't put it in your bag; put it on my desk." } },
     explanation: { id: "Guru meminta: わたしの つくえの うえに おいてください.", en: "The teacher asks to put it on their desk." },
   },
   {
@@ -62,7 +62,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "あつい コーヒー"), opt("b", "つめたい コーヒー"), opt("c", "あたたかい おちゃ"), opt("d", "オレンジジュース")],
     answerOptionId: "c",
     ttsScript: { text: "おのみものは なにに しますか。コーヒーは さむいですから、あたたかい おちゃを ください。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "Pelayan: Mau pesan minum apa? Tamu: Saya mau teh hangat saja.", en: "Staff: What would you like to drink? Customer: Warm tea please." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-04.mp3", durationSec: 11, transcript: { id: "Pelayan: Mau pesan minum apa? Tamu: Saya mau teh hangat saja.", en: "Staff: What would you like to drink? Customer: Warm tea please." } },
     explanation: { id: "Tamu memesan あたたかい おちゃ (teh hangat).", en: "She orders warm tea." },
   },
   {
@@ -73,7 +73,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "バス"), opt("b", "でんしゃ"), opt("c", "タクシー"), opt("d", "じてんしゃ")],
     answerOptionId: "a",
     ttsScript: { text: "くうこうまで でんしゃで いきますか。いいえ、にもつが おもいですから、バスで いきます。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "A: Ke bandara naik kereta? B: Tidak, barangnya berat, jadi naik bus.", en: "A: Going by train? B: No, my luggage is heavy, so I'll take the bus." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-05.mp3", durationSec: 11, transcript: { id: "A: Ke bandara naik kereta? B: Tidak, barangnya berat, jadi naik bus.", en: "A: Going by train? B: No, my luggage is heavy, so I'll take the bus." } },
     explanation: { id: "Ia memilih naik バス (bus).", en: "He chooses to take the bus." },
   },
   {
@@ -84,7 +84,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "1ばんの ドア"), opt("b", "2ばんの ドア"), opt("c", "3ばんの ドア"), opt("d", "4ばんの ドア")],
     answerOptionId: "c",
     ttsScript: { text: "1ばんの ドアは あいて いませんよ。3ばんの ドアから はいってください。", rate: 0.9 },
-    audio: { durationSec: 10, transcript: { id: "A: Pintu 1 tidak terbuka. Masuk lewat pintu 3 saja.", en: "A: Door 1 is closed. Please enter through door 3." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-06.mp3", durationSec: 10, transcript: { id: "A: Pintu 1 tidak terbuka. Masuk lewat pintu 3 saja.", en: "A: Door 1 is closed. Please enter through door 3." } },
     explanation: { id: "Mereka harus masuk dari 3ばんの ドア.", en: "They must enter through door 3." },
   },
   {
@@ -95,7 +95,7 @@ const m1Questions: QuizQuestion[] = [
     options: [opt("a", "かようび"), opt("b", "すいようび"), opt("c", "もくようび"), opt("d", "きんようび")],
     answerOptionId: "c",
     ttsScript: { text: "こんしゅうは すいようびに あめが ふります。ですから、もくようびに しましょう。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "Guru: Rabu ini hujan, jadi kelas dipindah ke hari Kamis.", en: "Teacher: It will rain Wednesday, so let's move it to Thursday." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m1-07.mp3", durationSec: 11, transcript: { id: "Guru: Rabu ini hujan, jadi kelas dipindah ke hari Kamis.", en: "Teacher: It will rain Wednesday, so let's move it to Thursday." } },
     explanation: { id: "Dipindah ke もくようび (hari Kamis).", en: "Moved to Thursday." },
   },
 ];
@@ -109,7 +109,7 @@ const m2Questions: QuizQuestion[] = [
     options: [opt("a", "ねつが ある から"), opt("b", "あした しけんが ある から"), opt("c", "あめが ふって いる から"), opt("d", "ばしょが わからない から")],
     answerOptionId: "b",
     ttsScript: { text: "こんやの パーティーに いきますか。すみません、あした しけんが ありますから、うちで べんきょうします。", rate: 0.9 },
-    audio: { durationSec: 12, transcript: { id: "A: Ikut pesta malam ini? B: Maaf, besok ada ujian jadi saya belajar di rumah.", en: "A: Coming to tonight's party? B: Sorry, I have an exam tomorrow so I'll study at home." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m2-01.mp3", durationSec: 12, transcript: { id: "A: Ikut pesta malam ini? B: Maaf, besok ada ujian jadi saya belajar di rumah.", en: "A: Coming to tonight's party? B: Sorry, I have an exam tomorrow so I'll study at home." } },
     explanation: { id: "Alasan: あした しけんが あります (besok ada ujian).", en: "Reason: she has an exam tomorrow." },
   },
   {
@@ -120,7 +120,7 @@ const m2Questions: QuizQuestion[] = [
     options: [opt("a", "200えん"), opt("b", "300えん"), opt("c", "400えん"), opt("d", "500えん")],
     answerOptionId: "c",
     ttsScript: { text: "この ノートは いくらですか。1さつ 200えんです。じゃあ、2さつ ください。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "A: Buku ini berapa? B: Satu buku 200 yen. A: Kalau begitu minta dua.", en: "A: How much is this notebook? B: 200 yen each. A: Two please." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m2-02.mp3", durationSec: 11, transcript: { id: "A: Buku ini berapa? B: Satu buku 200 yen. A: Kalau begitu minta dua.", en: "A: How much is this notebook? B: 200 yen each. A: Two please." } },
     explanation: { id: "2 × 200 yen = 400 yen.", en: "2 × 200 yen = 400 yen." },
   },
   {
@@ -131,7 +131,7 @@ const m2Questions: QuizQuestion[] = [
     options: [opt("a", "はる"), opt("b", "なつ"), opt("c", "あき"), opt("d", "ふゆ")],
     answerOptionId: "c",
     ttsScript: { text: "きせつの中で なにが いちばん すきですか。すずしいですから、あきが いちばん すきです。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "A: Musim apa yang paling kamu suka? B: Musim gugur karena sejuk.", en: "A: Which season do you like best? B: Autumn because it's cool." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m2-03.mp3", durationSec: 11, transcript: { id: "A: Musim apa yang paling kamu suka? B: Musim gugur karena sejuk.", en: "A: Which season do you like best? B: Autumn because it's cool." } },
     explanation: { id: "Ia menjawab あき (musim gugur).", en: "He answers autumn." },
   },
   {
@@ -142,7 +142,7 @@ const m2Questions: QuizQuestion[] = [
     options: [opt("a", "10ぷん"), opt("b", "15ふん"), opt("c", "20ぷん"), opt("d", "30ぷん")],
     answerOptionId: "b",
     ttsScript: { text: "いえから がっこうまで どのくらい かかりますか。じてんしゃで 15ふん くらいです。", rate: 0.9 },
-    audio: { durationSec: 10, transcript: { id: "A: Dari rumah ke sekolah berapa lama? B: Naik sepeda sekitar 15 menit.", en: "A: How long to school? B: About 15 minutes by bike." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m2-04.mp3", durationSec: 10, transcript: { id: "A: Dari rumah ke sekolah berapa lama? B: Naik sepeda sekitar 15 menit.", en: "A: How long to school? B: About 15 minutes by bike." } },
     explanation: { id: "Waktu tempuh: 15ふん (15 menit).", en: "Travel time: 15 minutes." },
   },
   {
@@ -153,7 +153,7 @@ const m2Questions: QuizQuestion[] = [
     options: [opt("a", "つくえの うえ"), opt("b", "ポケットの なか"), opt("c", "ドアの ちかく"), opt("d", "くるまの なか")],
     answerOptionId: "c",
     ttsScript: { text: "かぎが ありません。あ、ドアの ちかくに ありましたよ。", rate: 0.9 },
-    audio: { durationSec: 9, transcript: { id: "A: Kuncinya tidak ada. B: Oh, ada di dekat pintu.", en: "A: I can't find the key. B: Oh, it's near the door." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m2-05.mp3", durationSec: 9, transcript: { id: "A: Kuncinya tidak ada. B: Oh, ada di dekat pintu.", en: "A: I can't find the key. B: Oh, it's near the door." } },
     explanation: { id: "Ditemukan di ドアの ちかく (dekat pintu).", en: "Found near the door." },
   },
   {
@@ -164,7 +164,7 @@ const m2Questions: QuizQuestion[] = [
     options: [opt("a", "りょうり"), opt("b", "しゃしんを とること"), opt("c", "およぐこと"), opt("d", "ギターを ひくこと")],
     answerOptionId: "b",
     ttsScript: { text: "あねは しゅうまつに よく しゃしんを とります。それが しゅみです。", rate: 0.9 },
-    audio: { durationSec: 10, transcript: { id: "Kakak perempuan saya sering memotret di akhir pekan. Itu hobinya.", en: "My older sister often takes photos on weekends. That's her hobby." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m2-06.mp3", durationSec: 10, transcript: { id: "Kakak perempuan saya sering memotret di akhir pekan. Itu hobinya.", en: "My older sister often takes photos on weekends. That's her hobby." } },
     explanation: { id: "Hobinya adalah しゃしんを とること (mengambil foto).", en: "Her hobby is taking photos." },
   },
 ];
@@ -179,7 +179,7 @@ const m3Questions: QuizQuestion[] = [
     options: [opt("a", "1"), opt("b", "2"), opt("c", "3")],
     answerOptionId: "a",
     ttsScript: { text: "これから ごはんを たべます。なんといいますか。いち、いただきます。に、ごちそうさまでした。さん、いってきます。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "Sebelum makan: 1. いただきます 2. ごちそうさまでした 3. いってきます", en: "Before eating: 1. いただきます 2. ごちそうさまでした 3. いってきます" } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m3-01.mp3", durationSec: 11, transcript: { id: "Sebelum makan: 1. いただきます 2. ごちそうさまでした 3. いってきます", en: "Before eating: 1. いただきます 2. ごちそうさまでした 3. いってきます" } },
     explanation: { id: "Sebelum makan mengucapkan いただきます (1).", en: "Before eating, say いただきます (1)." },
   },
   {
@@ -191,7 +191,7 @@ const m3Questions: QuizQuestion[] = [
     options: [opt("a", "1"), opt("b", "2"), opt("c", "3")],
     answerOptionId: "a",
     ttsScript: { text: "えきいんさんに みちを ききたいです。なんといいますか。いち、すみません。に、おやすみなさい。さん、おかえりなさい。", rate: 0.9 },
-    audio: { durationSec: 11, transcript: { id: "Bertanya arah: 1. すみません 2. おやすみなさい 3. おかえりなさい", en: "Asking directions: 1. すみません 2. おやすみなさい 3. おかえりなさい" } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m3-02.mp3", durationSec: 11, transcript: { id: "Bertanya arah: 1. すみません 2. おやすみなさい 3. おかえりなさい", en: "Asking directions: 1. すみません 2. おやすみなさい 3. おかえりなさい" } },
     explanation: { id: "すみません (1) dipakai untuk permisi bertanya.", en: "すみません (1) is used to say excuse me." },
   },
   {
@@ -203,7 +203,7 @@ const m3Questions: QuizQuestion[] = [
     options: [opt("a", "1"), opt("b", "2"), opt("c", "3")],
     answerOptionId: "b",
     ttsScript: { text: "あさ かいしゃに きました。なんといいますか。いち、こんばんは。に、おはようございます。さん、ただいま。", rate: 0.9 },
-    audio: { durationSec: 10, transcript: { id: "Pagi hari di kantor: 1. こんばんは 2. おはようございます 3. ただいま", en: "Morning at office: 1. こんばんは 2. おはようございます 3. ただいま" } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m3-03.mp3", durationSec: 10, transcript: { id: "Pagi hari di kantor: 1. こんばんは 2. おはようございます 3. ただいま", en: "Morning at office: 1. こんばんは 2. おはようございます 3. ただいま" } },
     explanation: { id: "Sapaan pagi sopan: おはようございます (2).", en: "Polite morning greeting: おはようございます (2)." },
   },
   {
@@ -215,7 +215,7 @@ const m3Questions: QuizQuestion[] = [
     options: [opt("a", "1"), opt("b", "2"), opt("c", "3")],
     answerOptionId: "a",
     ttsScript: { text: "みせで コーヒーを ちゅうもんします。なんといいますか。いち、コーヒーをひとつください。に、コーヒーをたべてください。さん、コーヒーがあります。", rate: 0.9 },
-    audio: { durationSec: 12, transcript: { id: "Memesan kopi: 1. コーヒーをひとつください 2. コーヒーをたべてください 3. コーヒーがあります", en: "Ordering coffee: 1. コーヒーをひとつください 2. コーヒーをたべてください 3. コーヒーがあります" } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m3-04.mp3", durationSec: 12, transcript: { id: "Memesan kopi: 1. コーヒーをひとつください 2. コーヒーをたべてください 3. コーヒーがあります", en: "Ordering coffee: 1. コーヒーをひとつください 2. コーヒーをたべてください 3. コーヒーがあります" } },
     explanation: { id: "Memesan benda memakai 〜を ください (1).", en: "Ordering uses 〜を ください (1)." },
   },
   {
@@ -227,7 +227,7 @@ const m3Questions: QuizQuestion[] = [
     options: [opt("a", "1"), opt("b", "2"), opt("c", "3")],
     answerOptionId: "b",
     ttsScript: { text: "いえを でるとき なんといいますか。いち、ただいま。に、いってきます。さん、おかえりなさい。", rate: 0.9 },
-    audio: { durationSec: 10, transcript: { id: "Berangkat dari rumah: 1. ただいま 2. いってきます 3. おかえりなさい", en: "Leaving home: 1. ただいま 2. いってきます 3. おかえりなさい" } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m3-05.mp3", durationSec: 10, transcript: { id: "Berangkat dari rumah: 1. ただいま 2. いってきます 3. おかえりなさい", en: "Leaving home: 1. ただいま 2. いってきます 3. おかえりなさい" } },
     explanation: { id: "いってきます (2) berarti 'saya berangkat'.", en: "いってきます (2) means 'I'm heading out'." },
   },
 ];
@@ -241,7 +241,7 @@ const m4Questions: QuizQuestion[] = [
     options: [opt("a", "はい、そうです。"), opt("b", "いいえ、どういたしまして。"), opt("c", "おはようございます。")],
     answerOptionId: "a",
     ttsScript: { text: "これは あなたの かさですか。", rate: 0.9 },
-    audio: { durationSec: 6, transcript: { id: "Q: これは あなたの かさですか。 A: はい、そうです。", en: "Q: Is this your umbrella? A: Yes, it is." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m4-01.mp3", durationSec: 6, transcript: { id: "Q: これは あなたの かさですか。 A: はい、そうです。", en: "Q: Is this your umbrella? A: Yes, it is." } },
     explanation: { id: "Pertanyaan ya/tidak dijawab dengan はい、そうです.", en: "A yes/no question is answered with はい、そうです." },
   },
   {
@@ -252,7 +252,7 @@ const m4Questions: QuizQuestion[] = [
     options: [opt("a", "いただきます。"), opt("b", "どういたしまして。"), opt("c", "おねがいします。")],
     answerOptionId: "b",
     ttsScript: { text: "きのうは ありがとうございました。", rate: 0.9 },
-    audio: { durationSec: 6, transcript: { id: "Q: きのうは ありがとうございました。 A: どういたしまして。", en: "Q: Thank you for yesterday. A: You're welcome." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m4-02.mp3", durationSec: 6, transcript: { id: "Q: きのうは ありがとうございました。 A: どういたしまして。", en: "Q: Thank you for yesterday. A: You're welcome." } },
     explanation: { id: "Balasan untuk terima kasih adalah どういたしまして.", en: "The reply to thank you is どういたしまして." },
   },
   {
@@ -263,7 +263,7 @@ const m4Questions: QuizQuestion[] = [
     options: [opt("a", "はい、いいですよ。"), opt("b", "いいえ、きのうです。"), opt("c", "はい、さようなら。")],
     answerOptionId: "a",
     ttsScript: { text: "ちょっと まどを あけても いいですか。", rate: 0.9 },
-    audio: { durationSec: 6, transcript: { id: "Q: ちょっと まどを あけても いいですか。 A: はい、いいですよ。", en: "Q: May I open the window? A: Yes, sure." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m4-03.mp3", durationSec: 6, transcript: { id: "Q: ちょっと まどを あけても いいですか。 A: はい、いいですよ。", en: "Q: May I open the window? A: Yes, sure." } },
     explanation: { id: "Permintaan izin 〜てもいいですか dijawab はい、いいですよ.", en: "A permission request is answered with はい、いいですよ." },
   },
   {
@@ -274,7 +274,7 @@ const m4Questions: QuizQuestion[] = [
     options: [opt("a", "はい、いきましょう。"), opt("b", "いいえ、おなかが いたいです。"), opt("c", "こんにちは。")],
     answerOptionId: "a",
     ttsScript: { text: "いっしょに ひるごはんを たべませんか。", rate: 0.9 },
-    audio: { durationSec: 6, transcript: { id: "Q: いっしょに ひるごはんを たべませんか。 A: はい、いきましょう。", en: "Q: Won't you eat lunch together? A: Yes, let's go." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m4-04.mp3", durationSec: 6, transcript: { id: "Q: いっしょに ひるごはんを たべませんか。 A: はい、いきましょう。", en: "Q: Won't you eat lunch together? A: Yes, let's go." } },
     explanation: { id: "Ajakan 〜ませんか dapat dijawab はい、いきましょう.", en: "An invitation can be accepted with はい、いきましょう." },
   },
   {
@@ -285,7 +285,7 @@ const m4Questions: QuizQuestion[] = [
     options: [opt("a", "いいえ、だいじょうぶです。"), opt("b", "おかえりなさい。"), opt("c", "はじめまして。")],
     answerOptionId: "a",
     ttsScript: { text: "おくれて すみませんでした。", rate: 0.9 },
-    audio: { durationSec: 6, transcript: { id: "Q: おくれて すみませんでした。 A: いいえ、だいじょうぶです。", en: "Q: Sorry I'm late. A: No, it's okay." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m4-05.mp3", durationSec: 6, transcript: { id: "Q: おくれて すみませんでした。 A: いいえ、だいじょうぶです。", en: "Q: Sorry I'm late. A: No, it's okay." } },
     explanation: { id: "Permintaan maaf dijawab いいえ、だいじょうぶです.", en: "An apology is answered with いいえ、だいじょうぶです." },
   },
   {
@@ -296,7 +296,7 @@ const m4Questions: QuizQuestion[] = [
     options: [opt("a", "2じです。"), opt("b", "3さつです。"), opt("c", "にひゃくえんです。")],
     answerOptionId: "a",
     ttsScript: { text: "すみません、いま なんじですか。", rate: 0.9 },
-    audio: { durationSec: 6, transcript: { id: "Q: すみません、いま なんじですか。 A: 2じです。", en: "Q: Excuse me, what time is it now? A: It's 2 o'clock." } },
+    audio: { url: "/audio/jlpt-n5-full/n5f-l-m4-06.mp3", durationSec: 6, transcript: { id: "Q: すみません、いま なんじですか。 A: 2じです。", en: "Q: Excuse me, what time is it now? A: It's 2 o'clock." } },
     explanation: { id: "Pertanyaan なんじですか dijawab dengan jam (2じです).", en: "The question 'what time?' is answered with a time (2 o'clock)." },
   },
 ];

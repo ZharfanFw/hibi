@@ -46,6 +46,7 @@ import {
 import { resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { AnnotatedText } from "./AnnotatedText";
+import { AudioSlot } from "./AudioSlot";
 import { ExamStimulusCard } from "./ExamStimulusCard";
 import { StarOrderWidget } from "./StarOrderWidget";
 import { TtsAudioPlayer } from "./TtsAudioPlayer";
@@ -1166,7 +1167,9 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             />
           ) : null}
 
-          {hasTts && !hasAudioUrl(activeQuestion) && activeQuestion.ttsScript ? (
+          {hasAudioUrl(activeQuestion) && activeQuestion.audio ? (
+            <AudioSlot audio={activeQuestion.audio} locale={locale} />
+          ) : hasTts && activeQuestion.ttsScript ? (
             <TtsAudioPlayer ttsScript={activeQuestion.ttsScript} locale={locale} />
           ) : null}
 
