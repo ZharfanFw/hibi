@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Play, Square, Volume2, VolumeX } from "lucide-react";
+import { Loader2, Play, Square, Volume2 } from "lucide-react";
 import type { TtsScript } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 
@@ -11,9 +11,11 @@ interface TtsAudioPlayerProps {
   label?: string;
 }
 
-type TtsState = "idle" | "playing" | "unsupported" | "error";
+type TtsState = "idle" | "loading" | "playing" | "error";
 
-function findJapaneseVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+function findJapaneseVoice(
+  voices: SpeechSynthesisVoice[],
+): SpeechSynthesisVoice | undefined {
   return (
     voices.find((v) => v.lang.toLowerCase() === "ja-jp") ??
     voices.find((v) => v.lang.toLowerCase().startsWith("ja"))
@@ -28,85 +30,140 @@ export function TtsAudioPlayer({
   const [state, setState] = useState<TtsState>("idle");
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const startTimerRef = useRef<number | null>(null);
   const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
   const isId = locale === "id";
 
-  const clearPendingTimer = useCallback(() => {
+  const stopAll = useCallback(() => {
     if (startTimerRef.current !== null) {
       window.clearTimeout(startTimerRef.current);
       startTimerRef.current = null;
+    }
+    utteranceRef.current = null;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+      }
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
     }
   }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setState("unsupported");
       return;
     }
-
     const synth = window.speechSynthesis;
     const syncVoices = () => {
       voicesRef.current = synth.getVoices();
     };
-
     syncVoices();
     synth.addEventListener("voiceschanged", syncVoices);
-
     return () => {
       synth.removeEventListener("voiceschanged", syncVoices);
-      clearPendingTimer();
-      utteranceRef.current = null;
-      if (synth.speaking || synth.pending) {
-        synth.cancel();
-      }
+      stopAll();
     };
-  }, [clearPendingTimer]);
+  }, [stopAll]);
 
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      return;
-    }
-    clearPendingTimer();
-    utteranceRef.current = null;
+    stopAll();
     setErrorDetail(null);
     setState("idle");
-    const synth = window.speechSynthesis;
-    if (synth.speaking || synth.pending) {
-      synth.cancel();
+  }, [ttsScript.text, stopAll]);
+
+  const playViaServerAudio = useCallback(() => {
+    const src = `/api/tts?text=${encodeURIComponent(ttsScript.text)}`;
+    setErrorDetail(null);
+    setState("loading");
+
+    let audio = audioRef.current;
+    if (!audio) {
+      audio = new Audio();
+      audioRef.current = audio;
     }
-  }, [ttsScript.text, clearPendingTimer]);
+
+    audio.pause();
+    audio.src = src;
+    audio.playbackRate = ttsScript.rate ?? 0.92;
+
+    audio.oncanplay = () => {
+      if (audioRef.current === audio) {
+        setState("playing");
+      }
+    };
+    audio.onended = () => {
+      if (audioRef.current === audio) {
+        setState("idle");
+      }
+    };
+    audio.onerror = () => {
+      if (audioRef.current === audio) {
+        setErrorDetail(
+          isId
+            ? "Gagal memutar audio Jepang dari server. Periksa koneksi internet lalu coba lagi."
+            : "Failed to play Japanese audio from server. Check your connection and try again.",
+        );
+        setState("error");
+      }
+    };
+
+    audio
+      .play()
+      .then(() => {
+        if (audioRef.current === audio) {
+          setState("playing");
+        }
+      })
+      .catch(() => {
+        if (audioRef.current === audio) {
+          setErrorDetail(
+            isId
+              ? "Gagal memutar audio Jepang dari server. Coba tekan tombol putar sekali lagi."
+              : "Failed to play Japanese audio from server. Please try pressing play again.",
+          );
+          setState("error");
+        }
+      });
+  }, [isId, ttsScript.rate, ttsScript.text]);
 
   const handleTogglePlay = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setState("unsupported");
-      return;
-    }
-
-    const synth = window.speechSynthesis;
-    clearPendingTimer();
-
-    if (state === "playing") {
-      utteranceRef.current = null;
-      synth.cancel();
+    if (state === "playing" || state === "loading") {
+      stopAll();
       setState("idle");
       return;
     }
 
-    const speakNow = () => {
-      try {
-        const availableVoices = synth.getVoices();
-        if (availableVoices.length > 0) {
-          voicesRef.current = availableVoices;
-        }
-        const jpVoice = findJapaneseVoice(voicesRef.current);
+    const canUseSpeech =
+      typeof window !== "undefined" && "speechSynthesis" in window;
+    if (!canUseSpeech) {
+      playViaServerAudio();
+      return;
+    }
 
+    const synth = window.speechSynthesis;
+    const availableVoices = synth.getVoices();
+    if (availableVoices.length > 0) {
+      voicesRef.current = availableVoices;
+    }
+    const jpVoice = findJapaneseVoice(voicesRef.current);
+
+    // If the browser/OS has no Japanese voice installed (common on Linux),
+    // automatically use the server /api/tts MP3 stream instead of failing.
+    if (!jpVoice) {
+      playViaServerAudio();
+      return;
+    }
+
+    const speakWithBrowser = () => {
+      try {
         const utterance = new SpeechSynthesisUtterance(ttsScript.text);
         utterance.lang = "ja-JP";
+        utterance.voice = jpVoice;
         utterance.rate = ttsScript.rate ?? 0.92;
-        if (jpVoice) {
-          utterance.voice = jpVoice;
-        }
 
         utteranceRef.current = utterance;
         utterance.onend = () => {
@@ -116,94 +173,43 @@ export function TtsAudioPlayer({
           }
         };
         utterance.onerror = (event) => {
-          if (utteranceRef.current !== utterance) {
-            return;
-          }
-          // Normal cancel/interrupt events happen when stopping or replaying.
+          if (utteranceRef.current !== utterance) return;
+          utteranceRef.current = null;
           if (event.error === "canceled" || event.error === "interrupted") {
-            utteranceRef.current = null;
             setState("idle");
             return;
           }
-          utteranceRef.current = null;
-          const isVoiceMissing =
-            event.error === "language-unavailable" ||
-            event.error === "voice-unavailable" ||
-            (!jpVoice && event.error === "synthesis-failed");
-          setErrorDetail(
-            isVoiceMissing
-              ? isId
-                ? "Suara bahasa Jepang (ja-JP) belum tersedia di browser/OS ini. Coba gunakan Chrome atau Edge, atau aktifkan voice Jepang di pengaturan sistem."
-                : "No Japanese (ja-JP) voice is available in this browser/OS. Try Chrome or Edge, or install a Japanese system voice."
-              : isId
-                ? `Gagal memutar suara TTS (${event.error || "unknown"}). Coba tekan tombol putar sekali lagi.`
-                : `Failed to play TTS audio (${event.error || "unknown"}). Please try pressing play again.`,
-          );
-          setState("error");
+          // Fall back automatically to server MP3 if browser speech fails.
+          playViaServerAudio();
         };
 
         setErrorDetail(null);
         setState("playing");
-
         if (synth.paused) {
           synth.resume();
         }
         synth.speak(utterance);
       } catch {
         utteranceRef.current = null;
-        setErrorDetail(
-          isId
-            ? "Gagal memutar suara TTS. Coba tekan tombol putar sekali lagi."
-            : "Failed to play TTS audio. Please try pressing play again.",
-        );
-        setState("error");
+        playViaServerAudio();
       }
     };
 
-    // Only cancel if something is currently active, and wait a tick so Chromium
-    // doesn't abort the newly queued utterance synchronously.
     if (synth.speaking || synth.pending) {
       utteranceRef.current = null;
       synth.cancel();
       startTimerRef.current = window.setTimeout(() => {
         startTimerRef.current = null;
-        speakNow();
+        speakWithBrowser();
       }, 60);
     } else {
-      speakNow();
+      speakWithBrowser();
     }
-  }, [clearPendingTimer, isId, state, ttsScript.rate, ttsScript.text]);
+  }, [playViaServerAudio, state, stopAll, ttsScript.rate, ttsScript.text]);
 
   const displayLabel =
-    label ?? (isId ? "Audio Simulasi (TTS Jepang)" : "Simulated Audio (Japanese TTS)");
-
-  if (state === "unsupported") {
-    return (
-      <div className="rounded-lg border border-border bg-elevated/60 p-4">
-        <div className="flex items-start gap-3">
-          <span
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-muted"
-            aria-hidden="true"
-          >
-            <VolumeX className="h-4 w-4" />
-          </span>
-          <div className="min-w-0 space-y-1">
-            <p className="text-xs font-medium text-ink-muted">{displayLabel}</p>
-            <p className="text-sm font-medium text-ink">
-              {isId
-                ? "Browser tidak mendukung pemutaran suara TTS."
-                : "Your browser does not support speech synthesis playback."}
-            </p>
-            <p className="text-xs leading-relaxed text-ink-secondary">
-              {isId
-                ? "Gunakan mode latihan untuk membaca transkrip dialog, atau buka di Chrome/Safari terbaru."
-                : "Switch to practice mode to read the dialogue transcript, or try a recent version of Chrome or Safari."}
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+    label ??
+    (isId ? "Audio Simulasi (TTS Jepang)" : "Simulated Audio (Japanese TTS)");
 
   return (
     <div className="rounded-lg border border-border bg-elevated/50 p-4">
@@ -215,14 +221,19 @@ export function TtsAudioPlayer({
         <button
           type="button"
           onClick={handleTogglePlay}
-          aria-pressed={state === "playing"}
+          aria-pressed={state === "playing" || state === "loading"}
           className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-            state === "playing"
+            state === "playing" || state === "loading"
               ? "border-accent bg-accent text-accent-ink hover:bg-accent-hover"
               : "border-accent/40 bg-accent-soft text-accent hover:bg-accent hover:text-accent-ink"
           }`}
         >
-          {state === "playing" ? (
+          {state === "loading" ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              {isId ? "Memuat Audio..." : "Loading Audio..."}
+            </>
+          ) : state === "playing" ? (
             <>
               <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
               {isId ? "Hentikan Audio" : "Stop Audio"}
