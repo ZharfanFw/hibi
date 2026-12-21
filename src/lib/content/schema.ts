@@ -306,6 +306,7 @@ export const examSectionSchema = z.object({
   allowFlag: z.boolean(),
   scoringGroup: examScoringGroupSchema.optional(),
   scaleMax: z.number().positive().optional(),
+  preserveFurigana: z.boolean().optional(),
   mondai: z.array(examMondaiSchema).optional(),
   stimuli: z.array(examStimulusSchema).optional(),
   questions: z.array(quizQuestionSchema).min(1),

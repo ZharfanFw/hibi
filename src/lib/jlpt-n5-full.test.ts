@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { JLPT_N5_FULL_EXAM } from "@/data/exams-jlpt-n5-full";
 import { examPackageSchema } from "@/lib/content/schema";
+import { validateExamPackage } from "@/lib/content/validator";
 import {
   createExamSession,
   prepareExamSections,
+  resolveExamReadingPolicy,
   scoreExamSession,
   selectExamAnswer,
   startExamSession,
@@ -40,7 +42,7 @@ describe("exam-jlpt-n5-full integrity & scoring", () => {
     ]);
   });
 
-  it("has valid answerOptionId, mondaiId, stimulusId, starOrder, and refIds", () => {
+  it("has valid references and section-level preserveFurigana via validateExamPackage", () => {
     const knownIds = new Set<string>([
       ...CONTENT_BUNDLE.kana.map((i) => i.id),
       ...CONTENT_BUNDLE.kanji.map((i) => i.id),
@@ -49,32 +51,25 @@ describe("exam-jlpt-n5-full integrity & scoring", () => {
       ...CONTENT_BUNDLE.dokkai.map((i) => i.id),
     ]);
 
-    for (const section of JLPT_N5_FULL_EXAM.sections) {
-      const mondaiIds = new Set((section.mondai ?? []).map((m) => m.id));
-      const stimulusIds = new Set((section.stimuli ?? []).map((s) => s.id));
+    const { errors } = validateExamPackage(JLPT_N5_FULL_EXAM, knownIds);
+    expect(errors).toEqual([]);
 
-      for (const q of section.questions) {
-        const optionIds = new Set(q.options.map((o) => o.id));
-        expect(optionIds.has(q.answerOptionId)).toBe(true);
-
-        if (q.mondaiId) {
-          expect(mondaiIds.has(q.mondaiId)).toBe(true);
-        }
-        if (q.stimulusId) {
-          expect(stimulusIds.has(q.stimulusId)).toBe(true);
-        }
-        if (q.starOrder) {
-          expect(q.starOrder.starSlotIndex).toBeGreaterThanOrEqual(0);
-          expect(q.starOrder.starSlotIndex).toBeLessThanOrEqual(3);
-          for (const optId of q.starOrder.correctOrderOptionIds) {
-            expect(optionIds.has(optId)).toBe(true);
-          }
-        }
-        for (const refId of q.refIds ?? []) {
-          expect(knownIds.has(refId)).toBe(true);
-        }
-      }
-    }
+    const [vocab, grammar] = JLPT_N5_FULL_EXAM.sections;
+    expect(resolveExamReadingPolicy("exam", "in-section", vocab, vocab.questions[0])).toEqual({
+      forceHideRomaji: true,
+      forceHideFurigana: true,
+      disableCrossLinks: true,
+    });
+    expect(resolveExamReadingPolicy("exam", "in-section", grammar, grammar.questions[0])).toEqual({
+      forceHideRomaji: true,
+      forceHideFurigana: false,
+      disableCrossLinks: true,
+    });
+    expect(resolveExamReadingPolicy("exam", "submitted", vocab, vocab.questions[0])).toEqual({
+      forceHideRomaji: false,
+      forceHideFurigana: false,
+      disableCrossLinks: false,
+    });
   });
 
   it("keeps TTS-playable Listening section in exam mode", () => {

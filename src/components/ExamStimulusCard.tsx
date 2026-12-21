@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { CrossLinkMap } from "@/lib/content/cross-link";
 import type { ExamStimulus } from "@/lib/content/schema";
+import type { ReadingPolicy } from "@/lib/exam-engine";
 import type { Locale } from "@/lib/i18n";
 import { AnnotatedText } from "./AnnotatedText";
 import { BilingualCopy } from "./BilingualCopy";
@@ -20,9 +21,7 @@ interface ExamStimulusCardProps {
   stimulus: ExamStimulus;
   locale: Locale;
   crossLinks?: CrossLinkMap;
-  forceHideRomaji: boolean;
-  forceHideFurigana: boolean;
-  disableCrossLinks: boolean;
+  readingPolicy?: ReadingPolicy;
 }
 
 function SituationSceneVisual({
@@ -128,9 +127,7 @@ export function ExamStimulusCard({
   stimulus,
   locale,
   crossLinks,
-  forceHideRomaji,
-  forceHideFurigana,
-  disableCrossLinks,
+  readingPolicy,
 }: ExamStimulusCardProps) {
   if (stimulus.kind === "situation-svg" && stimulus.sceneId) {
     return <SituationSceneVisual sceneId={stimulus.sceneId} locale={locale} />;
@@ -179,9 +176,7 @@ export function ExamStimulusCard({
             segments={stimulus.segments}
             locale={locale}
             crossLinks={crossLinks}
-            forceHideRomaji={forceHideRomaji}
-            forceHideFurigana={forceHideFurigana}
-            disableCrossLinks={disableCrossLinks}
+            readingPolicy={readingPolicy}
             textClassName="jp-text text-base leading-loose text-ink sm:text-lg"
           />
         </div>

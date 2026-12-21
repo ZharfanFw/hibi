@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, PenTool, X } from "lucide-react";
 import type { CrossLinkInfo, CrossLinkKind, CrossLinkMap } from "@/lib/content/cross-link";
+import type { ReadingPolicy } from "@/lib/exam-engine";
 import { resolveContentHref } from "@/lib/content/routes";
 import type { TokenSegment } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
@@ -17,9 +18,7 @@ interface AnnotatedTextProps {
   crossLinks?: CrossLinkMap;
   textClassName?: string;
   romajiClassName?: string;
-  forceHideRomaji?: boolean;
-  forceHideFurigana?: boolean;
-  disableCrossLinks?: boolean;
+  readingPolicy?: ReadingPolicy;
   underlineText?: string;
 }
 
@@ -169,9 +168,7 @@ export function AnnotatedText({
   crossLinks,
   textClassName = "jp-text text-xl font-medium text-ink sm:text-2xl",
   romajiClassName = "mt-1.5 text-sm text-ink-secondary",
-  forceHideRomaji = false,
-  forceHideFurigana = false,
-  disableCrossLinks = false,
+  readingPolicy,
   underlineText,
 }: AnnotatedTextProps) {
   const { preferences } = useAppPreferences();
@@ -180,8 +177,9 @@ export function AnnotatedText({
   const triggerRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [alignRight, setAlignRight] = useState(false);
-  const showRomaji = !forceHideRomaji && preferences.showRomaji;
-  const showFurigana = !forceHideFurigana && preferences.showFurigana;
+  const disableCrossLinks = readingPolicy?.disableCrossLinks ?? false;
+  const showRomaji = !(readingPolicy?.forceHideRomaji ?? false) && preferences.showRomaji;
+  const showFurigana = !(readingPolicy?.forceHideFurigana ?? false) && preferences.showFurigana;
   const romajiLine = showRomaji ? formatRomaji(segments) : "";
 
   useEffect(() => {

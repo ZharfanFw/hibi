@@ -30,7 +30,7 @@ import {
   goToQuestion,
   goToSection,
   hasAudioUrl,
-  hasTtsScript,
+  resolveExamReadingPolicy,
   openSectionReview,
   prepareExamSections,
   restoreExamSessionState,
@@ -46,10 +46,9 @@ import {
 import { resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { AnnotatedText } from "./AnnotatedText";
-import { AudioSlot } from "./AudioSlot";
+import { ExamAudioPlayer } from "./ExamAudioPlayer";
 import { ExamStimulusCard } from "./ExamStimulusCard";
 import { StarOrderWidget } from "./StarOrderWidget";
-import { TtsAudioPlayer } from "./TtsAudioPlayer";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { ExamAttemptHistory } from "./ExamAttemptHistory";
@@ -832,7 +831,12 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   }
 
   const isLastSection = session.sectionIndex >= session.sections.length - 1;
-  const isStrictExamActive = session.mode === "exam";
+  const readingPolicy = resolveExamReadingPolicy(
+    session.mode,
+    session.stage,
+    activeSection,
+    activeQuestion,
+  );
   const selectedOptionId = session.answers[activeQuestion.id];
   const isAnswered = selectedOptionId !== undefined;
   const isCorrect = selectedOptionId === activeQuestion.answerOptionId;
@@ -843,7 +847,6 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   const activeStimulus = activeQuestion.stimulusId
     ? activeSection.stimuli?.find((st) => st.id === activeQuestion.stimulusId)
     : undefined;
-  const hasTts = hasTtsScript(activeQuestion);
   const needsTranscriptFallback =
     (activeSection.kind === "listening" || activeQuestion.type === "listening") &&
     !hasAudioUrl(activeQuestion) &&
@@ -1140,11 +1143,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                         segments={activeMondai.example.segments}
                         locale={locale}
                         crossLinks={crossLinks}
-                        forceHideRomaji={isStrictExamActive}
-                        forceHideFurigana={
-                          isStrictExamActive && !activeQuestion.preserveFurigana
-                        }
-                        disableCrossLinks={isStrictExamActive}
+                        readingPolicy={readingPolicy}
                         textClassName="jp-text text-sm font-medium text-ink"
                       />
                     </div>
@@ -1159,18 +1158,19 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
               stimulus={activeStimulus}
               locale={locale}
               crossLinks={crossLinks}
-              forceHideRomaji={isStrictExamActive}
-              forceHideFurigana={
-                isStrictExamActive && !activeQuestion.preserveFurigana
-              }
-              disableCrossLinks={isStrictExamActive}
+              readingPolicy={readingPolicy}
             />
           ) : null}
 
-          {hasAudioUrl(activeQuestion) && activeQuestion.audio ? (
-            <AudioSlot audio={activeQuestion.audio} locale={locale} />
-          ) : hasTts && activeQuestion.ttsScript ? (
-            <TtsAudioPlayer ttsScript={activeQuestion.ttsScript} locale={locale} />
+          {activeSection.kind === "listening" ||
+          activeQuestion.type === "listening" ||
+          activeQuestion.audio?.url ||
+          activeQuestion.ttsScript ? (
+            <ExamAudioPlayer
+              audio={activeQuestion.audio}
+              ttsScript={activeQuestion.ttsScript}
+              locale={locale}
+            />
           ) : null}
 
           <h2 className="text-lg font-semibold leading-snug text-ink">
@@ -1183,11 +1183,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                 segments={activeQuestion.segments}
                 locale={locale}
                 crossLinks={crossLinks}
-                forceHideRomaji={isStrictExamActive}
-                forceHideFurigana={
-                  isStrictExamActive && !activeQuestion.preserveFurigana
-                }
-                disableCrossLinks={isStrictExamActive}
+                readingPolicy={readingPolicy}
                 underlineText={activeQuestion.underlineText}
               />
             </div>

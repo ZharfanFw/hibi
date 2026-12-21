@@ -94,6 +94,36 @@ export const EXAM_SCORE_DISCLAIMER: BilingualText = {
   en: "This score is a local weighted estimate for self-practice and is not an official score from JLPT/JFT-Basic/SSW.",
 };
 
+export interface ReadingPolicy {
+  forceHideRomaji: boolean;
+  forceHideFurigana: boolean;
+  disableCrossLinks: boolean;
+}
+
+export function resolveExamReadingPolicy(
+  mode: ExamMode,
+  stage: ExamStage,
+  section?: ExamSection | null,
+  question?: QuizQuestion | null,
+): ReadingPolicy {
+  const isStrict = mode === "exam" && stage !== "submitted";
+  if (!isStrict) {
+    return {
+      forceHideRomaji: false,
+      forceHideFurigana: false,
+      disableCrossLinks: false,
+    };
+  }
+  const keepFurigana = Boolean(
+    question?.preserveFurigana ?? section?.preserveFurigana ?? false,
+  );
+  return {
+    forceHideRomaji: true,
+    forceHideFurigana: !keepFurigana,
+    disableCrossLinks: true,
+  };
+}
+
 export function hasAudioUrl(question: QuizQuestion): boolean {
   return Boolean(question.audio?.url && question.audio.url.trim().length > 0);
 }

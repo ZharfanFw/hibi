@@ -2,6 +2,7 @@ import {
   contentBundleSchema,
   type AudioSlot,
   type ContentBundle,
+  type ExamPackage,
   type Provenance,
   type QuizQuestion,
   type TokenSegment,
@@ -320,6 +321,121 @@ function collectCounts(bundle: ContentBundle): ContentCounts {
     units: bundle.units.length,
     examPackages: bundle.examPackages.length,
   };
+}
+
+export function validateExamPackage(
+  pkg: ExamPackage,
+  knownIds: ReadonlySet<string>,
+  path = `examPackages[${pkg.id}]`,
+): { errors: ValidationIssue[]; warnings: ValidationIssue[] } {
+  const errors: ValidationIssue[] = [];
+  const warnings: ValidationIssue[] = [];
+
+  checkBilingual(pkg.title, `${path}.title`, pkg.id, errors, warnings);
+  checkBilingual(pkg.description, `${path}.description`, pkg.id, errors, warnings);
+  pkg.sections.forEach((sec, sIdx) => {
+    const secPath = `${path}.sections[${sIdx}]`;
+    checkBilingual(sec.title, `${secPath}.title`, sec.id, errors, warnings);
+    const secQuestionIds = new Set(sec.questions.map((q) => q.id));
+    const secMondaiIds = new Set<string>();
+    const secStimulusIds = new Set<string>();
+
+    sec.mondai?.forEach((m, mIdx) => {
+      const mPath = `${secPath}.mondai[${mIdx}]`;
+      if (secMondaiIds.has(m.id)) {
+        errors.push({
+          code: "duplicate_id",
+          path: `${mPath}.id`,
+          itemId: m.id,
+          message: `Duplicate mondai ID "${m.id}" in section "${sec.id}".`,
+        });
+      } else {
+        secMondaiIds.add(m.id);
+      }
+      checkBilingual(m.title, `${mPath}.title`, m.id, errors, warnings);
+      checkBilingual(m.instruction, `${mPath}.instruction`, m.id, errors, warnings);
+      m.questionIds.forEach((qId, qi) => {
+        if (!secQuestionIds.has(qId)) {
+          errors.push({
+            code: "missing_cross_link",
+            path: `${mPath}.questionIds[${qi}]`,
+            itemId: m.id,
+            message: `Mondai "${m.id}" references missing question ID "${qId}" in section "${sec.id}".`,
+          });
+        }
+      });
+    });
+
+    sec.stimuli?.forEach((st, stIdx) => {
+      const stPath = `${secPath}.stimuli[${stIdx}]`;
+      if (secStimulusIds.has(st.id)) {
+        errors.push({
+          code: "duplicate_id",
+          path: `${stPath}.id`,
+          itemId: st.id,
+          message: `Duplicate stimulus ID "${st.id}" in section "${sec.id}".`,
+        });
+      } else {
+        secStimulusIds.add(st.id);
+      }
+      if (st.title) {
+        checkBilingual(st.title, `${stPath}.title`, st.id, errors, warnings);
+      }
+      if (st.context) {
+        checkBilingual(st.context, `${stPath}.context`, st.id, errors, warnings);
+      }
+      checkSegmentsCrossLinks(
+        st.segments,
+        `${stPath}.segments`,
+        st.id,
+        knownIds,
+        errors,
+      );
+    });
+
+    sec.questions.forEach((q, qIdx) => {
+      const qPath = `${secPath}.questions[${qIdx}]`;
+      checkQuestion(
+        q,
+        qPath,
+        sec.kind === "listening",
+        knownIds,
+        errors,
+        warnings,
+      );
+      if (q.mondaiId && !secMondaiIds.has(q.mondaiId)) {
+        errors.push({
+          code: "missing_cross_link",
+          path: `${qPath}.mondaiId`,
+          itemId: q.id,
+          message: `Question "${q.id}" references missing mondai ID "${q.mondaiId}" in section "${sec.id}".`,
+        });
+      }
+      if (q.stimulusId && !secStimulusIds.has(q.stimulusId)) {
+        errors.push({
+          code: "missing_cross_link",
+          path: `${qPath}.stimulusId`,
+          itemId: q.id,
+          message: `Question "${q.id}" references missing stimulus ID "${q.stimulusId}" in section "${sec.id}".`,
+        });
+      }
+      if (q.starOrder) {
+        const optIds = new Set(q.options.map((o) => o.id));
+        q.starOrder.correctOrderOptionIds.forEach((optId, oi) => {
+          if (!optIds.has(optId)) {
+            errors.push({
+              code: "invalid_answer_key",
+              path: `${qPath}.starOrder.correctOrderOptionIds[${oi}]`,
+              itemId: q.id,
+              message: `starOrder option ID "${optId}" does not match any option in question "${q.id}".`,
+            });
+          }
+        });
+      }
+    });
+  });
+
+  return { errors, warnings };
 }
 
 export function validateContentBundle(
@@ -657,110 +773,9 @@ export function validateContentBundle(
   });
 
   bundle.examPackages.forEach((pkg, idx) => {
-    const path = `examPackages[${idx}]`;
-    checkBilingual(pkg.title, `${path}.title`, pkg.id, errors, warnings);
-    checkBilingual(pkg.description, `${path}.description`, pkg.id, errors, warnings);
-    pkg.sections.forEach((sec, sIdx) => {
-      const secPath = `${path}.sections[${sIdx}]`;
-      checkBilingual(sec.title, `${secPath}.title`, sec.id, errors, warnings);
-      const secQuestionIds = new Set(sec.questions.map((q) => q.id));
-      const secMondaiIds = new Set<string>();
-      const secStimulusIds = new Set<string>();
-
-      sec.mondai?.forEach((m, mIdx) => {
-        const mPath = `${secPath}.mondai[${mIdx}]`;
-        if (secMondaiIds.has(m.id)) {
-          errors.push({
-            code: "duplicate_id",
-            path: `${mPath}.id`,
-            itemId: m.id,
-            message: `Duplicate mondai ID "${m.id}" in section "${sec.id}".`,
-          });
-        } else {
-          secMondaiIds.add(m.id);
-        }
-        checkBilingual(m.title, `${mPath}.title`, m.id, errors, warnings);
-        checkBilingual(m.instruction, `${mPath}.instruction`, m.id, errors, warnings);
-        m.questionIds.forEach((qId, qi) => {
-          if (!secQuestionIds.has(qId)) {
-            errors.push({
-              code: "missing_cross_link",
-              path: `${mPath}.questionIds[${qi}]`,
-              itemId: m.id,
-              message: `Mondai "${m.id}" references missing question ID "${qId}" in section "${sec.id}".`,
-            });
-          }
-        });
-      });
-
-      sec.stimuli?.forEach((st, stIdx) => {
-        const stPath = `${secPath}.stimuli[${stIdx}]`;
-        if (secStimulusIds.has(st.id)) {
-          errors.push({
-            code: "duplicate_id",
-            path: `${stPath}.id`,
-            itemId: st.id,
-            message: `Duplicate stimulus ID "${st.id}" in section "${sec.id}".`,
-          });
-        } else {
-          secStimulusIds.add(st.id);
-        }
-        if (st.title) {
-          checkBilingual(st.title, `${stPath}.title`, st.id, errors, warnings);
-        }
-        if (st.context) {
-          checkBilingual(st.context, `${stPath}.context`, st.id, errors, warnings);
-        }
-        checkSegmentsCrossLinks(
-          st.segments,
-          `${stPath}.segments`,
-          st.id,
-          knownIds,
-          errors,
-        );
-      });
-
-      sec.questions.forEach((q, qIdx) => {
-        const qPath = `${secPath}.questions[${qIdx}]`;
-        checkQuestion(
-          q,
-          qPath,
-          sec.kind === "listening",
-          knownIds,
-          errors,
-          warnings,
-        );
-        if (q.mondaiId && !secMondaiIds.has(q.mondaiId)) {
-          errors.push({
-            code: "missing_cross_link",
-            path: `${qPath}.mondaiId`,
-            itemId: q.id,
-            message: `Question "${q.id}" references missing mondai ID "${q.mondaiId}" in section "${sec.id}".`,
-          });
-        }
-        if (q.stimulusId && !secStimulusIds.has(q.stimulusId)) {
-          errors.push({
-            code: "missing_cross_link",
-            path: `${qPath}.stimulusId`,
-            itemId: q.id,
-            message: `Question "${q.id}" references missing stimulus ID "${q.stimulusId}" in section "${sec.id}".`,
-          });
-        }
-        if (q.starOrder) {
-          const optIds = new Set(q.options.map((o) => o.id));
-          q.starOrder.correctOrderOptionIds.forEach((optId, oi) => {
-            if (!optIds.has(optId)) {
-              errors.push({
-                code: "invalid_answer_key",
-                path: `${qPath}.starOrder.correctOrderOptionIds[${oi}]`,
-                itemId: q.id,
-                message: `starOrder option ID "${optId}" does not match any option in question "${q.id}".`,
-              });
-            }
-          });
-        }
-      });
-    });
+    const result = validateExamPackage(pkg, knownIds, `examPackages[${idx}]`);
+    errors.push(...result.errors);
+    warnings.push(...result.warnings);
   });
 
   return {
