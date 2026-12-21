@@ -1,4 +1,5 @@
 import type { LearningUnit, QuizQuestion } from "@/lib/content/schema";
+import { N5_UNITS_BATCH2 } from "./units-n5-batch2";
 
 const UNIT_1_MINI_CHECK: readonly QuizQuestion[] = [
   {
@@ -626,6 +627,7 @@ export const N5_UNITS: readonly LearningUnit[] = [
     tier: "free",
     sourceType: "original",
   },
+  ...N5_UNITS_BATCH2,
 ];
 
 export function getLearningUnitBySlug(

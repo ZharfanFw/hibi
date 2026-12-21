@@ -1,4 +1,5 @@
 import type { TokenSegment, VocabEntry } from "@/lib/content/schema";
+import { IMPORTED_VOCAB_N5 } from "./vocab-n5-imported";
 
 interface RawVocabItem {
   slug: string;
@@ -1103,25 +1104,28 @@ const VOCAB_N5_RAW: readonly RawVocabItem[] = [
   },
 ];
 
-export const VOCAB_N5: readonly VocabEntry[] = VOCAB_N5_RAW.map((item) => ({
-  id: `vocab-n5-${item.slug}`,
-  word: item.word,
-  reading: item.reading,
-  romaji: item.romaji,
-  meaning: item.meaning,
-  partOfSpeech: item.partOfSpeech,
-  jlptLevel: "N5" as const,
-  examples: [
-    {
-      segments: [...item.segments],
-      translation: item.translation,
-    },
-  ],
-  audio: {},
-  ...(item.pitchAccent ? { pitchAccent: item.pitchAccent } : {}),
-  tier: "free" as const,
-  sourceType: "original" as const,
-}));
+export const VOCAB_N5: readonly VocabEntry[] = [
+  ...VOCAB_N5_RAW.map((item) => ({
+    id: `vocab-n5-${item.slug}`,
+    word: item.word,
+    reading: item.reading,
+    romaji: item.romaji,
+    meaning: item.meaning,
+    partOfSpeech: item.partOfSpeech,
+    jlptLevel: "N5" as const,
+    examples: [
+      {
+        segments: [...item.segments],
+        translation: item.translation,
+      },
+    ],
+    audio: {},
+    ...(item.pitchAccent ? { pitchAccent: item.pitchAccent } : {}),
+    tier: "free" as const,
+    sourceType: "original" as const,
+  })),
+  ...IMPORTED_VOCAB_N5,
+];
 
 export function getVocabSlug(entry: VocabEntry): string {
   return entry.id.replace(/^vocab-n5-/, "");

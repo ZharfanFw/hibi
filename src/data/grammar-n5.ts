@@ -1,4 +1,5 @@
 import type { GrammarEntry, TokenSegment } from "@/lib/content/schema";
+import { GRAMMAR_N5_BATCH2 } from "./grammar-n5-batch2";
 
 interface RawGrammarItem {
   slug: string;
@@ -463,20 +464,23 @@ const GRAMMAR_N5_RAW: readonly RawGrammarItem[] = [
   },
 ];
 
-export const GRAMMAR_N5: GrammarEntry[] = GRAMMAR_N5_RAW.map((item) => ({
-  id: `grammar-n5-${item.slug}`,
-  pattern: item.pattern,
-  title: item.title,
-  explanation: item.explanation,
-  notes: item.notes,
-  examples: item.examples.map((example) => ({
-    segments: [...example.segments],
-    translation: example.translation,
+export const GRAMMAR_N5: GrammarEntry[] = [
+  ...GRAMMAR_N5_RAW.map((item) => ({
+    id: `grammar-n5-${item.slug}`,
+    pattern: item.pattern,
+    title: item.title,
+    explanation: item.explanation,
+    notes: item.notes,
+    examples: item.examples.map((example) => ({
+      segments: [...example.segments],
+      translation: example.translation,
+    })),
+    jlptLevel: "N5" as const,
+    tier: "free" as const,
+    sourceType: "original" as const,
   })),
-  jlptLevel: "N5",
-  tier: "free",
-  sourceType: "original",
-}));
+  ...GRAMMAR_N5_BATCH2,
+];
 
 export function getGrammarSlug(entry: GrammarEntry): string {
   return entry.id.replace(/^grammar-n5-/, "");

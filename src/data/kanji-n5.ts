@@ -1,4 +1,5 @@
 import type { KanjiEntry } from "@/lib/content/schema";
+import { IMPORTED_KANJI_N5 } from "./kanji-n5-imported";
 import { strokeOrderRefIdForChar } from "./stroke-order-refs";
 
 interface RawKanjiItem {
@@ -260,25 +261,28 @@ const KANJI_N5_RAW: readonly RawKanjiItem[] = [
   },
 ];
 
-export const KANJI_N5: readonly KanjiEntry[] = KANJI_N5_RAW.map((item) => ({
-  id: `kanji-n5-${item.slug}`,
-  char: item.char,
-  onyomi: [...item.onyomi],
-  kunyomi: [...item.kunyomi],
-  meaning: item.meaning,
-  strokeCount: item.strokeCount,
-  strokeOrderRefIds: [strokeOrderRefIdForChar(item.char)],
-  examples: item.examples.map((ex) => ({
-    word: ex.word,
-    reading: ex.reading,
-    romaji: ex.romaji,
-    meaning: ex.meaning,
-    ...(ex.refId ? { refId: ex.refId } : {}),
+export const KANJI_N5: readonly KanjiEntry[] = [
+  ...KANJI_N5_RAW.map((item) => ({
+    id: `kanji-n5-${item.slug}`,
+    char: item.char,
+    onyomi: [...item.onyomi],
+    kunyomi: [...item.kunyomi],
+    meaning: item.meaning,
+    strokeCount: item.strokeCount,
+    strokeOrderRefIds: [strokeOrderRefIdForChar(item.char)],
+    examples: item.examples.map((ex) => ({
+      word: ex.word,
+      reading: ex.reading,
+      romaji: ex.romaji,
+      meaning: ex.meaning,
+      ...(ex.refId ? { refId: ex.refId } : {}),
+    })),
+    jlptLevel: "N5" as const,
+    tier: "free" as const,
+    sourceType: "original" as const,
   })),
-  jlptLevel: "N5" as const,
-  tier: "free" as const,
-  sourceType: "original" as const,
-}));
+  ...IMPORTED_KANJI_N5,
+];
 
 export function getKanjiSlug(entry: KanjiEntry): string {
   return entry.id.replace(/^kanji-n5-/, "");

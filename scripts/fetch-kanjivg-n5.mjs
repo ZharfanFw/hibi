@@ -1,14 +1,15 @@
 import { mkdir, writeFile, access, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const N5_KANJI_CHARS = [
+const BATCH_1_KANJI_CHARS = [
   "日", "月", "火", "水", "木", "金", "土", "人", "本", "語",
   "学", "生", "先", "大", "小", "行", "来", "見", "食", "飲",
 ];
 
 const OUTPUT_DIR = path.resolve(process.cwd(), "public/kanjivg");
+const MANIFEST_PATH = path.resolve(process.cwd(), "scripts/data/n5-kanji-manifest.json");
 const BASE_URL = "https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji";
-const CONCURRENCY = 5;
+const CONCURRENCY = 6;
 
 async function fileExists(filePath) {
   try {
@@ -47,23 +48,35 @@ async function fetchOne(char) {
     return { char, hex, strokes: 0, status: "invalid-svg" };
   }
 
+  if (!svg.includes("Ulrich Apel") || !svg.includes("by-sa/3.0")) {
+    return { char, hex, strokes: 0, status: "missing-license-header" };
+  }
+
   await writeFile(targetPath, svg, "utf8");
   return { char, hex, strokes: countStrokes(svg), status: "downloaded" };
 }
 
 async function main() {
   await mkdir(OUTPUT_DIR, { recursive: true });
+  let batch2Chars = [];
+  if (await fileExists(MANIFEST_PATH)) {
+    const manifest = JSON.parse(await readFile(MANIFEST_PATH, "utf8"));
+    batch2Chars = manifest.map((item) => item.char);
+  }
+  const allChars = Array.from(new Set([...BATCH_1_KANJI_CHARS, ...batch2Chars]));
+
   const results = [];
-  for (let i = 0; i < N5_KANJI_CHARS.length; i += CONCURRENCY) {
-    const batch = N5_KANJI_CHARS.slice(i, i + CONCURRENCY);
+  for (let i = 0; i < allChars.length; i += CONCURRENCY) {
+    const batch = allChars.slice(i, i + CONCURRENCY);
     const batchResults = await Promise.all(batch.map((ch) => fetchOne(ch)));
     results.push(...batchResults);
   }
 
   const failed = results.filter((r) => r.status !== "downloaded" && r.status !== "cached");
-  for (const r of results) {
-    console.log(`${r.char} | ${r.hex} | ${r.strokes} | ${r.status}`);
-  }
+  const downloaded = results.filter((r) => r.status === "downloaded").length;
+  const cached = results.filter((r) => r.status === "cached").length;
+  console.log(`[fetch-kanjivg-n5] Total ${results.length} kanji (${downloaded} downloaded, ${cached} cached, ${failed.length} failed).`);
+
   if (failed.length > 0) {
     console.error("Failed items:", failed);
     process.exit(1);

@@ -1,4 +1,8 @@
 import type { ExamPackage } from "@/lib/content/schema";
+import {
+  JLPT_N5_EXTRA_GRAMMAR_QUESTIONS,
+  JLPT_N5_EXTRA_VOCAB_QUESTIONS,
+} from "./exams-jlpt-n5-extra";
 
 export const JLPT_N5_MINI_EXAM: ExamPackage = {
   id: "exam-jlpt-n5-mini",
@@ -25,7 +29,7 @@ export const JLPT_N5_MINI_EXAM: ExamPackage = {
         en: "Vocabulary & Kanji",
       },
       kind: "vocab-kanji",
-      timeLimitSec: 600,
+      timeLimitSec: 1200,
       allowFlag: false,
       questions: [
         {
@@ -148,6 +152,7 @@ export const JLPT_N5_MINI_EXAM: ExamPackage = {
           },
           refIds: ["kanji-n5-ka", "vocab-n5-kayoubi"],
         },
+        ...JLPT_N5_EXTRA_VOCAB_QUESTIONS,
       ],
     },
     {
@@ -157,7 +162,7 @@ export const JLPT_N5_MINI_EXAM: ExamPackage = {
         en: "Grammar & Reading",
       },
       kind: "grammar-reading",
-      timeLimitSec: 900,
+      timeLimitSec: 1500,
       allowFlag: false,
       questions: [
         {
@@ -260,6 +265,7 @@ export const JLPT_N5_MINI_EXAM: ExamPackage = {
           },
           refIds: ["vocab-n5-nihongo", "vocab-n5-benkyou-suru", "vocab-n5-sensei"],
         },
+        ...JLPT_N5_EXTRA_GRAMMAR_QUESTIONS,
       ],
     },
     {

@@ -1,4 +1,5 @@
 import type { StrokeOrderRef } from "@/lib/content/schema";
+import { IMPORTED_STROKE_ORDER_REFS } from "./stroke-order-refs-imported";
 
 const KANA_STROKE_ENTRIES: readonly (readonly [string, number])[] = [
   // Hiragana (74 codepoints)
@@ -67,19 +68,19 @@ export function strokeOrderRefIdForChar(char: string): string {
 }
 
 export const STROKE_ORDER_REFS: readonly StrokeOrderRef[] = [
-  ...KANA_STROKE_ENTRIES,
-  ...N5_KANJI_STROKE_ENTRIES,
-].map(
-  ([codepoint, strokeCount]) => ({
-    id: `svg-${codepoint}`,
-    char: String.fromCodePoint(parseInt(codepoint, 16)),
-    codepoint,
-    svgPath: `/kanjivg/${codepoint}.svg`,
-    strokeCount,
-    sourceType: "kanjivg" as const,
-    license: "CC BY-SA 3.0" as const,
-  }),
-);
+  ...[...KANA_STROKE_ENTRIES, ...N5_KANJI_STROKE_ENTRIES].map(
+    ([codepoint, strokeCount]) => ({
+      id: `svg-${codepoint}`,
+      char: String.fromCodePoint(parseInt(codepoint, 16)),
+      codepoint,
+      svgPath: `/kanjivg/${codepoint}.svg`,
+      strokeCount,
+      sourceType: "kanjivg" as const,
+      license: "CC BY-SA 3.0" as const,
+    }),
+  ),
+  ...IMPORTED_STROKE_ORDER_REFS,
+];
 
 export const STROKE_ORDER_REF_MAP: ReadonlyMap<string, StrokeOrderRef> = new Map(
   STROKE_ORDER_REFS.map((ref) => [ref.id, ref]),

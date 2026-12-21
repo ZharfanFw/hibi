@@ -25,3 +25,6 @@ Thumbs.db
 coverage/
 test-results/
 playwright-report/
+
+# Local dataset cache (EDRDG XML archives)
+.cache/
