@@ -581,8 +581,8 @@ async function main() {
 
     // 9. Desktop & Mobile (390px & 320px) layout, bottom tab bar, overflow & >=44px touch targets
     const auditRoutes = [
-      "/id",
-      "/en",
+      "/id?intro=1",
+      "/en?intro=1",
       "/id/learn",
       "/id/learn/perkenalan-harian",
       "/id/kana",
