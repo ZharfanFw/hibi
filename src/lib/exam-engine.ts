@@ -38,12 +38,33 @@ export interface SectionScoreResult {
   sectionId: string;
   title: BilingualText;
   kind: ExamSection["kind"];
+  scoringGroup?: ExamSection["scoringGroup"];
   rawCorrect: number;
   rawTotal: number;
   estimatedScore: number;
   scaleMax: number;
   passingMin: number | null;
   passedEstimate: boolean;
+}
+
+export interface ScoringGroupResult {
+  group: NonNullable<ExamSection["scoringGroup"]>;
+  rawCorrect: number;
+  rawTotal: number;
+  estimatedScore: number;
+  scaleMax: number;
+  passingMin: number | null;
+  passedEstimate: boolean;
+}
+
+export interface MondaiScoreResult {
+  sectionId: string;
+  mondaiId: string;
+  number: number;
+  title: BilingualText;
+  rawCorrect: number;
+  rawTotal: number;
+  accuracyPct: number;
 }
 
 export interface ExamScoreResult {
@@ -59,6 +80,8 @@ export interface ExamScoreResult {
   passingScore: number;
   passedEstimate: boolean;
   sectionResults: SectionScoreResult[];
+  scoringGroupResults: ScoringGroupResult[];
+  mondaiResults: MondaiScoreResult[];
   wrongQuestionIds: string[];
   isEstimate: true;
   disclaimer: BilingualText;
@@ -73,6 +96,14 @@ export const EXAM_SCORE_DISCLAIMER: BilingualText = {
 
 export function hasAudioUrl(question: QuizQuestion): boolean {
   return Boolean(question.audio?.url && question.audio.url.trim().length > 0);
+}
+
+export function hasTtsScript(question: QuizQuestion): boolean {
+  return Boolean(question.ttsScript?.text && question.ttsScript.text.trim().length > 0);
+}
+
+export function isListeningPlayable(question: QuizQuestion): boolean {
+  return hasAudioUrl(question) || hasTtsScript(question);
 }
 
 export function prepareExamSections(
@@ -93,7 +124,7 @@ export function prepareExamSections(
 
   for (const section of pkg.sections) {
     if (section.kind === "listening") {
-      const playableQuestions = section.questions.filter(hasAudioUrl);
+      const playableQuestions = section.questions.filter(isListeningPlayable);
       if (playableQuestions.length === 0) {
         withoutListening = true;
         excludedSectionIds.push(section.id);
@@ -107,7 +138,7 @@ export function prepareExamSections(
     }
 
     const playableQuestions = section.questions.filter(
-      (q) => q.type !== "listening" || hasAudioUrl(q),
+      (q) => q.type !== "listening" || isListeningPlayable(q),
     );
     if (playableQuestions.length === 0) {
       withoutListening = true;
@@ -465,17 +496,31 @@ export function scoreExamSession(
   const scaleRemainder = pkg.scaleMax % sectionCount;
   const originalSectionShare = pkg.scaleMax / Math.max(1, pkg.sections.length);
 
+  const hasScoringGroups = session.sections.some((s) => Boolean(s.scoringGroup));
+  const hasExplicitScaleMax = session.sections.some(
+    (s) => s.scaleMax !== undefined,
+  );
+
+  const GROUP_MAX: Record<NonNullable<ExamSection["scoringGroup"]>, number> = {
+    "language-knowledge": 120,
+    listening: 60,
+  };
+
   let rawCorrect = 0;
   let rawTotal = 0;
   let estimatedTotal = 0;
   let allSectionsPassed = true;
   const wrongQuestionIds: string[] = [];
+  const mondaiResults: MondaiScoreResult[] = [];
+  const scoringGroupResults: ScoringGroupResult[] = [];
 
-  const sectionResults: SectionScoreResult[] = session.sections.map((section, idx) => {
+  const sectionRawStats = session.sections.map((section) => {
     let secCorrect = 0;
     const secTotal = section.questions.length;
+    const questionById = new Map<string, QuizQuestion>();
 
     for (const q of section.questions) {
+      questionById.set(q.id, q);
       const selected = session.answers[q.id];
       if (selected === q.answerOptionId) {
         secCorrect += 1;
@@ -484,37 +529,179 @@ export function scoreExamSession(
       }
     }
 
+    if (section.mondai) {
+      for (const m of section.mondai) {
+        let mCorrect = 0;
+        let mTotal = 0;
+        for (const qId of m.questionIds) {
+          const q = questionById.get(qId);
+          if (!q) continue;
+          mTotal += 1;
+          if (session.answers[qId] === q.answerOptionId) {
+            mCorrect += 1;
+          }
+        }
+        mondaiResults.push({
+          sectionId: section.id,
+          mondaiId: m.id,
+          number: m.number,
+          title: m.title,
+          rawCorrect: mCorrect,
+          rawTotal: mTotal,
+          accuracyPct: mTotal > 0 ? Math.round((mCorrect / mTotal) * 100) : 0,
+        });
+      }
+    }
+
     rawCorrect += secCorrect;
     rawTotal += secTotal;
 
-    const scaledMax = baseSectionScale + (idx < scaleRemainder ? 1 : 0);
-    const ratio = secTotal > 0 ? secCorrect / secTotal : 0;
-    const secEstimated = Math.round(ratio * scaledMax);
-    estimatedTotal += secEstimated;
+    return { section, secCorrect, secTotal };
+  });
 
-    const passingMin =
-      pkg.passingSectionMin !== undefined
-        ? Math.round(
-            pkg.passingSectionMin * (scaledMax / Math.max(1, originalSectionShare)),
-          )
-        : null;
-    const secPassed = passingMin === null ? true : secEstimated >= passingMin;
-    if (!secPassed) {
-      allSectionsPassed = false;
+  let sectionResults: SectionScoreResult[];
+
+  if (hasScoringGroups) {
+    const groupTotals = new Map<
+      NonNullable<ExamSection["scoringGroup"]>,
+      { rawCorrect: number; rawTotal: number }
+    >();
+
+    for (const { section, secCorrect, secTotal } of sectionRawStats) {
+      if (!section.scoringGroup) continue;
+      const existing = groupTotals.get(section.scoringGroup) ?? {
+        rawCorrect: 0,
+        rawTotal: 0,
+      };
+      groupTotals.set(section.scoringGroup, {
+        rawCorrect: existing.rawCorrect + secCorrect,
+        rawTotal: existing.rawTotal + secTotal,
+      });
     }
 
-    return {
-      sectionId: section.id,
-      title: section.title,
-      kind: section.kind,
-      rawCorrect: secCorrect,
-      rawTotal: secTotal,
-      estimatedScore: secEstimated,
-      scaleMax: scaledMax,
-      passingMin,
-      passedEstimate: secPassed,
-    };
-  });
+    const activeGroupMaxSum = Array.from(groupTotals.keys()).reduce(
+      (sum, g) => sum + GROUP_MAX[g],
+      0,
+    );
+    const scaleFactor =
+      activeGroupMaxSum > 0 && activeGroupMaxSum !== pkg.scaleMax
+        ? pkg.scaleMax / activeGroupMaxSum
+        : 1;
+
+    const groupPassMap = new Map<
+      NonNullable<ExamSection["scoringGroup"]>,
+      { estimatedScore: number; scaleMax: number; passingMin: number | null; passed: boolean }
+    >();
+
+    for (const [group, totals] of groupTotals.entries()) {
+      const gScaleMax = Math.round(GROUP_MAX[group] * scaleFactor);
+      const ratio = totals.rawTotal > 0 ? totals.rawCorrect / totals.rawTotal : 0;
+      const gEstimated = Math.round(ratio * gScaleMax);
+      const passingMin =
+        pkg.passingSectionMin !== undefined ? pkg.passingSectionMin : null;
+      const passed = passingMin === null ? true : gEstimated >= passingMin;
+      if (!passed) {
+        allSectionsPassed = false;
+      }
+      groupPassMap.set(group, {
+        estimatedScore: gEstimated,
+        scaleMax: gScaleMax,
+        passingMin,
+        passed,
+      });
+      scoringGroupResults.push({
+        group,
+        rawCorrect: totals.rawCorrect,
+        rawTotal: totals.rawTotal,
+        estimatedScore: gEstimated,
+        scaleMax: gScaleMax,
+        passingMin,
+        passedEstimate: passed,
+      });
+      estimatedTotal += gEstimated;
+    }
+
+    sectionResults = sectionRawStats.map(({ section, secCorrect, secTotal }, idx) => {
+      if (section.scoringGroup) {
+        const gTotals = groupTotals.get(section.scoringGroup)!;
+        const gInfo = groupPassMap.get(section.scoringGroup)!;
+        const secShare =
+          section.scaleMax ??
+          (gTotals.rawTotal > 0
+            ? Math.round((secTotal / gTotals.rawTotal) * gInfo.scaleMax)
+            : 0);
+        const secEst =
+          gTotals.rawTotal > 0
+            ? Math.round((secCorrect / gTotals.rawTotal) * gInfo.scaleMax)
+            : 0;
+        return {
+          sectionId: section.id,
+          title: section.title,
+          kind: section.kind,
+          scoringGroup: section.scoringGroup,
+          rawCorrect: secCorrect,
+          rawTotal: secTotal,
+          estimatedScore: secEst,
+          scaleMax: secShare,
+          passingMin: gInfo.passingMin,
+          passedEstimate: gInfo.passed,
+        };
+      }
+
+      const scaledMax =
+        section.scaleMax ?? baseSectionScale + (idx < scaleRemainder ? 1 : 0);
+      const ratio = secTotal > 0 ? secCorrect / secTotal : 0;
+      const secEstimated = Math.round(ratio * scaledMax);
+      estimatedTotal += secEstimated;
+      const passingMin =
+        pkg.passingSectionMin !== undefined ? pkg.passingSectionMin : null;
+      const secPassed = passingMin === null ? true : secEstimated >= passingMin;
+      if (!secPassed) allSectionsPassed = false;
+      return {
+        sectionId: section.id,
+        title: section.title,
+        kind: section.kind,
+        rawCorrect: secCorrect,
+        rawTotal: secTotal,
+        estimatedScore: secEstimated,
+        scaleMax: scaledMax,
+        passingMin,
+        passedEstimate: secPassed,
+      };
+    });
+  } else {
+    sectionResults = sectionRawStats.map(({ section, secCorrect, secTotal }, idx) => {
+      const scaledMax = hasExplicitScaleMax
+        ? (section.scaleMax ?? baseSectionScale + (idx < scaleRemainder ? 1 : 0))
+        : baseSectionScale + (idx < scaleRemainder ? 1 : 0);
+      const ratio = secTotal > 0 ? secCorrect / secTotal : 0;
+      const secEstimated = Math.round(ratio * scaledMax);
+      estimatedTotal += secEstimated;
+
+      const passingMin =
+        pkg.passingSectionMin !== undefined
+          ? Math.round(
+              pkg.passingSectionMin * (scaledMax / Math.max(1, originalSectionShare)),
+            )
+          : null;
+      const secPassed = passingMin === null ? true : secEstimated >= passingMin;
+      if (!secPassed) {
+        allSectionsPassed = false;
+      }
+
+      return {
+        sectionId: section.id,
+        title: section.title,
+        kind: section.kind,
+        rawCorrect: secCorrect,
+        rawTotal: secTotal,
+        estimatedScore: secEstimated,
+        scaleMax: scaledMax,
+        passingMin,
+        passedEstimate: secPassed,
+      };
+    });
+  }
 
   const clampedEstimated = Math.min(pkg.scaleMax, estimatedTotal);
   const passedEstimate =
@@ -547,6 +734,8 @@ export function scoreExamSession(
     passingScore: pkg.passingScore,
     passedEstimate,
     sectionResults,
+    scoringGroupResults,
+    mondaiResults,
     wrongQuestionIds,
     isEstimate: true,
     disclaimer: EXAM_SCORE_DISCLAIMER,

@@ -176,6 +176,18 @@ export const quizOptionSchema = z.object({
   label: bilingualTextSchema,
 });
 
+export const starOrderSchema = z.object({
+  prefix: z.string().optional(),
+  suffix: z.string().optional(),
+  starSlotIndex: z.number().int().min(0).max(3),
+  correctOrderOptionIds: z.array(z.string().min(1)).length(4),
+});
+
+export const ttsScriptSchema = z.object({
+  text: z.string().min(1),
+  rate: z.number().positive().max(2).optional(),
+});
+
 export const quizQuestionSchema = z.object({
   id: z.string().min(1),
   type: z.enum([
@@ -193,6 +205,12 @@ export const quizQuestionSchema = z.object({
   explanation: bilingualTextSchema,
   audio: audioSlotSchema.optional(),
   refIds: z.array(z.string().min(1)).optional(),
+  underlineText: z.string().min(1).optional(),
+  stimulusId: z.string().min(1).optional(),
+  mondaiId: z.string().min(1).optional(),
+  starOrder: starOrderSchema.optional(),
+  preserveFurigana: z.boolean().optional(),
+  ttsScript: ttsScriptSchema.optional(),
 });
 
 export const dokkaiSchema = z.object({
@@ -226,6 +244,52 @@ export const learningUnitSchema = z.object({
   sourceType: z.literal("original"),
 });
 
+export const examMondaiExampleSchema = z.object({
+  prompt: bilingualTextSchema,
+  segments: z.array(tokenSegmentSchema).optional(),
+  options: z.array(quizOptionSchema),
+  answerOptionId: z.string().min(1),
+  arrangement: z.array(z.string()).optional(),
+});
+
+export const examMondaiSchema = z.object({
+  id: z.string().min(1),
+  number: z.number().int().positive(),
+  title: bilingualTextSchema,
+  instruction: bilingualTextSchema,
+  example: examMondaiExampleSchema.optional(),
+  questionIds: z.array(z.string().min(1)).min(1),
+});
+
+export const examStimulusCardSchema = z.object({
+  id: z.string().min(1),
+  label: bilingualTextSchema,
+  meta: z.array(bilingualTextSchema),
+});
+
+export const examStimulusSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum([
+    "passage",
+    "notice",
+    "memo",
+    "table",
+    "route-cards",
+    "situation-svg",
+  ]),
+  title: bilingualTextSchema.optional(),
+  context: bilingualTextSchema.optional(),
+  segments: z.array(tokenSegmentSchema).optional(),
+  rows: z.array(z.array(bilingualTextSchema)).optional(),
+  cards: z.array(examStimulusCardSchema).optional(),
+  sceneId: z.string().min(1).optional(),
+});
+
+export const examScoringGroupSchema = z.enum([
+  "language-knowledge",
+  "listening",
+]);
+
 export const examSectionSchema = z.object({
   id: z.string().min(1),
   title: bilingualTextSchema,
@@ -240,6 +304,10 @@ export const examSectionSchema = z.object({
   ]),
   timeLimitSec: z.number().int().positive(),
   allowFlag: z.boolean(),
+  scoringGroup: examScoringGroupSchema.optional(),
+  scaleMax: z.number().positive().optional(),
+  mondai: z.array(examMondaiSchema).optional(),
+  stimuli: z.array(examStimulusSchema).optional(),
   questions: z.array(quizQuestionSchema).min(1),
 });
 
@@ -284,7 +352,14 @@ export type KanjiEntry = z.infer<typeof kanjiSchema>;
 export type VocabEntry = z.infer<typeof vocabSchema>;
 export type GrammarEntry = z.infer<typeof grammarSchema>;
 export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
+export type StarOrderConfig = z.infer<typeof starOrderSchema>;
+export type TtsScript = z.infer<typeof ttsScriptSchema>;
 export type DokkaiEntry = z.infer<typeof dokkaiSchema>;
+export type ExamMondaiExample = z.infer<typeof examMondaiExampleSchema>;
+export type ExamMondai = z.infer<typeof examMondaiSchema>;
+export type ExamStimulusCard = z.infer<typeof examStimulusCardSchema>;
+export type ExamStimulus = z.infer<typeof examStimulusSchema>;
+export type ExamScoringGroup = z.infer<typeof examScoringGroupSchema>;
 export type ExamSection = z.infer<typeof examSectionSchema>;
 export type ExamPackage = z.infer<typeof examPackageSchema>;
 export type LearningUnit = z.infer<typeof learningUnitSchema>;

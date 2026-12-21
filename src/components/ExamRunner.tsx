@@ -30,6 +30,7 @@ import {
   goToQuestion,
   goToSection,
   hasAudioUrl,
+  hasTtsScript,
   openSectionReview,
   prepareExamSections,
   restoreExamSessionState,
@@ -45,6 +46,9 @@ import {
 import { resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { AnnotatedText } from "./AnnotatedText";
+import { ExamStimulusCard } from "./ExamStimulusCard";
+import { StarOrderWidget } from "./StarOrderWidget";
+import { TtsAudioPlayer } from "./TtsAudioPlayer";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { ExamAttemptHistory } from "./ExamAttemptHistory";
@@ -369,26 +373,23 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           ) : null}
 
           {selectedMode === "exam" ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-sm">
+            <div className="flex items-start gap-3 rounded-xl border border-border-strong bg-elevated/60 p-4 text-sm">
+              <Lock
+                className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                aria-hidden="true"
+              />
               <div className="space-y-0.5">
                 <p className="font-semibold text-ink">
-                  {messages.romajiSuggestionTitle}
+                  {locale === "id"
+                    ? "Mode ujian ketat aktif"
+                    : "Strict exam mode enabled"}
                 </p>
-                <p className="text-xs text-ink-secondary">
-                  {preferences.showRomaji
-                    ? messages.romajiSuggestionBody
-                    : messages.romajiAlreadyOff}
+                <p className="text-xs leading-relaxed text-ink-secondary">
+                  {locale === "id"
+                    ? "Romaji, furigana non-resmi, dan popover klik-kata otomatis dikunci OFF selama ujian berlangsung, lalu aktif kembali di halaman review."
+                    : "Romaji, non-official furigana, and word popovers are locked OFF during the exam and re-enabled in post-submit review."}
                 </p>
               </div>
-              {preferences.showRomaji ? (
-                <button
-                  type="button"
-                  onClick={toggleRomaji}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-elevated px-3.5 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  {messages.turnOffRomaji}
-                </button>
-              ) : null}
             </div>
           ) : null}
         </div>
@@ -592,7 +593,78 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
               </div>
             ))}
           </div>
+          {result.scoringGroupResults.length > 0 ? (
+            <div className="mt-4 grid gap-2.5 border-t border-border pt-4 sm:grid-cols-2">
+              {result.scoringGroupResults.map((grp) => (
+                <div
+                  key={grp.group}
+                  className="flex items-center justify-between rounded-lg border border-border bg-canvas px-3.5 py-2.5 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-ink">
+                      {grp.group === "language-knowledge"
+                        ? locale === "id"
+                          ? "Pengetahuan Bahasa (Vocab + Grammar/Reading)"
+                          : "Language Knowledge (Vocab + Grammar/Reading)"
+                        : locale === "id"
+                          ? "Listening (Choukai)"
+                          : "Listening (Choukai)"}
+                    </p>
+                    <p className="tabular-nums text-ink-secondary">
+                      {grp.rawCorrect}/{grp.rawTotal}
+                      {grp.passingMin !== null ? ` · min ≥${grp.passingMin}` : ""}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="tabular-nums text-sm font-bold text-ink">
+                      {grp.estimatedScore}/{grp.scaleMax}
+                    </p>
+                    <span
+                      className={`font-semibold ${
+                        grp.passedEstimate ? "text-success" : "text-warning"
+                      }`}
+                    >
+                      {grp.passedEstimate
+                        ? messages.resultPassed
+                        : messages.resultNotPassed}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : null}
         </section>
+
+        {/* Per-Mondai breakdown */}
+        {result.mondaiResults.length > 0 ? (
+          <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight text-ink">
+              {locale === "id"
+                ? "Akurasi per Mondai"
+                : "Accuracy by Mondai"}
+            </h2>
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {result.mondaiResults.map((m) => (
+                <div
+                  key={m.mondaiId}
+                  className="flex items-center justify-between gap-2 rounded-lg bg-elevated/45 px-3.5 py-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-ink">
+                      <BilingualCopy content={m.title} locale={locale} />
+                    </p>
+                    <p className="tabular-nums text-ink-secondary">
+                      {m.rawCorrect}/{m.rawTotal}
+                    </p>
+                  </div>
+                  <span className="tabular-nums shrink-0 rounded-md bg-surface px-2 py-1 text-xs font-bold text-ink">
+                    {m.accuracyPct}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Actions */}
         <div className="flex flex-wrap gap-3">
@@ -706,6 +778,18 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                         <p className="font-semibold text-ink">
                           {qIdx + 1}. <BilingualCopy content={q.prompt} locale={locale} />
                         </p>
+                        {q.segments && q.segments.length > 0 ? (
+                          <div className="mt-2 rounded-md bg-surface/80 p-3">
+                            <AnnotatedText
+                              segments={q.segments}
+                              locale={locale}
+                              crossLinks={crossLinks}
+                              underlineText={q.underlineText}
+                              textClassName="jp-text text-base font-medium text-ink"
+                              romajiClassName="mt-1 text-xs text-ink-secondary"
+                            />
+                          </div>
+                        ) : null}
                         <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-xs">
                           <span className="text-ink-secondary">
                             {messages.yourAnswerLabel}:{" "}
@@ -747,10 +831,18 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   }
 
   const isLastSection = session.sectionIndex >= session.sections.length - 1;
+  const isStrictExamActive = session.mode === "exam";
   const selectedOptionId = session.answers[activeQuestion.id];
   const isAnswered = selectedOptionId !== undefined;
   const isCorrect = selectedOptionId === activeQuestion.answerOptionId;
   const isFlagged = session.flaggedQuestionIds.includes(activeQuestion.id);
+  const activeMondai = activeQuestion.mondaiId
+    ? activeSection.mondai?.find((m) => m.id === activeQuestion.mondaiId)
+    : undefined;
+  const activeStimulus = activeQuestion.stimulusId
+    ? activeSection.stimuli?.find((st) => st.id === activeQuestion.stimulusId)
+    : undefined;
+  const hasTts = hasTtsScript(activeQuestion);
   const needsTranscriptFallback =
     (activeSection.kind === "listening" || activeQuestion.type === "listening") &&
     !hasAudioUrl(activeQuestion) &&
@@ -1019,6 +1111,65 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             </div>
           </div>
 
+          {activeMondai ? (
+            <div className="space-y-2 rounded-xl border border-border bg-elevated/45 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center rounded bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-accent">
+                  <BilingualCopy content={activeMondai.title} locale={locale} />
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-ink-secondary">
+                <BilingualCopy content={activeMondai.instruction} locale={locale} />
+              </p>
+              {activeMondai.example ? (
+                <div className="rounded-lg border border-border bg-surface p-3 text-xs">
+                  <p className="font-semibold text-ink-muted">
+                    {locale === "id" ? "れい (Contoh)" : "れい (Example)"}
+                  </p>
+                  <p className="mt-1 text-ink">
+                    <BilingualCopy
+                      content={activeMondai.example.prompt}
+                      locale={locale}
+                    />
+                  </p>
+                  {activeMondai.example.segments &&
+                  activeMondai.example.segments.length > 0 ? (
+                    <div className="mt-1.5">
+                      <AnnotatedText
+                        segments={activeMondai.example.segments}
+                        locale={locale}
+                        crossLinks={crossLinks}
+                        forceHideRomaji={isStrictExamActive}
+                        forceHideFurigana={
+                          isStrictExamActive && !activeQuestion.preserveFurigana
+                        }
+                        disableCrossLinks={isStrictExamActive}
+                        textClassName="jp-text text-sm font-medium text-ink"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          {activeStimulus ? (
+            <ExamStimulusCard
+              stimulus={activeStimulus}
+              locale={locale}
+              crossLinks={crossLinks}
+              forceHideRomaji={isStrictExamActive}
+              forceHideFurigana={
+                isStrictExamActive && !activeQuestion.preserveFurigana
+              }
+              disableCrossLinks={isStrictExamActive}
+            />
+          ) : null}
+
+          {hasTts && !hasAudioUrl(activeQuestion) && activeQuestion.ttsScript ? (
+            <TtsAudioPlayer ttsScript={activeQuestion.ttsScript} locale={locale} />
+          ) : null}
+
           <h2 className="text-lg font-semibold leading-snug text-ink">
             <BilingualCopy content={activeQuestion.prompt} locale={locale} />
           </h2>
@@ -1029,8 +1180,28 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                 segments={activeQuestion.segments}
                 locale={locale}
                 crossLinks={crossLinks}
+                forceHideRomaji={isStrictExamActive}
+                forceHideFurigana={
+                  isStrictExamActive && !activeQuestion.preserveFurigana
+                }
+                disableCrossLinks={isStrictExamActive}
+                underlineText={activeQuestion.underlineText}
               />
             </div>
+          ) : null}
+
+          {activeQuestion.starOrder ? (
+            <StarOrderWidget
+              questionId={activeQuestion.id}
+              options={activeQuestion.options}
+              starOrder={activeQuestion.starOrder}
+              selectedOptionId={selectedOptionId}
+              onSelectOption={(optId) =>
+                handleSelectOption(activeQuestion.id, optId)
+              }
+              locale={locale}
+              disabled={false}
+            />
           ) : null}
 
           {/* Practice Mode temporary transcript for audio-less listening */}
