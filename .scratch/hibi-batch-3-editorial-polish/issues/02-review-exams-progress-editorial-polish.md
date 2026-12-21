@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Narrative uppercase and wide-tracked labels are replaced with quiet sentence-case text (keeping uppercase strictly for short technical abbreviations).
-- [ ] Nested bordered boxes inside cards and question panels are flattened using whitespace, subtle dividers, or borderless elevated tints.
-- [ ] Stacked metadata pills are consolidated into dot-separated typographic metadata (`·`), leaving rounded pills strictly for one meaningful functional status per card or interactive controls.
-- [ ] Corner radii follow `rounded-xl` (outer cards), `rounded-lg` (inner blocks/inputs/buttons), and `rounded-md` (compact chips/controls), without decorative shadows on static cards.
-- [ ] Light and dark mode readability, keyboard navigation, ARIA attributes, and >= 44px mobile touch targets are preserved.
-- [ ] Repository `typecheck`, unit `test` suite, and production `build` all pass, committed as one clean wave commit.
+- [x] Narrative uppercase and wide-tracked labels are replaced with quiet sentence-case text (keeping uppercase strictly for short technical abbreviations).
+- [x] Nested bordered boxes inside cards and question panels are flattened using whitespace, subtle dividers, or borderless elevated tints.
+- [x] Stacked metadata pills are consolidated into dot-separated typographic metadata (`·`), leaving rounded pills strictly for one meaningful functional status per card or interactive controls.
+- [x] Corner radii follow `rounded-xl` (outer cards), `rounded-lg` (inner blocks/inputs/buttons), and `rounded-md` (compact chips/controls), without decorative shadows on static cards.
+- [x] Light and dark mode readability, keyboard navigation, ARIA attributes, and >= 44px mobile touch targets are preserved.
+- [x] Repository `typecheck`, unit `test` suite, and production `build` all pass, committed as one clean wave commit.

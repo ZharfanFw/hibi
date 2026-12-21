@@ -260,16 +260,16 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
   if (status === "loading") {
     return (
       <div className="space-y-4" aria-busy="true">
-        <div className="h-14 rounded-2xl border border-border bg-surface" />
-        <div className="h-32 rounded-2xl border border-border bg-surface" />
-        <div className="h-32 rounded-2xl border border-border bg-surface" />
+        <div className="h-14 rounded-xl border border-border bg-surface" />
+        <div className="h-32 rounded-xl border border-border bg-surface" />
+        <div className="h-32 rounded-xl border border-border bg-surface" />
       </div>
     );
   }
 
   if (status === "error") {
     return (
-      <section className="rounded-2xl border border-danger/30 bg-danger-soft/60 p-6">
+      <section className="rounded-xl border border-danger/30 bg-danger-soft/60 p-6">
         <h2 className="text-base font-semibold text-danger">
           {messages.controls.preferencesErrorTitle}
         </h2>
@@ -288,7 +288,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
       const remainingInSession = drill.questionIds.length - clearedCount;
 
       return (
-        <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+        <section className="rounded-xl border border-border bg-surface p-6 sm:p-8">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="h-6 w-6 text-success" aria-hidden="true" />
             <h2 className="text-xl font-bold tracking-tight text-ink">
@@ -300,7 +300,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
           </p>
 
           <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-success/35 bg-success-soft/60 p-4">
+            <div className="rounded-lg bg-success-soft/50 p-4">
               <dt className="text-xs font-medium text-success">
                 {t.drillClearedCount}
               </dt>
@@ -308,7 +308,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
                 {clearedCount}
               </dd>
             </div>
-            <div className="rounded-xl border border-border bg-canvas p-4">
+            <div className="rounded-lg bg-elevated/45 p-4">
               <dt className="text-xs font-medium text-ink-muted">
                 {t.drillRemainingCount}
               </dt>
@@ -340,7 +340,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
 
     if (!meta) {
       return (
-        <section className="rounded-2xl border border-border bg-surface p-6">
+        <section className="rounded-xl border border-border bg-surface p-6">
           <p className="text-sm text-ink-secondary">{t.missingQuestionTitle}</p>
           <button
             type="button"
@@ -354,8 +354,8 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
     }
 
     return (
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span
@@ -434,7 +434,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
                   disabled={isAnswered}
                   aria-pressed={isSelected}
                   onClick={() => answerDrillOption(meta, option.id)}
-                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-colors disabled:cursor-default ${optionStyle}`}
+                  className={`flex min-h-12 w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm font-medium transition-colors disabled:cursor-default ${optionStyle}`}
                 >
                   <span className="tabular-nums inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 text-xs font-semibold">
                     {optIndex + 1}
@@ -461,7 +461,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
           {answerState ? (
             <div
               role="status"
-              className={`rounded-xl border p-4 text-sm ${
+              className={`rounded-lg border p-4 text-sm ${
                 answerState.isCorrect
                   ? "border-success/35 bg-success-soft/60"
                   : "border-danger/35 bg-danger-soft/60"
@@ -531,7 +531,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 sm:p-5">
         <div
           className="flex flex-wrap items-center gap-2"
           role="group"
@@ -582,7 +582,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
       {feedback ? (
         <div
           role={feedback.kind === "error" ? "alert" : "status"}
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
             feedback.kind === "error"
               ? "border-danger/35 bg-danger-soft text-danger"
               : "border-success/35 bg-success-soft text-success"
@@ -610,7 +610,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
       ) : null}
 
       {counts.all === 0 ? (
-        <section className="rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
+        <section className="rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center">
           <CheckCircle2
             className="mx-auto h-8 w-8 text-success"
             aria-hidden="true"
@@ -638,7 +638,7 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
           </div>
         </section>
       ) : activeEntries.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center">
+        <section className="rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center">
           <h2 className="text-base font-bold text-ink">
             {t.filteredEmptyTitle}
           </h2>
@@ -661,20 +661,21 @@ export function WrongAnswerBankView({ locale }: WrongAnswerBankViewProps) {
             return (
               <article
                 key={entry.questionId}
-                className="rounded-2xl border border-border bg-surface p-4 sm:p-5"
+                className="rounded-xl border border-border bg-surface p-4 sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1 space-y-2">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span
                         className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${SOURCE_BADGE_CLASS[entry.source]}`}
                       >
                         {sourceLabel(entry.source)}
                       </span>
-                      <span className="tabular-nums rounded-md border border-danger/30 bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+                      <span className="tabular-nums text-xs font-semibold text-danger">
                         {t.wrongCountPrefix} {entry.wrongCount}
                         {t.wrongCountSuffix}
                       </span>
+                      <span className="text-xs text-ink-muted" aria-hidden="true">·</span>
                       <span className="tabular-nums text-xs text-ink-muted">
                         {t.lastWrongLabel}:{" "}
                         {formatDateTime(entry.lastWrongAt, locale)}

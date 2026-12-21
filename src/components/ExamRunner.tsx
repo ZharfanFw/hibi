@@ -238,11 +238,11 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
       <section
         aria-busy="true"
         aria-label={messages.restoringSession}
-        className="space-y-4 rounded-2xl border border-border bg-surface p-6 sm:p-8"
+        className="space-y-4 rounded-xl border border-border bg-surface p-6 sm:p-8"
       >
         <div className="h-6 w-48 rounded bg-elevated" />
-        <div className="h-24 w-full rounded-xl bg-elevated" />
-        <div className="h-12 w-40 rounded-xl bg-elevated" />
+        <div className="h-24 w-full rounded-lg bg-elevated" />
+        <div className="h-12 w-40 rounded-lg bg-elevated" />
       </section>
     );
   }
@@ -266,7 +266,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           </Link>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md border border-accent/35 bg-accent-soft px-2 py-0.5 text-xs font-semibold tracking-wide text-accent uppercase">
+            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent uppercase">
               {examPackage.examType}
             </span>
             {examPreviewPrep.withoutListening ? (
@@ -284,20 +284,23 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             <BilingualCopy content={examPackage.description} locale={locale} />
           </p>
 
-          <div className="flex flex-wrap gap-3 text-xs font-medium text-ink-secondary">
-            <span className="rounded-lg border border-border bg-surface px-3 py-1.5">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-ink-muted">
+            <span>
               {examPackage.sections.length} {messages.sectionsLabel}
             </span>
-            <span className="rounded-lg border border-border bg-surface px-3 py-1.5">
+            <span aria-hidden="true">·</span>
+            <span>
               {totalQuestions} {messages.questionsLabel}
             </span>
-            <span className="rounded-lg border border-border bg-surface px-3 py-1.5">
+            <span aria-hidden="true">·</span>
+            <span>
               {messages.scaleLabel}: 0–{examPackage.scaleMax}
             </span>
-            <span className="rounded-lg border border-border bg-surface px-3 py-1.5">
+            <span aria-hidden="true">·</span>
+            <span>
               {messages.passingLabel}: ≥{examPackage.passingScore}
             </span>
-          </div>
+          </p>
         </div>
 
         {/* Mode selection */}
@@ -306,7 +309,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             type="button"
             onClick={() => setSelectedMode("practice")}
             aria-pressed={selectedMode === "practice"}
-            className={`flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-colors ${
+            className={`flex flex-col items-start gap-2 rounded-xl border p-5 text-left transition-colors ${
               selectedMode === "practice"
                 ? "border-accent bg-accent-soft/50"
                 : "border-border bg-surface hover:border-border-strong"
@@ -324,7 +327,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             type="button"
             onClick={() => setSelectedMode("exam")}
             aria-pressed={selectedMode === "exam"}
-            className={`flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-colors ${
+            className={`flex flex-col items-start gap-2 rounded-xl border p-5 text-left transition-colors ${
               selectedMode === "exam"
                 ? "border-accent bg-accent-soft/50"
                 : "border-border bg-surface hover:border-border-strong"
@@ -342,7 +345,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
         {/* Contextual notices */}
         <div className="space-y-3">
           {examPreviewPrep.withoutListening ? (
-            <div className="flex items-start gap-3 rounded-xl border border-warning/35 bg-warning-soft/50 p-4 text-sm">
+            <div className="flex items-start gap-3 rounded-lg border border-warning/35 bg-warning-soft/50 p-4 text-sm">
               <VolumeX
                 className="mt-0.5 h-4 w-4 shrink-0 text-warning"
                 aria-hidden="true"
@@ -354,7 +357,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           ) : null}
 
           {selectedMode === "exam" && examPackage.lockSectionBackNavigation ? (
-            <div className="flex items-start gap-3 rounded-xl border border-border-strong bg-elevated/70 p-4 text-sm">
+            <div className="flex items-start gap-3 rounded-lg border border-border-strong bg-elevated/70 p-4 text-sm">
               <Lock
                 className="mt-0.5 h-4 w-4 shrink-0 text-accent"
                 aria-hidden="true"
@@ -391,8 +394,8 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
         </div>
 
         {/* Section outline */}
-        <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-          <ul className="divide-y divide-border">
+        <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+          <ul className="divide-y divide-border/70">
             {examPackage.sections.map((sec, idx) => {
               const excludedInExam =
                 selectedMode === "exam" &&
@@ -403,7 +406,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                   className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="tabular-nums inline-flex h-7 w-7 items-center justify-center rounded-lg border border-border-strong bg-canvas text-xs font-semibold text-ink-secondary">
+                    <span className="tabular-nums inline-flex h-7 w-7 items-center justify-center rounded-md bg-elevated/70 text-xs font-semibold text-ink-secondary">
                       {idx + 1}
                     </span>
                     <div>
@@ -431,7 +434,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           <button
             type="button"
             onClick={() => handleStart(selectedMode)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+            className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
           >
             {messages.startButton}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -449,7 +452,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
       <div className="space-y-8">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md border border-accent/35 bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent uppercase">
+            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
               {result.mode === "exam"
                 ? messages.historyModeExam
                 : messages.historyModePractice}
@@ -470,9 +473,9 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
         </div>
 
         {/* Score summary card */}
-        <section className="rounded-2xl border border-border bg-surface p-6">
+        <section className="rounded-xl border border-border bg-surface p-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-canvas p-4">
+            <div className="rounded-lg bg-elevated/45 p-4">
               <p className="text-xs font-medium text-ink-muted">
                 {messages.rawScoreLabel}
               </p>
@@ -480,7 +483,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                 {result.rawCorrect}/{result.rawTotal}
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-canvas p-4">
+            <div className="rounded-lg bg-elevated/45 p-4">
               <p className="text-xs font-medium text-ink-muted">
                 {messages.estimatedScoreLabel}
               </p>
@@ -491,7 +494,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                 </span>
               </p>
             </div>
-            <div className="rounded-xl border border-border bg-canvas p-4">
+            <div className="rounded-lg bg-elevated/45 p-4">
               <p className="text-xs font-medium text-ink-muted">
                 {messages.passingThresholdLabel}
               </p>
@@ -522,14 +525,14 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           {/* Explicit disclaimer */}
           <div
             role="note"
-            className="mt-5 flex items-start gap-3 rounded-xl border border-warning/35 bg-warning-soft/50 p-4 text-sm"
+            className="mt-5 flex items-start gap-3 rounded-lg bg-warning-soft/50 p-4 text-sm"
           >
             <AlertTriangle
               className="mt-0.5 h-4 w-4 shrink-0 text-warning"
               aria-hidden="true"
             />
             <div>
-              <p className="text-xs font-semibold tracking-wide text-warning uppercase">
+              <p className="text-xs font-semibold text-warning">
                 {messages.disclaimerLabel}
               </p>
               <p className="mt-0.5 leading-relaxed text-ink">
@@ -551,7 +554,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
         </section>
 
         {/* Per-section breakdown */}
-        <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
           <h2 className="text-base font-semibold tracking-tight text-ink">
             {messages.sectionBreakdownTitle}
           </h2>
@@ -559,7 +562,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             {result.sectionResults.map((sec) => (
               <div
                 key={sec.sectionId}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas p-4"
+                className="flex items-center justify-between gap-3 rounded-lg bg-elevated/45 p-4"
               >
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-ink">
@@ -638,7 +641,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             <div
               role="group"
               aria-label={messages.reviewAllTitle}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface p-1"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface p-1"
             >
               <button
                 type="button"
@@ -677,7 +680,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             );
             return (
               <div key={sec.id} className="space-y-3">
-                <h3 className="text-sm font-semibold tracking-wide text-ink-muted uppercase">
+                <h3 className="text-sm font-medium text-ink-muted">
                   <BilingualCopy content={sec.title} locale={locale} />
                 </h3>
                 {filteredQuestions.length === 0 ? (
@@ -694,7 +697,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                     return (
                       <article
                         key={q.id}
-                        className={`rounded-xl border p-4 text-sm ${
+                        className={`rounded-lg border p-4 text-sm ${
                           isCorrect
                             ? "border-success/30 bg-success-soft/40"
                             : "border-danger/30 bg-danger-soft/40"
@@ -761,10 +764,10 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   return (
     <div className="space-y-6">
       {/* Top runner bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md border border-accent/35 bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent uppercase">
+            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
               {session.mode === "exam"
                 ? messages.historyModeExam
                 : messages.historyModePractice}
@@ -786,7 +789,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             <div
               role="timer"
               aria-label={messages.timerLabel}
-              className={`tabular-nums inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm font-bold ${
+              className={`tabular-nums inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm font-bold ${
                 remainingSec <= 60
                   ? "border-danger/45 bg-danger-soft text-danger"
                   : "border-border-strong bg-elevated text-ink"
@@ -846,7 +849,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
 
       {/* SECTION REVIEW STAGE */}
       {session.stage === "section-review" ? (
-        <section className="space-y-5 rounded-2xl border border-border bg-surface p-6">
+        <section className="space-y-5 rounded-xl border border-border bg-surface p-6">
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-ink">
               {messages.sectionReviewTitle}
@@ -937,7 +940,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
         </section>
       ) : (
         /* QUESTION STAGE */
-        <section className="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <section className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
           {/* Question number jumper */}
           <div
             aria-label={messages.questionJumperLabel}
@@ -973,8 +976,8 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
-            <p className="tabular-nums text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+            <p className="tabular-nums text-xs font-medium text-ink-muted">
               {messages.questionProgress} {session.questionIndex + 1} /{" "}
               {activeSection.questions.length}
             </p>
@@ -1021,7 +1024,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           </h2>
 
           {activeQuestion.segments && activeQuestion.segments.length > 0 ? (
-            <div className="rounded-xl border border-border bg-canvas/70 p-4">
+            <div className="rounded-lg bg-elevated/45 p-4">
               <AnnotatedText
                 segments={activeQuestion.segments}
                 locale={locale}
@@ -1032,7 +1035,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
 
           {/* Practice Mode temporary transcript for audio-less listening */}
           {session.mode === "practice" && needsTranscriptFallback ? (
-            <div className="rounded-xl border border-dashed border-border-strong bg-elevated/60 p-4">
+            <div className="rounded-lg border border-dashed border-border-strong bg-elevated/45 p-4">
               <p className="text-xs leading-relaxed text-ink-secondary">
                 {messages.audioDeferredNotice}
               </p>
@@ -1051,8 +1054,8 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                 {transcriptShown ? messages.hideTranscript : messages.showTranscript}
               </button>
               {transcriptShown && activeQuestion.audio?.transcript ? (
-                <div className="mt-3 rounded-lg border border-border bg-surface p-3 text-sm whitespace-pre-line text-ink">
-                  <p className="mb-1 text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+                <div className="mt-3 rounded-lg bg-surface p-3 text-sm whitespace-pre-line text-ink">
+                  <p className="mb-1 text-xs font-medium text-ink-muted">
                     {messages.transcriptLabel}
                   </p>
                   <BilingualCopy
@@ -1091,7 +1094,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleSelectOption(activeQuestion.id, option.id)}
-                  className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${optionClass}`}
+                  className={`flex min-h-12 w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm font-medium transition-colors ${optionClass}`}
                 >
                   <span className="tabular-nums inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 text-xs font-semibold">
                     {optIdx + 1}
@@ -1113,7 +1116,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           {session.mode === "practice" && isAnswered ? (
             <div
               role="status"
-              className={`rounded-xl border p-4 text-sm ${
+              className={`rounded-lg border p-4 text-sm ${
                 isCorrect
                   ? "border-success/30 bg-success-soft/60"
                   : "border-danger/30 bg-danger-soft/60"
@@ -1139,7 +1142,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
           ) : null}
 
           {/* Navigation controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"

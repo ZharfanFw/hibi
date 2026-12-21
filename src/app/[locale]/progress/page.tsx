@@ -43,7 +43,7 @@ export default async function ProgressPage({
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+        <p className="text-xs font-medium text-ink-muted">
           {messages.progress.eyebrow}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-ink">

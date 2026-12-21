@@ -198,15 +198,15 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
   if (status === "loading") {
     return (
       <div className="space-y-4" aria-busy="true">
-        <div className="h-28 rounded-2xl border border-border bg-surface" />
-        <div className="h-44 rounded-2xl border border-border bg-surface" />
+        <div className="h-28 rounded-xl border border-border bg-surface" />
+        <div className="h-44 rounded-xl border border-border bg-surface" />
       </div>
     );
   }
 
   if (status === "error") {
     return (
-      <section className="rounded-2xl border border-danger/30 bg-danger-soft/60 p-6">
+      <section className="rounded-xl border border-danger/30 bg-danger-soft/60 p-6">
         <h2 className="text-base font-semibold text-danger">
           {messages.controls.preferencesErrorTitle}
         </h2>
@@ -221,19 +221,19 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
 
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <dl className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {stats.map((stat) => (
               <div
                 key={stat.label}
-                className={`rounded-xl border px-3.5 py-3 ${
+                className={`rounded-lg px-3.5 py-3 ${
                   stat.accent
-                    ? "border-accent/40 bg-accent-soft/60"
-                    : "border-border bg-canvas"
+                    ? "bg-accent-soft/60"
+                    : "bg-elevated/45"
                 }`}
               >
-                <dt className="text-[11px] font-semibold text-ink-muted">
+                <dt className="text-[11px] font-medium text-ink-muted">
                   {stat.label}
                 </dt>
                 <dd
@@ -248,7 +248,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           </dl>
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
           <p className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary">
             <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
             <span className="tabular-nums font-semibold text-ink">
@@ -281,7 +281,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
 
       <ProgressGamificationPanel locale={locale} />
 
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <h2 className="text-lg font-bold tracking-tight text-ink">
@@ -344,7 +344,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
         }}
       />
 
-      <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
         <div className="space-y-1">
           <h2 className="text-lg font-bold tracking-tight text-ink">
             {messages.progress.backupTitle}
@@ -390,7 +390,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
         {feedback ? (
           <div
             role={feedback.kind === "error" ? "alert" : "status"}
-            className={`mt-4 flex items-start gap-2 rounded-xl border px-4 py-3 text-sm ${
+            className={`mt-4 flex items-start gap-2 rounded-lg border px-4 py-3 text-sm ${
               feedback.kind === "error"
                 ? "border-danger/35 bg-danger-soft text-danger"
                 : "border-success/35 bg-success-soft text-success"
@@ -412,7 +412,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
         ) : null}
 
         {pendingBackup && pendingSummary ? (
-          <div className="mt-5 rounded-xl border border-warning/40 bg-warning-soft/50 p-4 sm:p-5">
+          <div className="mt-5 rounded-lg border border-warning/35 bg-warning-soft/50 p-4 sm:p-5">
             <h3 className="text-sm font-bold text-ink">
               {messages.progress.confirmTitle}
             </h3>
@@ -421,7 +421,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
             </p>
 
             <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-              <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="rounded-lg bg-surface px-3 py-2">
                 <dt className="text-ink-muted">
                   {messages.progress.confirmExportedAt}
                 </dt>
@@ -431,7 +431,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   )}
                 </dd>
               </div>
-              <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="rounded-lg bg-surface px-3 py-2">
                 <dt className="text-ink-muted">
                   {messages.progress.confirmLearning}
                 </dt>
@@ -439,7 +439,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   {pendingSummary.learningCount}
                 </dd>
               </div>
-              <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="rounded-lg bg-surface px-3 py-2">
                 <dt className="text-ink-muted">
                   {messages.progress.confirmSrs}
                 </dt>
@@ -447,7 +447,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   {pendingSummary.srsCount}
                 </dd>
               </div>
-              <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="rounded-lg bg-surface px-3 py-2">
                 <dt className="text-ink-muted">
                   {messages.progress.confirmWrong}
                 </dt>
@@ -455,7 +455,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   {pendingSummary.wrongCount}
                 </dd>
               </div>
-              <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="rounded-lg bg-surface px-3 py-2">
                 <dt className="text-ink-muted">
                   {messages.progress.confirmExams}
                 </dt>
@@ -463,7 +463,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   {pendingSummary.examCount}
                 </dd>
               </div>
-              <div className="rounded-lg border border-border bg-surface px-3 py-2">
+              <div className="rounded-lg bg-surface px-3 py-2">
                 <dt className="text-ink-muted">
                   {messages.progress.confirmBookmarks}
                 </dt>
@@ -503,7 +503,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
       {orphanIds.length > 0 ? (
         <div
           role="note"
-          className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning-soft/50 px-4 py-3 text-xs text-ink"
+          className="flex items-start gap-2.5 rounded-lg border border-warning/35 bg-warning-soft/50 px-4 py-3 text-xs text-ink"
         >
           <AlertCircle
             className="mt-0.5 h-4 w-4 shrink-0 text-warning"
@@ -521,7 +521,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
       ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-bold text-ink">
               <Bookmark className="h-4 w-4 text-warning" aria-hidden="true" />
@@ -537,12 +537,12 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           </div>
 
           {validBookmarks.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-border-strong bg-canvas px-4 py-4 text-sm text-ink-secondary">
+            <p className="mt-3 rounded-lg border border-dashed border-border-strong bg-elevated/45 px-4 py-4 text-sm text-ink-secondary">
               {messages.progress.bookmarksEmpty}
             </p>
           ) : (
             <>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-4 divide-y divide-border/70">
                 {validBookmarks.slice(0, visibleBookmarks).map((id) => {
                   const item = getStudyItemById(id)!;
                   const href = getStudyItemHref(id, locale)!;
@@ -550,7 +550,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   return (
                     <li
                       key={id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
+                      className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
                     >
                       <Link
                         href={href}
@@ -595,7 +595,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           )}
         </section>
 
-        <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-ink">
               {messages.progress.trackedTitle}
@@ -610,12 +610,12 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           </div>
 
           {validLearningEntries.length === 0 ? (
-            <p className="mt-3 rounded-xl border border-dashed border-border-strong bg-canvas px-4 py-4 text-sm text-ink-secondary">
+            <p className="mt-3 rounded-lg border border-dashed border-border-strong bg-elevated/45 px-4 py-4 text-sm text-ink-secondary">
               {messages.progress.trackedEmpty}
             </p>
           ) : (
             <>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-4 divide-y divide-border/70">
                 {validLearningEntries.slice(0, visibleTracked).map(([id, state]) => {
                   const item = getStudyItemById(id)!;
                   const href = getStudyItemHref(id, locale)!;
@@ -624,7 +624,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                   return (
                     <li
                       key={id}
-                      className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-canvas px-3.5 py-2.5"
+                      className="flex flex-wrap items-center justify-between gap-2.5 py-2.5 first:pt-0 last:pb-0"
                     >
                       <Link
                         href={href}

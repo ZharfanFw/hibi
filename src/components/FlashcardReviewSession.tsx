@@ -268,12 +268,12 @@ export function FlashcardReviewSession({
   if (status === "loading") {
     return (
       <section
-        className="rounded-2xl border border-border bg-surface p-8 text-center"
+        className="rounded-xl border border-border bg-surface p-8 text-center"
         aria-busy="true"
         aria-label={messages.review.loadingTitle}
       >
         <div className="mx-auto h-5 w-40 rounded bg-elevated" />
-        <div className="mx-auto mt-8 h-20 w-48 rounded-xl bg-elevated" />
+        <div className="mx-auto mt-8 h-20 w-48 rounded-lg bg-elevated" />
         <div className="mx-auto mt-8 h-11 w-44 rounded-lg bg-elevated" />
       </section>
     );
@@ -281,7 +281,7 @@ export function FlashcardReviewSession({
 
   if (status === "error") {
     return (
-      <section className="rounded-2xl border border-danger/30 bg-danger-soft/60 p-6">
+      <section className="rounded-xl border border-danger/30 bg-danger-soft/60 p-6">
         <p className="text-sm font-semibold text-danger">
           {messages.controls.preferencesErrorTitle}
         </p>
@@ -295,7 +295,7 @@ export function FlashcardReviewSession({
   const hasActiveFilter = kindFilter !== "all" || unitFilter !== "all";
 
   const controlsBar = (
-    <section className="rounded-2xl border border-border bg-surface p-4 space-y-3">
+    <section className="rounded-xl border border-border bg-surface p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label={messages.review.filterKindLabel}>
         {(["all", "kana", "kanji", "vocab", "grammar"] as const).map((kind) => {
           const isActive = kindFilter === kind;
@@ -322,7 +322,7 @@ export function FlashcardReviewSession({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="flex items-center gap-2 text-xs font-medium text-ink-secondary">
             <span>{messages.review.filterUnitLabel}</span>
@@ -392,7 +392,7 @@ export function FlashcardReviewSession({
     return (
       <div className="space-y-5">
         {controlsBar}
-        <section className="rounded-2xl border border-dashed border-border-strong bg-surface p-8 text-center sm:p-10">
+        <section className="rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center sm:p-10">
           <CheckCircle2
             className="mx-auto h-10 w-10 text-success"
             aria-hidden="true"
@@ -430,7 +430,7 @@ export function FlashcardReviewSession({
           ) : null}
 
           {showStarterPreview ? (
-            <div className="mx-auto mt-6 max-w-xl rounded-xl border border-accent/35 bg-accent-soft/40 p-4 text-left">
+            <div className="mx-auto mt-6 max-w-xl rounded-lg bg-elevated/45 p-4 text-left">
               <h3 className="text-sm font-bold text-ink">
                 {messages.review.starterPreviewTitle} ({starterPreviewItems.length})
               </h3>
@@ -441,7 +441,7 @@ export function FlashcardReviewSession({
                 {starterPreviewItems.map((item) => (
                   <li
                     key={item.id}
-                    className="rounded-md border border-border bg-surface px-2.5 py-1 text-xs text-ink"
+                    className="rounded-md bg-surface px-2.5 py-1 text-xs text-ink"
                   >
                     <span className="jp-text font-semibold">{item.front}</span>{" "}
                     <span className="text-ink-muted">
@@ -548,12 +548,12 @@ export function FlashcardReviewSession({
       {controlsBar}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-ink-secondary">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span
-            className={`tabular-nums rounded-full border px-3 py-1 font-semibold ${
+            className={`tabular-nums rounded-full px-2.5 py-0.5 text-xs font-semibold ${
               cramMode
-                ? "border-warning/40 bg-warning-soft text-warning"
-                : "border-accent/40 bg-accent-soft text-accent"
+                ? "bg-warning-soft text-warning"
+                : "bg-accent-soft text-accent"
             }`}
           >
             {activeQueue.length}{" "}
@@ -561,14 +561,15 @@ export function FlashcardReviewSession({
               ? messages.review.cramCountLabel
               : messages.review.dueCountLabel}
           </span>
-          <span className="tabular-nums rounded-full border border-border bg-surface px-3 py-1">
+          <span className="text-ink-muted" aria-hidden="true">·</span>
+          <span className="tabular-nums text-xs text-ink-secondary">
             {completedInSession} {messages.review.completedCountLabel}
           </span>
           {lastUndo ? (
             <button
               type="button"
               onClick={handleUndo}
-              className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border-strong bg-surface px-3 font-semibold text-ink hover:border-accent hover:text-accent"
+              className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 font-semibold text-ink hover:border-accent hover:text-accent"
             >
               <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
               {messages.review.undoButton}
@@ -590,20 +591,22 @@ export function FlashcardReviewSession({
         </Link>
       </div>
 
-      <article className="rounded-2xl border border-border bg-surface p-6 shadow-xs sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-          <span className="rounded-md border border-border-strong bg-elevated px-2.5 py-1 text-xs font-semibold text-ink-secondary">
+      <article className="rounded-xl border border-border bg-surface p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-4">
+          <span className="rounded-md bg-elevated/70 px-2 py-0.5 text-xs font-medium text-ink-secondary">
             {getKindLabel(activeItem.kind)}
           </span>
 
           {activeCard ? (
-            <div className="tabular-nums flex items-center gap-3 text-xs text-ink-muted">
+            <div className="tabular-nums flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
               <span>
                 {messages.review.cardMetaRepetitions}: {activeCard.repetitions}
               </span>
+              <span aria-hidden="true">·</span>
               <span>
                 {messages.review.cardMetaEase}: {activeCard.easeFactor.toFixed(2)}
               </span>
+              <span aria-hidden="true">·</span>
               <span>
                 {messages.review.cardMetaLapses}: {activeCard.lapses}
               </span>
@@ -612,7 +615,7 @@ export function FlashcardReviewSession({
         </div>
 
         <div className="flex min-h-48 flex-col items-center justify-center py-8 text-center">
-          <p className="text-xs font-semibold tracking-wide text-ink-muted uppercase">
+          <p className="text-xs font-medium text-ink-muted">
             {revealed ? messages.review.backLabel : messages.review.frontLabel}
           </p>
 
@@ -627,7 +630,7 @@ export function FlashcardReviewSession({
           )}
 
           {revealed ? (
-            <div className="mt-6 w-full max-w-lg space-y-3 border-t border-border pt-5">
+            <div className="mt-6 w-full max-w-lg space-y-3 border-t border-border/70 pt-5">
               {direction === "meaning-to-jp" ? (
                 <p className="jp-text text-4xl font-medium tracking-tight text-ink sm:text-5xl">
                   {activeItem.front}
@@ -679,14 +682,14 @@ export function FlashcardReviewSession({
             <button
               type="button"
               onClick={() => setRevealed(true)}
-              className="inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover active:scale-[0.99]"
+              className="inline-flex min-h-12 w-full max-w-sm items-center justify-center gap-2 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover active:scale-[0.99]"
             >
               <Eye className="h-4 w-4" aria-hidden="true" />
               {messages.review.showAnswer}
             </button>
           </div>
         ) : (
-          <div className="space-y-3 border-t border-border pt-5">
+          <div className="space-y-3 border-t border-border/70 pt-5">
             <p className="text-center text-xs font-semibold text-ink-secondary">
               {messages.review.ratePrompt}
             </p>
@@ -696,7 +699,7 @@ export function FlashcardReviewSession({
                   key={btn.rating}
                   type="button"
                   onClick={() => handleRate(btn.rating)}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors active:scale-[0.98] ${btn.classes}`}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors active:scale-[0.98] ${btn.classes}`}
                 >
                   <span className="flex items-center gap-1.5">
                     <kbd className="rounded border border-current/30 px-1.5 py-0.5 text-[10px] font-bold opacity-80">
