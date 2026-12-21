@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, PenTool, X } from "lucide-react";
 import type { CrossLinkInfo, CrossLinkKind, CrossLinkMap } from "@/lib/content/cross-link";
+import type { ReadingPolicy } from "@/lib/exam-engine";
 import { resolveContentHref } from "@/lib/content/routes";
 import type { TokenSegment } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
@@ -17,6 +18,8 @@ interface AnnotatedTextProps {
   crossLinks?: CrossLinkMap;
   textClassName?: string;
   romajiClassName?: string;
+  readingPolicy?: ReadingPolicy;
+  underlineText?: string;
 }
 
 function formatRomaji(segments: readonly TokenSegment[]): string {
@@ -165,6 +168,8 @@ export function AnnotatedText({
   crossLinks,
   textClassName = "jp-text text-xl font-medium text-ink sm:text-2xl",
   romajiClassName = "mt-1.5 text-sm text-ink-secondary",
+  readingPolicy,
+  underlineText,
 }: AnnotatedTextProps) {
   const { preferences } = useAppPreferences();
   const baseId = useId();
@@ -172,7 +177,10 @@ export function AnnotatedText({
   const triggerRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [alignRight, setAlignRight] = useState(false);
-  const romajiLine = formatRomaji(segments);
+  const disableCrossLinks = readingPolicy?.disableCrossLinks ?? false;
+  const showRomaji = !(readingPolicy?.forceHideRomaji ?? false) && preferences.showRomaji;
+  const showFurigana = !(readingPolicy?.forceHideFurigana ?? false) && preferences.showFurigana;
+  const romajiLine = showRomaji ? formatRomaji(segments) : "";
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -208,15 +216,34 @@ export function AnnotatedText({
       <p className={textClassName}>
         {segments.map((segment, index) => {
           const { core, trailing } = splitTrailingPunctuation(segment.surface);
+          const isUnderlined =
+            Boolean(underlineText) &&
+            (core === underlineText || segment.surface === underlineText);
+          const coreNode = isUnderlined ? (
+            <span className="underline decoration-2 decoration-accent underline-offset-4">
+              {core}
+            </span>
+          ) : (
+            core
+          );
           const inner =
             segment.reading && segment.reading !== core ? (
               <ruby>
-                {core}
-                {preferences.showFurigana ? <rt>{segment.reading}</rt> : null}
+                {coreNode}
+                {showFurigana ? <rt>{segment.reading}</rt> : null}
               </ruby>
             ) : (
-              core
+              coreNode
             );
+
+          if (disableCrossLinks) {
+            return (
+              <span key={`${segment.surface}-${index}`}>
+                {inner}
+                {trailing}
+              </span>
+            );
+          }
 
           const crossLinkInfo =
             segment.refId && crossLinks ? crossLinks[segment.refId] : undefined;
@@ -307,7 +334,7 @@ export function AnnotatedText({
         })}
       </p>
 
-      {preferences.showRomaji && romajiLine ? (
+      {showRomaji && romajiLine ? (
         <p className={romajiClassName}>{romajiLine}</p>
       ) : null}
     </div>

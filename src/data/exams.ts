@@ -1,6 +1,7 @@
 import type { ExamPackage } from "@/lib/content/schema";
 import type { BilingualText } from "@/lib/i18n";
 import { JFT_BASIC_MINI_EXAM } from "./exams-jft-basic";
+import { JLPT_N5_FULL_EXAM } from "./exams-jlpt-n5-full";
 import { JLPT_N5_MINI_EXAM } from "./exams-jlpt-n5";
 import { SSW_FOOD_PROCESSING_MINI_EXAM } from "./exams-ssw-food-processing";
 
@@ -65,6 +66,7 @@ export const SSW_SECTORS: readonly SswSectorInfo[] = [
 ] as const;
 
 export const EXAM_PACKAGES: readonly ExamPackage[] = [
+  JLPT_N5_FULL_EXAM,
   JLPT_N5_MINI_EXAM,
   JFT_BASIC_MINI_EXAM,
   SSW_FOOD_PROCESSING_MINI_EXAM,

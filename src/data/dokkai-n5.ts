@@ -1,5 +1,6 @@
 import type { DokkaiEntry, TokenSegment } from "@/lib/content/schema";
 import { DOKKAI_N5_BATCH2 } from "./dokkai-n5-batch2";
+import { DOKKAI_N5_BATCH3 } from "./dokkai-n5-batch3";
 
 const seg = (
   surface: string,
@@ -431,6 +432,7 @@ export const DOKKAI_N5: DokkaiEntry[] = [
     sourceType: "original",
   },
   ...DOKKAI_N5_BATCH2,
+  ...DOKKAI_N5_BATCH3,
 ];
 
 export function getDokkaiSlug(entry: DokkaiEntry): string {

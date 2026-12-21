@@ -1,5 +1,6 @@
 import type { GrammarEntry, TokenSegment } from "@/lib/content/schema";
 import { GRAMMAR_N5_BATCH2 } from "./grammar-n5-batch2";
+import { GRAMMAR_N5_BATCH3 } from "./grammar-n5-batch3";
 
 interface RawGrammarItem {
   slug: string;
@@ -480,6 +481,7 @@ export const GRAMMAR_N5: GrammarEntry[] = [
     sourceType: "original" as const,
   })),
   ...GRAMMAR_N5_BATCH2,
+  ...GRAMMAR_N5_BATCH3,
 ];
 
 export function getGrammarSlug(entry: GrammarEntry): string {
