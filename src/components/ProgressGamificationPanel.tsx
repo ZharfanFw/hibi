@@ -85,11 +85,11 @@ export function ProgressGamificationPanel({
   if (!now || !evaluatedStreak || !goalProgress) {
     return (
       <section
-        className="rounded-2xl border border-border bg-surface p-5 sm:p-6"
+        className="rounded-xl border border-border bg-surface p-5 sm:p-6"
         aria-busy="true"
       >
         <div className="h-5 w-44 rounded bg-elevated" />
-        <div className="mt-4 h-28 w-full rounded-xl bg-elevated" />
+        <div className="mt-4 h-28 w-full rounded-lg bg-elevated" />
       </section>
     );
   }
@@ -107,9 +107,9 @@ export function ProgressGamificationPanel({
       : goalProgress.current.toFixed(1);
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-4">
+    <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+      <div className="grid gap-0 divide-y divide-border/70 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <div className="space-y-4 pb-6 lg:pr-6 lg:pb-0">
           <h2 className="flex items-center gap-2 text-base font-bold text-ink">
             <Flame className="h-4 w-4 text-accent" aria-hidden="true" />
             {t.streakTitle}
@@ -135,7 +135,7 @@ export function ProgressGamificationPanel({
               </p>
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-canvas px-3.5 py-3">
+          <div className="rounded-lg bg-elevated/45 px-3.5 py-3">
             <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
               <Snowflake className="h-4 w-4 text-accent" aria-hidden="true" />
               {t.streakFreezeLabel}:{" "}
@@ -150,7 +150,7 @@ export function ProgressGamificationPanel({
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 py-6 lg:px-6 lg:py-0">
           <h2 className="flex items-center gap-2 text-base font-bold text-ink">
             <Target className="h-4 w-4 text-accent" aria-hidden="true" />
             {t.dailyGoalTitle}
@@ -234,13 +234,13 @@ export function ProgressGamificationPanel({
           </label>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 pt-6 lg:pl-6 lg:pt-0">
           <h2 className="flex items-center gap-2 text-base font-bold text-ink">
             <Award className="h-4 w-4 text-accent" aria-hidden="true" />
             {t.badgesTitle}
           </h2>
           {unlockedBadges.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border-strong bg-canvas px-3.5 py-3 text-xs leading-relaxed text-ink-secondary">
+            <p className="rounded-lg bg-elevated/45 px-3.5 py-3 text-xs leading-relaxed text-ink-secondary">
               {t.badgesEmpty}
             </p>
           ) : (
@@ -248,7 +248,7 @@ export function ProgressGamificationPanel({
               {unlockedBadges.map((badge) => (
                 <li
                   key={badge.badgeId}
-                  className="flex items-center gap-2.5 rounded-xl border border-accent/30 bg-accent-soft/50 px-3 py-2"
+                  className="flex items-center gap-2.5 rounded-lg bg-accent-soft/55 px-3 py-2"
                 >
                   <Award
                     className="h-4 w-4 shrink-0 text-accent"

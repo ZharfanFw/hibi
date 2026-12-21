@@ -56,7 +56,7 @@ function SectionHeading({
 }) {
   return (
     <div className="flex items-start gap-3 border-b border-border pb-3">
-      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-accent">
+      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft/80 text-accent">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0 space-y-1">
@@ -195,25 +195,26 @@ export function UnitLearningView({
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           {t.backToHub}
         </Link>
-        <span className="text-xs font-semibold tracking-wider text-accent uppercase">
+        <span className="text-xs font-medium text-ink-muted">
           {t.eyebrow}
         </span>
       </div>
 
-      <header className="space-y-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <header className="space-y-4 rounded-xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-md border border-accent/40 bg-accent-soft px-2 py-0.5 font-semibold text-accent">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
+              <span className="font-medium text-accent">
                 {t.orderLabel} {String(unit.order).padStart(2, "0")} ·{" "}
                 {unit.level}
               </span>
-              <span className="inline-flex items-center gap-1 text-ink-muted">
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 {unit.estimatedMinutes} {t.minutesLabel}
               </span>
               {progress.isCompleted ? (
-                <span className="inline-flex items-center gap-1 rounded-md border border-success/40 bg-success-soft px-2 py-0.5 font-semibold text-success">
+                <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 font-medium text-success">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.completedBadge}
                 </span>
@@ -287,7 +288,7 @@ export function UnitLearningView({
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-start gap-3">
                       <span
-                        className="jp-text flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stamp/30 bg-stamp/10 text-2xl font-bold text-stamp"
+                        className="jp-text flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-stamp/30 bg-stamp/10 text-2xl font-bold text-stamp"
                         aria-hidden="true"
                       >
                         {entry.char}
@@ -478,7 +479,7 @@ export function UnitLearningView({
                       completed={completedSet.has(entry.id)}
                     />
                   </div>
-                  <div className="rounded-xl border border-border bg-canvas/70 p-4">
+                  <div className="rounded-lg bg-elevated/45 p-4">
                     <p className="jp-text text-base leading-relaxed text-ink">
                       {passage}
                     </p>
@@ -512,9 +513,9 @@ export function UnitLearningView({
           description={t.sectionMiniCheckDesc}
         />
 
-        <div className="space-y-5 rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <div className="space-y-5 rounded-xl border border-border bg-surface p-4 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-            <span className="tabular-nums rounded-full border border-border-strong bg-elevated px-3 py-1 text-xs font-semibold text-ink-secondary">
+            <span className="tabular-nums text-xs font-medium text-ink-secondary">
               {t.answeredLabel}: {answeredCount}/{unit.miniCheck.length}
             </span>
             {submitted && submittedResult ? (
@@ -582,14 +583,14 @@ export function UnitLearningView({
             </div>
           ) : null}
 
-          <div className="space-y-6">
+          <div className="divide-y divide-border/70">
             {unit.miniCheck.map((question, questionIndex) => {
               const selectedOptionId = answers[question.id];
 
               return (
                 <article
                   key={question.id}
-                  className="rounded-xl border border-border bg-canvas/60 p-4 sm:p-5"
+                  className="py-5 first:pt-1 last:pb-1"
                 >
                   <div className="flex items-start gap-3">
                     <span className="tabular-nums inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent-soft text-xs font-semibold text-accent">
@@ -636,7 +637,7 @@ export function UnitLearningView({
                           onClick={() =>
                             handleSelectAnswer(question.id, option.id)
                           }
-                          className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition-colors disabled:cursor-default ${optionStyle}`}
+                          className={`flex min-h-12 w-full items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left text-sm font-medium transition-colors disabled:cursor-default ${optionStyle}`}
                         >
                           <span className="tabular-nums inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-current/25 text-xs font-semibold">
                             {optionIndex + 1}
@@ -691,7 +692,7 @@ export function UnitLearningView({
                           : t.incorrectLabel}
                       </p>
                       <div className="mt-2 space-y-1 text-ink">
-                        <p className="text-[11px] font-semibold tracking-wide text-ink-muted uppercase">
+                        <p className="text-xs font-medium text-ink-muted">
                           {t.explanationLabel}
                         </p>
                         <p className="leading-relaxed">
@@ -730,9 +731,9 @@ export function UnitLearningView({
       </section>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-accent/40 bg-accent-soft/30 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-accent/35 bg-accent-soft/30 p-5">
           <div className="min-w-0 space-y-1">
-            <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+            <p className="text-xs font-medium text-accent">
               {t.nextUnitTitle}
             </p>
             {recommendedUnit ? (

@@ -29,17 +29,17 @@ export function AppFooter({ locale }: AppFooterProps) {
 
         <nav
           aria-label="Footer"
-          className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end"
+          className="flex shrink-0 flex-wrap items-center gap-1 sm:flex-col sm:items-end"
         >
           <Link
             href={`/${locale}/progress`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-canvas px-4 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-elevated"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
           >
             {messages.footer.progressLink}
           </Link>
           <Link
             href={`/${locale}/licenses`}
-            className="inline-flex min-h-11 items-center rounded-lg border border-border bg-canvas px-4 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-elevated"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
           >
             {messages.footer.licenseLink}
           </Link>

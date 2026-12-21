@@ -66,7 +66,7 @@ export default async function LocaleHomePage({
       <LandingAutoRedirect locale={locale} />
 
       <section className="space-y-6 pt-2 sm:pt-6">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-accent uppercase">
+        <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted">
           <span
             className="jp-text rounded border border-stamp/35 bg-stamp/10 px-1.5 py-0.5 text-[11px] font-bold tracking-normal text-stamp"
             aria-hidden="true"
@@ -92,7 +92,7 @@ export default async function LocaleHomePage({
 
       <section id="curriculum" className="scroll-mt-24 space-y-8">
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-ink-muted">
             {t.curriculumEyebrow}
           </p>
           <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -104,12 +104,12 @@ export default async function LocaleHomePage({
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <article className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <article className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/25 bg-accent-soft text-accent">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft/80 text-accent">
                 <BookOpen className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center rounded-full border border-success/30 bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
+              <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
                 {messages.home.statusAvailable}
               </span>
             </div>
@@ -124,12 +124,12 @@ export default async function LocaleHomePage({
             </p>
           </article>
 
-          <article className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <article className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/25 bg-accent-soft text-accent">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft/80 text-accent">
                 <Layers className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center rounded-full border border-success/30 bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
+              <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
                 {messages.home.statusAvailable}
               </span>
             </div>
@@ -164,12 +164,12 @@ export default async function LocaleHomePage({
             </p>
           </article>
 
-          <article className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <article className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-accent/25 bg-accent-soft text-accent">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft/80 text-accent">
                 <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
               </span>
-              <span className="inline-flex items-center rounded-full border border-success/30 bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success">
+              <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-success">
                 {messages.home.statusAvailable}
               </span>
             </div>
@@ -189,26 +189,25 @@ export default async function LocaleHomePage({
           </article>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-border-strong bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+        <div className="flex flex-col gap-2 rounded-xl border border-dashed border-border-strong bg-surface/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-sm font-medium text-ink">
             <Clock className="h-4 w-4 text-ink-muted" aria-hidden="true" />
             <span>{t.curriculumPlannedTitle}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {plannedItems.map((label) => (
-              <span
-                key={label}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-canvas px-3 py-1 text-xs font-medium text-ink-secondary"
-              >
+          <p className="text-xs leading-relaxed text-ink-secondary">
+            {plannedItems.map((label, index) => (
+              <span key={label}>
+                {index > 0 ? <span className="mx-2 text-ink-muted">·</span> : null}
                 <span>{label}</span>
-                <span className="text-ink-muted">· {t.curriculumSoonBadge}</span>
               </span>
             ))}
-          </div>
+            <span className="mx-2 text-ink-muted">·</span>
+            <span className="text-ink-muted">{t.curriculumSoonBadge}</span>
+          </p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
+      <section className="rounded-xl border border-border bg-surface p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl space-y-2">
             <h2 className="text-2xl font-bold tracking-tight text-ink">

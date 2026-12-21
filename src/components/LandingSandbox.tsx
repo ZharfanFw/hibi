@@ -67,7 +67,7 @@ function FuriganaRomajiDemo({ locale }: { locale: Locale }) {
   const [showRomaji, setShowRomaji] = useState(true);
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <article className="flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6">
       <div className="space-y-4">
         <div className="space-y-1">
           <h3 className="text-base font-semibold tracking-tight text-ink">
@@ -113,7 +113,7 @@ function FuriganaRomajiDemo({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="mt-5 rounded-xl border border-border bg-canvas p-4">
+      <div className="mt-5 rounded-lg bg-elevated/45 p-4">
         <p className="jp-text text-xl font-medium tracking-wide text-ink sm:text-2xl">
           {SANDBOX_SENTENCE.map((segment, index) =>
             segment.reading ? (
@@ -253,13 +253,13 @@ function StrokeOrderDemo({ locale }: { locale: Locale }) {
   }
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <article className="flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6">
       <div className="space-y-1">
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-base font-semibold tracking-tight text-ink">
             {t.demo2Title}
           </h3>
-          <span className="tabular-nums shrink-0 rounded-md border border-border bg-canvas px-2 py-0.5 text-xs font-semibold text-ink-secondary">
+          <span className="tabular-nums shrink-0 text-xs font-medium text-ink-muted">
             {progressText}
           </span>
         </div>
@@ -309,7 +309,7 @@ function StrokeOrderDemo({ locale }: { locale: Locale }) {
         ) : null}
 
         {loadStatus === "ready" && parsed ? (
-          <div className="relative aspect-square w-36 overflow-hidden rounded-xl border border-border-strong bg-canvas">
+          <div className="relative aspect-square w-36 overflow-hidden rounded-lg bg-elevated/45">
             <svg
               viewBox={`0 0 ${GLYPH_VIEWBOX_SIZE} ${GLYPH_VIEWBOX_SIZE}`}
               role="img"
@@ -534,7 +534,7 @@ function FlashcardDemo({ locale }: { locale: Locale }) {
   }
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <article className="flex h-full flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6">
       <div className="space-y-1">
         <h3 className="text-base font-semibold tracking-tight text-ink">
           {t.demo3Title}
@@ -544,7 +544,7 @@ function FlashcardDemo({ locale }: { locale: Locale }) {
         </p>
       </div>
 
-      <div className="mt-4 flex flex-1 flex-col justify-between rounded-xl border border-border bg-canvas p-4">
+      <div className="mt-4 flex flex-1 flex-col justify-between rounded-lg bg-elevated/45 p-4">
         <div className="space-y-2 text-center">
           <p className="jp-text text-3xl font-bold tracking-wide text-ink">
             {SAMPLE_CARD.kanji}
@@ -639,7 +639,7 @@ export function LandingSandbox({ locale }: { locale: Locale }) {
     <section id="sandbox" className="scroll-mt-24 space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-ink-muted">
             {t.sandboxEyebrow}
           </p>
           <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
@@ -649,7 +649,7 @@ export function LandingSandbox({ locale }: { locale: Locale }) {
             {t.sandboxSubtitle}
           </p>
         </div>
-        <span className="inline-flex w-fit shrink-0 items-center rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-medium text-ink-secondary">
+        <span className="shrink-0 text-xs font-medium text-ink-muted">
           {t.sandboxBadge}
         </span>
       </div>

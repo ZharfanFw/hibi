@@ -401,7 +401,7 @@ export function AppHeader({ locale }: AppHeaderProps) {
                 role="dialog"
                 aria-modal="false"
                 aria-label={messages.controls.utilitiesTitle}
-                className="absolute top-full right-0 z-50 mt-2 w-[min(calc(100vw-2rem),19rem)] space-y-4 rounded-2xl border border-border-strong bg-surface p-4 shadow-xl"
+                className="absolute top-full right-0 z-50 mt-2 w-[min(calc(100vw-2rem),19rem)] space-y-4 rounded-xl border border-border-strong bg-surface p-4 shadow-xl"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
                   <p className="text-sm font-semibold text-ink">
@@ -542,7 +542,7 @@ export function AppHeader({ locale }: AppHeaderProps) {
                   />
                   <div className="pt-1">
                     {auth.status === "authenticated" && auth.user ? (
-                      <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-canvas px-2.5 py-2">
+                      <div className="flex items-center justify-between gap-2 rounded-lg bg-elevated/55 px-2.5 py-2">
                         <span className="truncate text-xs font-medium text-ink">
                           {auth.user.email ?? auth.user.id.slice(0, 8)}
                         </span>

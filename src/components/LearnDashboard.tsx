@@ -83,9 +83,9 @@ export function LearnDashboard({
           <div className="h-9 w-56 rounded-lg bg-elevated" />
           <div className="h-5 w-96 max-w-full rounded bg-elevated" />
         </div>
-        <div className="h-44 rounded-2xl border border-border bg-surface p-6" />
-        <div className="h-48 rounded-2xl border border-border bg-surface p-6" />
-        <div className="h-64 rounded-2xl border border-border bg-surface p-6" />
+        <div className="h-44 rounded-xl border border-border bg-surface p-6" />
+        <div className="h-48 rounded-xl border border-border bg-surface p-6" />
+        <div className="h-64 rounded-xl border border-border bg-surface p-6" />
       </div>
     );
   }
@@ -94,7 +94,7 @@ export function LearnDashboard({
     return (
       <div className="space-y-6">
         <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+          <p className="text-xs font-medium text-ink-muted">
             {t.eyebrow}
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -103,7 +103,7 @@ export function LearnDashboard({
         </div>
         <section
           role="alert"
-          className="rounded-2xl border border-danger/30 bg-danger-soft p-6"
+          className="rounded-xl border border-danger/30 bg-danger-soft p-6"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
@@ -142,7 +142,7 @@ export function LearnDashboard({
   return (
     <div className="space-y-10">
       <header className="space-y-2">
-        <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+        <p className="text-xs font-medium text-ink-muted">
           {t.eyebrow}
         </p>
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -155,11 +155,11 @@ export function LearnDashboard({
 
       <section
         aria-label={t.continueLabel}
-        className="rounded-2xl border border-accent/35 bg-surface p-6 sm:p-7"
+        className="rounded-xl border border-accent/35 bg-surface p-6 sm:p-7"
       >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
-            <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+            <p className="text-xs font-medium text-accent">
               {t.continueLabel}
             </p>
 
@@ -286,10 +286,10 @@ export function LearnDashboard({
           </p>
         </div>
 
-        <article className="rounded-2xl border border-border bg-surface p-6">
+        <article className="rounded-xl border border-border bg-surface p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+              <p className="text-xs font-medium text-ink-muted">
                 {t.stageLabel} 1
               </p>
               <h3 className="text-xl font-semibold tracking-tight text-ink">
@@ -361,10 +361,10 @@ export function LearnDashboard({
           </div>
         </article>
 
-        <article className="space-y-5 rounded-2xl border border-border bg-surface p-6">
+        <article className="space-y-5 rounded-xl border border-border bg-surface p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+              <p className="text-xs font-medium text-ink-muted">
                 {t.stageLabel} 2
               </p>
               <h3 className="text-xl font-semibold tracking-tight text-ink">
@@ -392,7 +392,7 @@ export function LearnDashboard({
               return (
                 <div
                   key={unit.id}
-                  className="flex h-full flex-col justify-between rounded-xl border border-border bg-canvas p-4"
+                  className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -479,10 +479,10 @@ export function LearnDashboard({
           </div>
         </article>
 
-        <article className="rounded-2xl border border-border bg-surface p-6">
+        <article className="rounded-xl border border-border bg-surface p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-2">
-              <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+              <p className="text-xs font-medium text-ink-muted">
                 {t.stageLabel} 3
               </p>
               <h3 className="text-xl font-semibold tracking-tight text-ink">
