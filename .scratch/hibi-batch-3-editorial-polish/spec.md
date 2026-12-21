@@ -1,6 +1,6 @@
-**Label:** `ready-for-agent`
+**Label:** `done`
 **Feature Slug:** `hibi-batch-3-editorial-polish`
-**Status:** Ready for agent (awaiting seam confirmation & go-ahead before execution)
+**Status:** Complete — Waves 1–3 and Ticket 04 light/dark visual inspection signed off (2026-12-21)
 
 ---
 

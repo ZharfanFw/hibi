@@ -537,7 +537,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           </div>
 
           {validBookmarks.length === 0 ? (
-            <p className="mt-3 rounded-lg border border-dashed border-border-strong bg-elevated/45 px-4 py-4 text-sm text-ink-secondary">
+            <p className="mt-3 rounded-lg bg-elevated/45 px-4 py-4 text-sm text-ink-secondary">
               {messages.progress.bookmarksEmpty}
             </p>
           ) : (
@@ -610,7 +610,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
           </div>
 
           {validLearningEntries.length === 0 ? (
-            <p className="mt-3 rounded-lg border border-dashed border-border-strong bg-elevated/45 px-4 py-4 text-sm text-ink-secondary">
+            <p className="mt-3 rounded-lg bg-elevated/45 px-4 py-4 text-sm text-ink-secondary">
               {messages.progress.trackedEmpty}
             </p>
           ) : (

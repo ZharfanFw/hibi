@@ -31,11 +31,11 @@ export function ChoukaiSlotCard({
   );
 
   return (
-    <div className="rounded-xl border border-dashed border-border-strong bg-elevated/55 p-4 sm:p-5">
+    <div className="rounded-lg bg-elevated/55 p-4 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           <span
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-surface text-ink-muted"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-muted"
             aria-hidden="true"
           >
             <VolumeX className="h-5 w-5" />

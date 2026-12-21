@@ -26,10 +26,10 @@ export function AudioSlot({ audio, locale, label }: AudioSlotProps) {
 
   if (!audioUrl || hasError) {
     return (
-      <div className="rounded-xl border border-dashed border-border-strong bg-elevated/60 p-4">
+      <div className="rounded-lg bg-elevated/60 p-4">
         <div className="flex items-start gap-3">
           <span
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface text-ink-muted"
             aria-hidden="true"
           >
             <VolumeX className="h-4 w-4" />
@@ -51,7 +51,7 @@ export function AudioSlot({ audio, locale, label }: AudioSlotProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-elevated/50 p-4">
+    <div className="rounded-lg bg-elevated/50 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
           <Volume2 className="h-4 w-4 text-accent" aria-hidden="true" />
