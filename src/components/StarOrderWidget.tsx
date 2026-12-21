@@ -77,9 +77,7 @@ export function StarOrderWidget({
     <div className="space-y-3 rounded-xl border border-border bg-elevated/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-ink-secondary">
-          {isId
-            ? "Susun 4 potongan ke urutan yang benar. Kotak ★ adalah jawaban Anda."
-            : "Arrange the 4 phrases in order. The ★ box sets your answer."}
+          4つの ことばを ならべて ください。★ の こたえを えらびます。
         </p>
         {hasAnyPlaced && !disabled ? (
           <button
@@ -88,7 +86,7 @@ export function StarOrderWidget({
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-medium text-ink-secondary transition-colors hover:border-border-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            {isId ? "Ulangi Susunan" : "Reset Order"}
+            やりなおす
           </button>
         ) : null}
       </div>

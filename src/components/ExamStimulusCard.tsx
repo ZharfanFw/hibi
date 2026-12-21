@@ -32,7 +32,6 @@ function SituationSceneVisual({
   sceneId: string;
   locale: Locale;
 }) {
-  const isId = locale === "id";
   const scenes: Record<
     string,
     {
@@ -43,46 +42,46 @@ function SituationSceneVisual({
     }
   > = {
     "restaurant-greeting": {
-      label: isId ? "Restoran / Meja Makan" : "Restaurant / Dining Table",
-      caption: isId ? "Dua orang sedang mulai makan bersama." : "Two people about to start a meal together.",
+      label: "レストラン／しょくじ",
+      caption: "これから ふたりで ごはんを たべます。",
       icon: "utensils",
-      hint: "A -> B",
+      hint: "→ A",
     },
     "station-ticket": {
-      label: isId ? "Stasiun Kereta" : "Train Station",
-      caption: isId ? "Penumpang bertanya arah peron kepada petugas." : "A passenger asking station staff for the platform.",
+      label: "えき",
+      caption: "えきいんさんに みちを ききたいです。",
       icon: "train",
-      hint: "EXIT / PLATFORM",
+      hint: "→ A",
     },
     "office-morning": {
-      label: isId ? "Kantor Pagi Hari" : "Office in the Morning",
-      caption: isId ? "Karyawan baru tiba di kantor pukul 08.50." : "A coworker arriving at the office at 08:50.",
+      label: "かいしゃ（あさ）",
+      caption: "あさ 8じ50ふんに かいしゃへ きました。",
       icon: "clock",
-      hint: "08:50",
+      hint: "→ 08:50",
     },
     "cafe-order": {
-      label: isId ? "Kafe / Kasir" : "Cafe / Counter",
-      caption: isId ? "Pelanggan memesan minuman di konter kafe." : "A customer ordering a drink at the counter.",
+      label: "きっさてん",
+      caption: "みせで のみものを ちゅうもんします。",
       icon: "coffee",
-      hint: "ORDER",
+      hint: "→ A",
     },
     "leaving-home": {
-      label: isId ? "Pintu Rumah" : "Home Entrance",
-      caption: isId ? "Seseorang pamit keluar rumah di depan pintu." : "Someone heading out the front door.",
+      label: "いえの げんかん",
+      caption: "これから でかけます。",
       icon: "pin",
-      hint: "DOOR",
+      hint: "→ A",
     },
     "borrow-pen": {
-      label: isId ? "Ruang Kelas" : "Classroom",
-      caption: isId ? "Siswa menunjuk pulpen teman di atas meja." : "A student pointing at a classmate's pen on the desk.",
+      label: "きょうしつ",
+      caption: "ともだちの ペンを ゆびさして います。",
       icon: "info",
-      hint: "PEN",
+      hint: "→ A",
     },
   };
 
   const scene = scenes[sceneId] ?? {
-    label: isId ? "Situasi Percakapan" : "Conversation Situation",
-    caption: isId ? "Dengarkan audio dan pilih ungkapan yang paling tepat." : "Listen to the audio and choose the best expression.",
+    label: "かいわの ばめん",
+    caption: "おんせいを きいて、いちばん いい こたえを えらんで ください。",
     icon: "info" as const,
     hint: "JLPT N5",
   };
@@ -118,7 +117,7 @@ function SituationSceneVisual({
         </p>
         <p className="inline-flex items-center gap-1 text-[11px] font-medium text-accent">
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
-          {isId ? "Fokus pada pembicara bertanda panah" : "Focus on the highlighted speaker"}
+          やじるし（→）の ひとは なんと いいますか。
         </p>
       </div>
     </div>
@@ -138,12 +137,12 @@ export function ExamStimulusCard({
   }
 
   const kindBadge: Record<ExamStimulus["kind"], { id: string; en: string }> = {
-    passage: { id: "Bacaan", en: "Passage" },
-    notice: { id: "Pengumuman", en: "Notice" },
-    memo: { id: "Memo", en: "Memo" },
-    table: { id: "Tabel Informasi", en: "Info Table" },
-    "route-cards": { id: "Perbandingan Rute & Tarif", en: "Route & Fare Comparison" },
-    "situation-svg": { id: "Situasi Visual", en: "Visual Situation" },
+    passage: { id: "ぶんしょう", en: "ぶんしょう" },
+    notice: { id: "おしらせ", en: "おしらせ" },
+    memo: { id: "メモ", en: "メモ" },
+    table: { id: "ひょう", en: "ひょう" },
+    "route-cards": { id: "あんない", en: "あんない" },
+    "situation-svg": { id: "え", en: "え" },
   };
 
   return (

@@ -1124,7 +1124,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
               {activeMondai.example ? (
                 <div className="rounded-lg border border-border bg-surface p-3 text-xs">
                   <p className="font-semibold text-ink-muted">
-                    {locale === "id" ? "れい (Contoh)" : "れい (Example)"}
+                    れい
                   </p>
                   <p className="mt-1 text-ink">
                     <BilingualCopy
