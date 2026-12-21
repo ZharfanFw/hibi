@@ -31,7 +31,7 @@ export function LandingCtas({ locale, showNote = true }: LandingCtasProps) {
         <button
           type="button"
           onClick={handleStartGuest}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-sm font-semibold text-accent-ink shadow-xs transition-colors hover:bg-accent-hover active:scale-[0.99]"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-6 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover active:scale-[0.99]"
         >
           <span>{t.ctaGuest}</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -40,7 +40,7 @@ export function LandingCtas({ locale, showNote = true }: LandingCtasProps) {
         <button
           type="button"
           onClick={() => setLoginOpen(true)}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-elevated active:scale-[0.99]"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-elevated active:scale-[0.99]"
         >
           <LogIn className="h-4 w-4 shrink-0 text-ink-secondary" aria-hidden="true" />
           <span>{t.ctaSignIn}</span>
