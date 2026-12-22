@@ -2,6 +2,7 @@ import type { LearningUnit, QuizQuestion } from "@/lib/content/schema";
 import { N5_UNITS_BATCH2 } from "./units-n5-batch2";
 import { N5_UNITS_S0 } from "./units-n5-s0";
 import { N5_UNITS_S1 } from "./units-n5-s1";
+import { N5_UNITS_S2 } from "./units-n5-s2";
 
 const UNIT_1_MINI_CHECK: readonly QuizQuestion[] = [
   {
@@ -465,6 +466,7 @@ const UNIT_3_MINI_CHECK: readonly QuizQuestion[] = [
 export const N5_UNITS: readonly LearningUnit[] = [
   ...N5_UNITS_S0,
   ...N5_UNITS_S1,
+  ...N5_UNITS_S2,
   {
     id: "n5-u01-perkenalan-harian",
     slug: "perkenalan-harian",

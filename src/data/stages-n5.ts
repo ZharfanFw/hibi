@@ -53,4 +53,28 @@ export const N5_STAGES: readonly LearningStage[] = [
     ],
     reviewUnitId: "n5-s1-r01-identity-check",
   },
+  {
+    id: "n5-s2",
+    track: "jlpt-n5",
+    level: "N5",
+    order: 2,
+    title: {
+      id: "Ruang, Keberadaan & Rutinitas",
+      en: "Space, Existence & Routines",
+    },
+    description: {
+      id: "Latih lokasi & keberadaan benda vs makhluk hidup (あります/います), kata kerja harian & lampau, transportasi & durasi, serta tempat aktivitas/teman/alat dengan Review Unit matriks partikel に vs で vs へ vs を.",
+      en: "Practice places and existence (あります/います), daily verbs and past tense, transit and duration, and activity locations/companions/tools with a に vs で vs へ vs を particle review.",
+    },
+    defaultRomaji: false,
+    defaultFuriganaMode: "all",
+    optionalSkip: false,
+    unitIds: [
+      "n5-s2-u01-places-existence",
+      "n5-s2-u02-daily-verbs",
+      "n5-s2-u03-movement-transit",
+      "n5-s2-u04-together-places",
+    ],
+    reviewUnitId: "n5-s2-r01-routine-particles",
+  },
 ];
