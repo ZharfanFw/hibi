@@ -157,12 +157,23 @@ export const vocabSchema = z.object({
   translationStatus: translationStatusSchema.optional(),
 });
 
+export const grammarCommonMistakeSchema = z.object({
+  wrong: z.string().min(1),
+  right: z.string().min(1),
+  explanation: bilingualTextSchema,
+});
+
 export const grammarSchema = z.object({
   id: z.string().min(1),
   pattern: z.string().min(1),
   title: bilingualTextSchema,
   explanation: bilingualTextSchema,
   notes: bilingualTextSchema.optional(),
+  formation: bilingualTextSchema.optional(),
+  commonMistakes: z.array(grammarCommonMistakeSchema).optional(),
+  confusedWithIds: z.array(z.string().min(1)).optional(),
+  relatedIds: z.array(z.string().min(1)).optional(),
+  isBridge: z.boolean().optional(),
   examples: z.array(sentenceExampleSchema).min(1),
   jlptLevel: jlptLevelSchema,
   tier: tierSchema.optional(),
@@ -227,18 +238,84 @@ export const dokkaiSchema = z.object({
   translationStatus: translationStatusSchema.optional(),
 });
 
+export const furiganaModeSchema = z.enum(["all", "beyond-n5", "selective"]);
+
+export const learningStageSchema = z.object({
+  id: z.string().min(1),
+  track: z.enum(["jlpt-n5", "jlpt-n4", "jlpt-n3"]),
+  level: jlptLevelSchema,
+  order: z.number().int().nonnegative(),
+  title: bilingualTextSchema,
+  description: bilingualTextSchema,
+  defaultRomaji: z.boolean(),
+  defaultFuriganaMode: furiganaModeSchema,
+  optionalSkip: z.boolean(),
+  unitIds: z.array(z.string().min(1)),
+  reviewUnitId: z.string().min(1),
+});
+
+export const choukaiSchema = z.object({
+  id: z.string().min(1),
+  title: bilingualTextSchema,
+  context: bilingualTextSchema,
+  jlptLevel: jlptLevelSchema,
+  segments: z.array(tokenSegmentSchema).min(1),
+  audio: audioSlotSchema,
+  ttsScript: ttsScriptSchema.optional(),
+  questions: z.array(quizQuestionSchema).optional(),
+  tier: tierSchema.optional(),
+  sourceType: z.literal("original"),
+});
+
+export const unitDialogueTurnSchema = z.object({
+  speaker: z.string().min(1),
+  segments: z.array(tokenSegmentSchema).min(1),
+  translation: bilingualTextSchema,
+});
+
+export const unitDialogueSchema = z.object({
+  id: z.string().min(1),
+  register: z.enum(["polite", "casual"]),
+  title: bilingualTextSchema,
+  context: bilingualTextSchema,
+  turns: z.array(unitDialogueTurnSchema).min(2),
+  audio: audioSlotSchema.optional(),
+});
+
+export const reviewConfusedPairSchema = z.object({
+  title: bilingualTextSchema,
+  items: z.array(bilingualTextSchema).min(2),
+  tip: bilingualTextSchema,
+});
+
+export const reviewSummarySchema = z.object({
+  patternMap: z.array(bilingualTextSchema).min(1),
+  confusedPairs: z.array(reviewConfusedPairSchema),
+});
+
 export const learningUnitSchema = z.object({
   id: z.string().min(1),
   slug: z.string().min(1),
   order: z.number().int().positive(),
   level: jlptLevelSchema,
+  stageId: z.string().min(1).optional(),
+  unitKind: z.enum(["study", "review"]).optional(),
   title: bilingualTextSchema,
   summary: bilingualTextSchema,
+  canDo: bilingualTextSchema.optional(),
+  storyOpener: bilingualTextSchema.optional(),
+  prerequisiteUnitIds: z.array(z.string().min(1)).optional(),
   estimatedMinutes: z.number().int().positive(),
   kanjiIds: z.array(z.string().min(1)),
   vocabIds: z.array(z.string().min(1)),
+  coreVocabIds: z.array(z.string().min(1)).optional(),
+  bonusVocabIds: z.array(z.string().min(1)).optional(),
   grammarIds: z.array(z.string().min(1)),
   dokkaiIds: z.array(z.string().min(1)),
+  choukaiIds: z.array(z.string().min(1)).optional(),
+  dialogues: z.array(unitDialogueSchema).optional(),
+  cultureNote: bilingualTextSchema.optional(),
+  reviewSummary: reviewSummarySchema.optional(),
   miniCheck: z.array(quizQuestionSchema).min(1),
   tier: tierSchema.optional(),
   sourceType: z.literal("original"),
@@ -334,6 +411,8 @@ export const contentBundleSchema = z.object({
   vocab: z.array(vocabSchema),
   grammar: z.array(grammarSchema),
   dokkai: z.array(dokkaiSchema),
+  choukai: z.array(choukaiSchema).optional(),
+  stages: z.array(learningStageSchema).optional(),
   units: z.array(learningUnitSchema),
   examPackages: z.array(examPackageSchema),
 });
@@ -351,11 +430,19 @@ export type CharacterExample = z.infer<typeof characterExampleSchema>;
 export type KanaEntry = z.infer<typeof kanaSchema>;
 export type KanjiEntry = z.infer<typeof kanjiSchema>;
 export type VocabEntry = z.infer<typeof vocabSchema>;
+export type GrammarCommonMistake = z.infer<typeof grammarCommonMistakeSchema>;
 export type GrammarEntry = z.infer<typeof grammarSchema>;
 export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
 export type StarOrderConfig = z.infer<typeof starOrderSchema>;
 export type TtsScript = z.infer<typeof ttsScriptSchema>;
 export type DokkaiEntry = z.infer<typeof dokkaiSchema>;
+export type FuriganaMode = z.infer<typeof furiganaModeSchema>;
+export type LearningStage = z.infer<typeof learningStageSchema>;
+export type ChoukaiEntry = z.infer<typeof choukaiSchema>;
+export type UnitDialogueTurn = z.infer<typeof unitDialogueTurnSchema>;
+export type UnitDialogue = z.infer<typeof unitDialogueSchema>;
+export type ReviewConfusedPair = z.infer<typeof reviewConfusedPairSchema>;
+export type ReviewSummary = z.infer<typeof reviewSummarySchema>;
 export type ExamMondaiExample = z.infer<typeof examMondaiExampleSchema>;
 export type ExamMondai = z.infer<typeof examMondaiSchema>;
 export type ExamStimulusCard = z.infer<typeof examStimulusCardSchema>;

@@ -153,20 +153,46 @@ export function buildSearchIndex(
     });
   }
 
+  for (const stage of bundle.stages ?? []) {
+    items.push({
+      id: stage.id,
+      kind: "unit",
+      term: `Stage ${stage.order}`,
+      reading: stage.level,
+      meaning: stage.title,
+      meta: `${stage.level} · Stage ${stage.order}`,
+      keywords: uniqueKeywords([
+        "stage",
+        "tahap",
+        stage.track,
+        stage.title.id,
+        stage.title.en,
+        stage.description.id,
+        stage.description.en,
+        `stage ${stage.order}`,
+      ]),
+    });
+  }
+
   for (const unit of bundle.units) {
+    const unitKindLabel = unit.unitKind === "review" ? "Review" : `Unit ${unit.order}`;
     items.push({
       id: unit.id,
       kind: "unit",
-      term: `Unit ${unit.order}`,
+      term: unitKindLabel,
       reading: unit.level,
       meaning: unit.title,
       meta: `${unit.level} · ${unit.estimatedMinutes}m`,
       keywords: uniqueKeywords([
         unit.slug,
+        unit.stageId,
+        unit.unitKind,
         unit.title.id,
         unit.title.en,
         unit.summary.id,
         unit.summary.en,
+        unit.canDo?.id,
+        unit.canDo?.en,
         `unit ${unit.order}`,
       ]),
     });
@@ -194,7 +220,14 @@ export function buildSearchIndex(
     });
   }
 
-  for (const slot of choukaiSlots) {
+  const seenChoukaiIds = new Set<string>();
+  const allChoukai = [
+    ...(bundle.choukai ?? []),
+    ...choukaiSlots,
+  ];
+  for (const slot of allChoukai) {
+    if (seenChoukaiIds.has(slot.id)) continue;
+    seenChoukaiIds.add(slot.id);
     const transcriptSurface = slot.segments.map((seg) => seg.surface).join("");
     items.push({
       id: slot.id,

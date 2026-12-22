@@ -1,20 +1,27 @@
 import type { Locale } from "@/lib/i18n";
 
+const LEVEL_PREFIX_ROUTES: ReadonlyArray<{
+  prefix: RegExp;
+  segment: string;
+}> = [
+  { prefix: /^kanji-n[345]-/, segment: "kanji" },
+  { prefix: /^vocab-n[345]-/, segment: "vocab" },
+  { prefix: /^grammar-n[345]-/, segment: "bunpou" },
+  { prefix: /^dokkai-n[345]-/, segment: "dokkai" },
+];
+
+const CANONICAL_UNIT_ID_RE = /^n[345]-s\d+-[ur]\d+-(.+)$/;
+const LEGACY_UNIT_ID_RE = /^n[1-5]-u\d+-(.+)$/;
+const STAGE_ID_RE = /^n[345]-s\d+$/;
+
 export function resolveContentHref(refId: string, locale: Locale): string | null {
-  if (refId.startsWith("kanji-n5-")) {
-    return `/${locale}/kanji/${refId.slice("kanji-n5-".length)}`;
-  }
-  if (refId.startsWith("vocab-n5-")) {
-    return `/${locale}/vocab/${refId.slice("vocab-n5-".length)}`;
+  for (const rule of LEVEL_PREFIX_ROUTES) {
+    if (rule.prefix.test(refId)) {
+      return `/${locale}/${rule.segment}/${refId.replace(rule.prefix, "")}`;
+    }
   }
   if (refId.startsWith("kana-")) {
     return `/${locale}/kana/${refId.slice("kana-".length)}`;
-  }
-  if (refId.startsWith("grammar-n5-")) {
-    return `/${locale}/bunpou/${refId.slice("grammar-n5-".length)}`;
-  }
-  if (refId.startsWith("dokkai-n5-")) {
-    return `/${locale}/dokkai/${refId.slice("dokkai-n5-".length)}`;
   }
   if (refId.startsWith("choukai-")) {
     return `/${locale}/choukai`;
@@ -22,9 +29,16 @@ export function resolveContentHref(refId: string, locale: Locale): string | null
   if (refId.startsWith("exam-")) {
     return `/${locale}/exams/${refId.slice("exam-".length)}`;
   }
-  const unitMatch = refId.match(/^n[1-5]-u\d+-(.+)$/);
-  if (unitMatch) {
-    return `/${locale}/learn/${unitMatch[1]}`;
+  const canonicalUnitMatch = CANONICAL_UNIT_ID_RE.exec(refId);
+  if (canonicalUnitMatch) {
+    return `/${locale}/learn/${canonicalUnitMatch[1]}`;
+  }
+  const legacyUnitMatch = LEGACY_UNIT_ID_RE.exec(refId);
+  if (legacyUnitMatch) {
+    return `/${locale}/learn/${legacyUnitMatch[1]}`;
+  }
+  if (STAGE_ID_RE.test(refId)) {
+    return `/${locale}/learn#${refId}`;
   }
   return null;
 }

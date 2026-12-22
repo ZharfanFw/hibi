@@ -1,4 +1,7 @@
 import { ALL_KANA, HIRAGANA_LIST, KATAKANA_LIST } from "@/data/kana";
+import { CONTENT_BUNDLE } from "@/data/bundle";
+import { resolveCanonicalUnitId } from "@/lib/content/legacy-migration";
+import type { LearningUnit } from "@/lib/content/schema";
 import type { BilingualText } from "./i18n";
 import {
   DEFAULT_FREEZE_TOKENS_PER_WEEK,
@@ -402,8 +405,8 @@ export const BADGE_RULES = [
         id: `Unit N5 ${padded}`,
         en: `N5 Unit ${padded}`,
       },
-      evaluate: ({ snapshot }: BadgeEvaluationContext) =>
-        isUnitCompleted(snapshot, unitNumber),
+      evaluate: ({ snapshot, units }: BadgeEvaluationContext) =>
+        isUnitCompleted(snapshot, unitNumber, units),
     };
   }),
   {
@@ -433,17 +436,18 @@ export interface BadgeEvaluationContext {
   snapshot: ProgressSnapshot;
   currentStreak: number;
   longestStreak: number;
+  units?: readonly LearningUnit[];
 }
 
-const UNIT_ID_PATTERNS = [
+const LEGACY_UNIT_ID_PATTERNS = [
   /(?:^|[-_])n5[-_]u0?(\d{1,2})(?:$|[-_])/,
   /^unit-n5-0?(\d{1,2})(?:$|[-_])/,
   /^n5-0?(\d{1,2})(?:$|[-_])/,
 ];
 
-function getUnitNumber(unitId: string): number | null {
+function getLegacyUnitNumber(unitId: string): number | null {
   const normalized = unitId.toLowerCase().trim();
-  const match = UNIT_ID_PATTERNS.map((pattern) =>
+  const match = LEGACY_UNIT_ID_PATTERNS.map((pattern) =>
     pattern.exec(normalized),
   ).find(Boolean);
   if (!match || !match[1]) return null;
@@ -451,13 +455,31 @@ function getUnitNumber(unitId: string): number | null {
   return Number.isInteger(unitNumber) ? unitNumber : null;
 }
 
-function isUnitCompleted(snapshot: ProgressSnapshot, unitNumber: number): boolean {
+/**
+ * Resolves unit completion against unit metadata (`units` list) first so that
+ * canonical `n5-s0..s6` unit IDs and `Review Unit` entries evaluate properly,
+ * while preserving fallback matching for legacy/synthetic `n5-uNN` IDs.
+ */
+function isUnitCompleted(
+  snapshot: ProgressSnapshot,
+  unitNumber: number,
+  units: readonly LearningUnit[] = CONTENT_BUNDLE.units,
+): boolean {
+  const metadataById = new Map<string, LearningUnit>();
+  for (const unit of units) {
+    metadataById.set(unit.id, unit);
+    metadataById.set(resolveCanonicalUnitId(unit.id), unit);
+  }
+
   return Object.entries(snapshot.unitProgress).some(([key, entry]) => {
-    const unitId = entry.unitId || key;
-    return (
-      Boolean(entry.completedAt) &&
-      getUnitNumber(unitId) === unitNumber
-    );
+    if (!entry.completedAt) return false;
+    const rawId = entry.unitId || key;
+    const canonicalId = resolveCanonicalUnitId(rawId);
+    const meta = metadataById.get(rawId) ?? metadataById.get(canonicalId);
+    if (meta) {
+      return meta.order === unitNumber;
+    }
+    return getLegacyUnitNumber(rawId) === unitNumber;
   });
 }
 
@@ -465,6 +487,7 @@ export function evaluateBadges(
   snapshot: ProgressSnapshot,
   now: Date | string | number = new Date(),
   timezone = snapshot.streak.timezone,
+  units?: readonly LearningUnit[],
 ): ProgressSnapshot {
   const tz = resolveTimezone(timezone || snapshot.streak.timezone);
   const evaluated = evaluateStreak(snapshot.streak, now, tz);
@@ -472,6 +495,7 @@ export function evaluateBadges(
     snapshot,
     currentStreak: evaluated.current,
     longestStreak: evaluated.longest,
+    ...(units ? { units } : {}),
   };
   const unlockedAt = toDate(now).toISOString();
   const nextBadges: Record<string, BadgeUnlock> = { ...snapshot.badges };

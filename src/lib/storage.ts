@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { migrateLegacyProgressSnapshot } from "./content/legacy-migration";
 import type { Locale } from "./i18n";
 
 export const STORAGE_KEY = "hibi.progress.v2";
@@ -488,7 +489,9 @@ export function createStorageRepository(
           },
         };
       }
-      const migrated = migrateV1ToV2(legacyValidated.data);
+      const migrated = migrateLegacyProgressSnapshot(
+        migrateV1ToV2(legacyValidated.data),
+      );
       if (loadedFromLegacyKey || storageKey === STORAGE_KEY) {
         persistMigrated(migrated);
       }
@@ -511,11 +514,12 @@ export function createStorageRepository(
       };
     }
 
-    if (loadedFromLegacyKey) {
-      persistMigrated(validated.data);
+    const migrated = migrateLegacyProgressSnapshot(validated.data);
+    if (loadedFromLegacyKey || migrated !== validated.data) {
+      persistMigrated(migrated);
     }
 
-    return { ok: true, data: validated.data };
+    return { ok: true, data: migrated };
   }
 
   function save(snapshot: ProgressSnapshot): StorageResult<ProgressSnapshot> {

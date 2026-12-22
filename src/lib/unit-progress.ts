@@ -12,18 +12,51 @@ function toDate(now: Date | string | number): Date {
   return now instanceof Date ? new Date(now.getTime()) : new Date(now);
 }
 
+export function getUnitVocabIds(
+  unit: Pick<LearningUnit, "vocabIds" | "coreVocabIds" | "bonusVocabIds">,
+): string[] {
+  const core = unit.coreVocabIds ?? [];
+  const bonus = unit.bonusVocabIds ?? [];
+  if (core.length > 0 || bonus.length > 0) {
+    return Array.from(new Set([...core, ...bonus, ...unit.vocabIds]));
+  }
+  return Array.from(new Set(unit.vocabIds));
+}
+
+export function getUnitCoreVocabIds(
+  unit: Pick<LearningUnit, "vocabIds" | "coreVocabIds">,
+): string[] {
+  if (unit.coreVocabIds && unit.coreVocabIds.length > 0) {
+    return Array.from(new Set(unit.coreVocabIds));
+  }
+  return Array.from(new Set(unit.vocabIds));
+}
+
+export function getUnitBonusVocabIds(
+  unit: Pick<LearningUnit, "bonusVocabIds">,
+): string[] {
+  return Array.from(new Set(unit.bonusVocabIds ?? []));
+}
+
 export function getUnitItemIds(
   unit: Pick<
     LearningUnit,
-    "kanjiIds" | "vocabIds" | "grammarIds" | "dokkaiIds"
+    | "kanjiIds"
+    | "vocabIds"
+    | "coreVocabIds"
+    | "bonusVocabIds"
+    | "grammarIds"
+    | "dokkaiIds"
+    | "choukaiIds"
   >,
 ): string[] {
   return Array.from(
     new Set([
       ...unit.kanjiIds,
-      ...unit.vocabIds,
+      ...getUnitVocabIds(unit),
       ...unit.grammarIds,
       ...unit.dokkaiIds,
+      ...(unit.choukaiIds ?? []),
     ]),
   );
 }

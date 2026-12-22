@@ -18,17 +18,22 @@ import {
   XCircle,
 } from "lucide-react";
 import type {
+  ChoukaiEntry,
   DokkaiEntry,
   GrammarEntry,
   KanjiEntry,
+  LearningStage,
   LearningUnit,
   VocabEntry,
 } from "@/lib/content/schema";
 import { resolveContentHref } from "@/lib/content/routes";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { resolveStageScaffolding } from "@/lib/scaffolding";
 import {
   calculateUnitProgress,
+  getUnitBonusVocabIds,
+  getUnitCoreVocabIds,
   recommendNextUnit,
   type MiniCheckResult,
 } from "@/lib/unit-progress";
@@ -38,10 +43,12 @@ import { BilingualCopy } from "./BilingualCopy";
 interface UnitLearningViewProps {
   locale: Locale;
   unit: LearningUnit;
+  stage?: LearningStage;
   kanji: readonly KanjiEntry[];
   vocab: readonly VocabEntry[];
   grammar: readonly GrammarEntry[];
   dokkai: readonly DokkaiEntry[];
+  choukai?: readonly ChoukaiEntry[];
   units: readonly LearningUnit[];
 }
 
@@ -122,10 +129,12 @@ function UnitItemCompleteButton({
 export function UnitLearningView({
   locale,
   unit,
+  stage,
   kanji,
   vocab,
   grammar,
   dokkai,
+  choukai = [],
   units,
 }: UnitLearningViewProps) {
   const messages = getMessages(locale);
@@ -177,6 +186,34 @@ export function UnitLearningView({
     setMiniCheckSaveFailed(false);
   };
 
+  const [romajiOverride, setRomajiOverride] = useState<boolean | undefined>(
+    undefined,
+  );
+  const [furiganaOverride, setFuriganaOverride] = useState<boolean | undefined>(
+    undefined,
+  );
+  const [dialogueRegister, setDialogueRegister] = useState<"polite" | "casual">(
+    "polite",
+  );
+  const scaffolding = resolveStageScaffolding(stage, {
+    showRomaji: romajiOverride,
+    showFurigana: furiganaOverride,
+  });
+
+  const coreVocabIdSet = new Set(getUnitCoreVocabIds(unit));
+  const bonusVocabIdSet = new Set(getUnitBonusVocabIds(unit));
+  const coreVocab =
+    unit.coreVocabIds && unit.coreVocabIds.length > 0
+      ? vocab.filter((entry) => coreVocabIdSet.has(entry.id))
+      : vocab.filter((entry) => !bonusVocabIdSet.has(entry.id));
+  const bonusVocab =
+    bonusVocabIdSet.size > 0
+      ? vocab.filter(
+          (entry) =>
+            bonusVocabIdSet.has(entry.id) && !coreVocabIdSet.has(entry.id),
+        )
+      : [];
+
   const sortedUnits = [...units].sort((a, b) => a.order - b.order);
   const totalItemsInRecommendation = recommendedUnit
     ? calculateUnitProgress(
@@ -205,8 +242,10 @@ export function UnitLearningView({
           <div className="min-w-0 flex-1 space-y-2">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
               <span className="font-medium text-accent">
-                {t.orderLabel} {String(unit.order).padStart(2, "0")} ·{" "}
-                {unit.level}
+                {unit.unitKind === "review"
+                  ? "Review Unit"
+                  : `${t.orderLabel} ${String(unit.order).padStart(2, "0")}`}{" "}
+                · {unit.level}
               </span>
               <span aria-hidden="true">·</span>
               <span className="inline-flex items-center gap-1">
@@ -226,6 +265,54 @@ export function UnitLearningView({
             <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary sm:text-base">
               <BilingualCopy content={unit.summary} locale={locale} />
             </p>
+            {unit.canDo ? (
+              <p className="text-sm font-medium text-ink">
+                {locale === "id" ? "Target: " : "Can-do: "}
+                <BilingualCopy content={unit.canDo} locale={locale} />
+              </p>
+            ) : null}
+            {unit.storyOpener ? (
+              <div className="rounded-lg bg-elevated/45 p-3 text-sm leading-relaxed text-ink-secondary">
+                <BilingualCopy content={unit.storyOpener} locale={locale} />
+              </div>
+            ) : null}
+            {unit.prerequisiteUnitIds && unit.prerequisiteUnitIds.length > 0 ? (
+              <p className="text-xs text-ink-muted">
+                {locale === "id" ? "Prasyarat disarankan: " : "Suggested prerequisite: "}
+                {unit.prerequisiteUnitIds.join(", ")}
+              </p>
+            ) : null}
+            {stage ? (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-xs font-medium text-ink-muted">
+                  Stage {stage.order} · {locale === "id" ? "Bantuan baca:" : "Reading aids:"}
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={scaffolding.showRomaji}
+                  onClick={() => setRomajiOverride(!scaffolding.showRomaji)}
+                  className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                    scaffolding.showRomaji
+                      ? "border-accent/40 bg-accent-soft text-accent"
+                      : "border-border bg-canvas text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  Romaji: {scaffolding.showRomaji ? "ON" : "OFF"}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={scaffolding.showFurigana}
+                  onClick={() => setFuriganaOverride(!scaffolding.showFurigana)}
+                  className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                    scaffolding.showFurigana
+                      ? "border-accent/40 bg-accent-soft text-accent"
+                      : "border-border bg-canvas text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  Furigana: {scaffolding.showFurigana ? "ON" : "OFF"}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
 
@@ -269,6 +356,54 @@ export function UnitLearningView({
           </div>
         </div>
       </header>
+
+      {unit.unitKind === "review" && unit.reviewSummary ? (
+        <section className="space-y-4 rounded-xl border border-border bg-surface p-5 sm:p-6">
+          <div className="space-y-1">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              {locale === "id"
+                ? "Peta Pola & Pasangan Rancu"
+                : "Pattern Map & Confused Pairs"}
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              {locale === "id"
+                ? "Ringkasan cepat untuk menyatukan seluruh pola pada stage ini."
+                : "A concise recap to consolidate every pattern in this stage."}
+            </p>
+          </div>
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-secondary">
+            {unit.reviewSummary.patternMap.map((item, idx) => (
+              <li key={idx}>
+                <BilingualCopy content={item} locale={locale} />
+              </li>
+            ))}
+          </ul>
+          {unit.reviewSummary.confusedPairs.length > 0 ? (
+            <div className="grid gap-3 pt-2 sm:grid-cols-2">
+              {unit.reviewSummary.confusedPairs.map((pair, idx) => (
+                <div
+                  key={idx}
+                  className="space-y-2 rounded-lg bg-elevated/45 p-4"
+                >
+                  <h3 className="text-sm font-semibold text-ink">
+                    <BilingualCopy content={pair.title} locale={locale} />
+                  </h3>
+                  <ul className="space-y-1 text-xs text-ink-secondary">
+                    {pair.items.map((item, itemIdx) => (
+                      <li key={itemIdx}>
+                        <BilingualCopy content={item} locale={locale} />
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="border-t border-border pt-2 text-xs text-ink-muted">
+                    <BilingualCopy content={pair.tip} locale={locale} />
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       {kanji.length > 0 ? (
         <section className="space-y-4">
@@ -335,15 +470,21 @@ export function UnitLearningView({
         </section>
       ) : null}
 
-      {vocab.length > 0 ? (
+      {coreVocab.length > 0 ? (
         <section className="space-y-4">
           <SectionHeading
             icon={BookOpen}
-            title={t.sectionVocab}
+            title={
+              bonusVocab.length > 0
+                ? locale === "id"
+                  ? "Kosakata Inti (Core Vocabulary)"
+                  : "Core Vocabulary"
+                : t.sectionVocab
+            }
             description={t.sectionVocabDesc}
           />
           <div className="grid gap-3 sm:grid-cols-2">
-            {vocab.map((entry) => {
+            {coreVocab.map((entry) => {
               const relatedHref = resolveContentHref(entry.id, locale);
               return (
                 <article
@@ -356,7 +497,11 @@ export function UnitLearningView({
                         {entry.word}
                       </p>
                       <p className="text-xs text-ink-secondary">
-                        {entry.reading} · {entry.romaji}
+                        {scaffolding.showFurigana ? entry.reading : null}
+                        {scaffolding.showFurigana && scaffolding.showRomaji
+                          ? " · "
+                          : null}
+                        {scaffolding.showRomaji ? entry.romaji : null}
                       </p>
                       <p className="text-sm text-ink">
                         <BilingualCopy
@@ -385,6 +530,66 @@ export function UnitLearningView({
               );
             })}
           </div>
+
+          {bonusVocab.length > 0 ? (
+            <div className="space-y-3 border-t border-border pt-4">
+              <h3 className="text-base font-semibold text-ink">
+                {locale === "id"
+                  ? "Kosakata Bonus (Bonus Vocabulary)"
+                  : "Bonus Vocabulary"}
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {bonusVocab.map((entry) => {
+                  const relatedHref = resolveContentHref(entry.id, locale);
+                  return (
+                    <article
+                      key={entry.id}
+                      className="flex flex-col justify-between gap-3 rounded-lg bg-elevated/45 p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <p className="jp-text text-base font-semibold text-ink">
+                            {entry.word}
+                          </p>
+                          <p className="text-xs text-ink-secondary">
+                            {scaffolding.showFurigana ? entry.reading : null}
+                            {scaffolding.showFurigana && scaffolding.showRomaji
+                              ? " · "
+                              : null}
+                            {scaffolding.showRomaji ? entry.romaji : null}
+                          </p>
+                          <p className="text-sm text-ink-secondary">
+                            <BilingualCopy
+                              content={entry.meaning}
+                              locale={locale}
+                            />
+                          </p>
+                        </div>
+                        <UnitItemCompleteButton
+                          locale={locale}
+                          unit={unit}
+                          itemId={entry.id}
+                          completed={completedSet.has(entry.id)}
+                        />
+                      </div>
+                      {relatedHref ? (
+                        <Link
+                          href={relatedHref}
+                          className="inline-flex min-h-11 items-center gap-1.5 self-start text-xs font-semibold text-accent hover:underline"
+                        >
+                          {t.openDetail}
+                          <ArrowRight
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
 
@@ -405,9 +610,16 @@ export function UnitLearningView({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1.5">
-                      <p className="jp-text text-base font-semibold text-accent">
-                        {entry.pattern}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="jp-text text-base font-semibold text-accent">
+                          {entry.pattern}
+                        </p>
+                        {entry.isBridge ? (
+                          <span className="rounded-full bg-elevated px-2.5 py-0.5 text-xs font-medium text-ink-secondary">
+                            Bridge Pattern (N5→N4)
+                          </span>
+                        ) : null}
+                      </div>
                       <h3 className="text-base font-semibold text-ink">
                         <BilingualCopy content={entry.title} locale={locale} />
                       </h3>
@@ -417,6 +629,43 @@ export function UnitLearningView({
                           locale={locale}
                         />
                       </p>
+                      {entry.formation ? (
+                        <p className="rounded-lg bg-elevated/45 px-3 py-2 text-xs text-ink-secondary">
+                          <strong className="font-semibold text-ink">
+                            {locale === "id" ? "Pembentukan: " : "Formation: "}
+                          </strong>
+                          <BilingualCopy
+                            content={entry.formation}
+                            locale={locale}
+                          />
+                        </p>
+                      ) : null}
+                      {entry.commonMistakes && entry.commonMistakes.length > 0 ? (
+                        <div className="space-y-1.5 rounded-lg bg-elevated/45 p-3 text-xs">
+                          <p className="font-semibold text-ink">
+                            {locale === "id"
+                              ? "Jebakan Umum"
+                              : "Common Mistakes"}
+                          </p>
+                          {entry.commonMistakes.map((mistake, mIdx) => (
+                            <div key={mIdx} className="space-y-0.5 text-ink-secondary">
+                              <p>
+                                <span className="font-semibold text-danger">×</span>{" "}
+                                <span className="jp-text">{mistake.wrong}</span>
+                                {" → "}
+                                <span className="font-semibold text-success">○</span>{" "}
+                                <span className="jp-text">{mistake.right}</span>
+                              </p>
+                              <p className="text-ink-muted">
+                                <BilingualCopy
+                                  content={mistake.explanation}
+                                  locale={locale}
+                                />
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                     <UnitItemCompleteButton
                       locale={locale}
@@ -503,6 +752,138 @@ export function UnitLearningView({
               );
             })}
           </div>
+        </section>
+      ) : null}
+
+      {unit.dialogues && unit.dialogues.length > 0 ? (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              {locale === "id" ? "Dialog Kontekstual" : "Contextual Dialogue"}
+            </h2>
+            {unit.dialogues.some((d) => d.register === "polite") &&
+            unit.dialogues.some((d) => d.register === "casual") ? (
+              <div className="flex items-center gap-1 rounded-lg bg-elevated p-1">
+                {(["polite", "casual"] as const).map((register) => (
+                  <button
+                    key={register}
+                    type="button"
+                    aria-pressed={dialogueRegister === register}
+                    onClick={() => setDialogueRegister(register)}
+                    className={`min-h-11 rounded-md px-3 text-xs font-semibold transition-colors ${
+                      dialogueRegister === register
+                        ? "bg-surface text-ink"
+                        : "text-ink-secondary hover:text-ink"
+                    }`}
+                  >
+                    {register === "polite"
+                      ? locale === "id"
+                        ? "Sopan (です/ます)"
+                        : "Polite"
+                      : locale === "id"
+                        ? "Kasual (普通形)"
+                        : "Casual"}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="space-y-3">
+            {unit.dialogues
+              .filter(
+                (dialogue) =>
+                  !unit.dialogues?.some((d) => d.register === dialogueRegister) ||
+                  dialogue.register === dialogueRegister,
+              )
+              .map((dialogue) => (
+                <article
+                  key={dialogue.id}
+                  className="space-y-3 rounded-xl border border-border bg-surface p-4 sm:p-5"
+                >
+                  <div className="space-y-1">
+                    <h3 className="text-base font-semibold text-ink">
+                      <BilingualCopy content={dialogue.title} locale={locale} />
+                    </h3>
+                    <p className="text-xs text-ink-secondary">
+                      <BilingualCopy content={dialogue.context} locale={locale} />
+                    </p>
+                  </div>
+                  <div className="space-y-2.5 border-t border-border pt-3">
+                    {dialogue.turns.map((turn, tIdx) => (
+                      <div key={tIdx} className="space-y-0.5 text-sm">
+                        <p className="jp-text text-ink">
+                          <span className="mr-2 font-semibold text-accent">
+                            {turn.speaker}:
+                          </span>
+                          {turn.segments.map((seg) => seg.surface).join("")}
+                        </p>
+                        <p className="text-xs text-ink-secondary">
+                          <BilingualCopy
+                            content={turn.translation}
+                            locale={locale}
+                          />
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+          </div>
+        </section>
+      ) : null}
+
+      {choukai.length > 0 ? (
+        <section className="space-y-4">
+          <SectionHeading
+            icon={Sparkles}
+            title={locale === "id" ? "Latihan Mendengar (Choukai)" : "Listening Practice (Choukai)"}
+            description={
+              locale === "id"
+                ? "Dengarkan percakapan singkat yang terhubung langsung dengan unit ini."
+                : "Listen to short dialogues tied directly to this unit."
+            }
+          />
+          <div className="space-y-3">
+            {choukai.map((item) => (
+              <article
+                key={item.id}
+                className="space-y-3 rounded-xl border border-border bg-surface p-4 sm:p-5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-base font-semibold text-ink">
+                      <BilingualCopy content={item.title} locale={locale} />
+                    </h3>
+                    <p className="text-xs text-ink-secondary">
+                      <BilingualCopy content={item.context} locale={locale} />
+                    </p>
+                  </div>
+                  <UnitItemCompleteButton
+                    locale={locale}
+                    unit={unit}
+                    itemId={item.id}
+                    completed={completedSet.has(item.id)}
+                  />
+                </div>
+                {item.audio.url ? (
+                  <audio controls preload="none" className="w-full" src={item.audio.url} />
+                ) : null}
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {unit.cultureNote ? (
+        <section className="rounded-xl border border-border bg-surface p-5">
+          <h2 className="text-base font-semibold text-ink">
+            {locale === "id"
+              ? "Catatan Budaya & Pembelajar Indonesia"
+              : "Culture & Learner Note"}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+            <BilingualCopy content={unit.cultureNote} locale={locale} />
+          </p>
         </section>
       ) : null}
 

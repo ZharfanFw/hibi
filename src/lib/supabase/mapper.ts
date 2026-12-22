@@ -1,3 +1,4 @@
+import { migrateLegacyProgressSnapshot } from "@/lib/content/legacy-migration";
 import {
   DEFAULT_DAILY_GOAL,
   DEFAULT_FREEZE_TOKENS_PER_WEEK,
@@ -394,7 +395,7 @@ export function supabaseRowsToSnapshot(
       : {}),
   };
 
-  return {
+  return migrateLegacyProgressSnapshot({
     schemaVersion: STORAGE_SCHEMA_VERSION,
     learningStates,
     srsCards,
@@ -413,7 +414,7 @@ export function supabaseRowsToSnapshot(
     dailyActivity,
     badges,
     onboarding,
-  };
+  });
 }
 
 export function isSupabaseRowsEmpty(rows: SupabaseProgressRows): boolean {

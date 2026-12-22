@@ -38,11 +38,13 @@ export default async function LearnDashboardPage({
   }
 
   const units = [...CONTENT_BUNDLE.units].sort((a, b) => a.order - b.order);
+  const stages = [...(CONTENT_BUNDLE.stages ?? [])].sort((a, b) => a.order - b.order);
 
   return (
     <LearnDashboard
       locale={locale}
       units={units}
+      stages={stages}
       examPackageCount={CONTENT_BUNDLE.examPackages.length}
       n5Counts={{
         kanji: CONTENT_BUNDLE.kanji.length,

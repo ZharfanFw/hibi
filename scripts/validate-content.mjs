@@ -63,8 +63,30 @@ try {
   process.exit(1);
 }
 
+const audioDir = path.join(projectRoot, "public", "audio");
+
+function collectAudioFiles(dir, prefix = "/audio") {
+  const result = new Set();
+  if (!existsSync(dir)) return result;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      for (const nested of collectAudioFiles(fullPath, `${prefix}/${entry.name}`)) {
+        result.add(nested);
+      }
+    } else if (entry.isFile()) {
+      result.add(`${prefix}/${entry.name}`);
+    }
+  }
+  return result;
+}
+
 const availableSvgPaths = new Set(svgFiles.map((file) => `/kanjivg/${file}`));
-const result = validateContentBundle(CONTENT_BUNDLE, { availableSvgPaths });
+const availableAudioPaths = collectAudioFiles(audioDir);
+const result = validateContentBundle(CONTENT_BUNDLE, {
+  availableSvgPaths,
+  availableAudioPaths,
+});
 
 // Also verify each referenced SVG file matches its declared strokeCount.
 const strokeCountMismatches = [];
@@ -86,7 +108,7 @@ for (const ref of CONTENT_BUNDLE.strokeOrderRefs) {
 
 const counts = result.counts;
 console.log(
-  `[validate:content] Checked ${counts.strokeOrderRefs} SVGs, ${counts.kana} kana, ${counts.kanji} kanji, ${counts.vocab} vocab, ${counts.grammar} grammar, ${counts.dokkai} dokkai, ${counts.units} units, ${counts.examPackages} exam packages.`,
+  `[validate:content] Checked ${counts.strokeOrderRefs} SVGs, ${counts.kana} kana, ${counts.kanji} kanji, ${counts.vocab} vocab, ${counts.grammar} grammar, ${counts.dokkai} dokkai, ${counts.choukai} choukai, ${counts.stages} stages, ${counts.units} units, ${counts.examPackages} exam packages.`,
 );
 
 if (result.warnings.length > 0) {

@@ -4,6 +4,7 @@ import { UnitLearningView } from "@/components/UnitLearningView";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { N5_UNITS, getLearningUnitBySlug } from "@/data/units-n5";
+import { getUnitVocabIds } from "@/lib/unit-progress";
 import { isLocale, resolveBilingual } from "@/lib/i18n";
 
 export function generateStaticParams() {
@@ -56,7 +57,8 @@ export default async function UnitLearningPage({
     const entry = CONTENT_BUNDLE.kanji.find((item) => item.id === id);
     return entry ? [entry] : [];
   });
-  const vocab = unit.vocabIds.flatMap((id) => {
+  const vocabIds = getUnitVocabIds(unit);
+  const vocab = vocabIds.flatMap((id) => {
     const entry = CONTENT_BUNDLE.vocab.find((item) => item.id === id);
     return entry ? [entry] : [];
   });
@@ -68,16 +70,25 @@ export default async function UnitLearningPage({
     const entry = CONTENT_BUNDLE.dokkai.find((item) => item.id === id);
     return entry ? [entry] : [];
   });
+  const choukai = (unit.choukaiIds ?? []).flatMap((id) => {
+    const entry = (CONTENT_BUNDLE.choukai ?? []).find((item) => item.id === id);
+    return entry ? [entry] : [];
+  });
+  const stage = unit.stageId
+    ? (CONTENT_BUNDLE.stages ?? []).find((item) => item.id === unit.stageId)
+    : undefined;
   const units = [...CONTENT_BUNDLE.units].sort((a, b) => a.order - b.order);
 
   return (
     <UnitLearningView
       locale={locale}
       unit={unit}
+      stage={stage}
       kanji={kanji}
       vocab={vocab}
       grammar={grammar}
       dokkai={dokkai}
+      choukai={choukai}
       units={units}
     />
   );

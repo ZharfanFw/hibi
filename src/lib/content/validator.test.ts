@@ -201,7 +201,37 @@ const VALID_SVGS = new Set(["/kanjivg/03042.svg", "/kanjivg/065e5.svg"]);
 
 describe("validateContentBundle", () => {
   it("accepts a valid bundle with no errors or warnings", () => {
-    const result = validateContentBundle(makeValidBundle(), {
+    const bundle = makeValidBundle();
+    bundle.units = [
+      {
+        id: "n5-s1-u01-fixture",
+        slug: "fixture",
+        order: 1,
+        level: "N5",
+        title: { id: "Unit Uji", en: "Fixture Unit" },
+        summary: { id: "Ringkasan unit uji.", en: "Fixture unit summary." },
+        estimatedMinutes: 15,
+        kanjiIds: bundle.kanji.map((item) => item.id),
+        vocabIds: bundle.vocab.map((item) => item.id),
+        grammarIds: bundle.grammar.map((item) => item.id),
+        dokkaiIds: bundle.dokkai.map((item) => item.id),
+        miniCheck: [
+          {
+            id: "q-fixture-1",
+            type: "vocab",
+            prompt: { id: "Arti あさ?", en: "Meaning of asa?" },
+            options: [
+              { id: "a", label: { id: "Pagi", en: "Morning" } },
+              { id: "b", label: { id: "Sore", en: "Afternoon" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "あさ berarti pagi.", en: "asa means morning." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+    const result = validateContentBundle(bundle, {
       availableSvgPaths: VALID_SVGS,
     });
 
@@ -708,5 +738,134 @@ describe("validateContentBundle", () => {
     expect(
       result.warnings.filter((w) => w.code === "draft_translation"),
     ).toHaveLength(1);
+  });
+
+  it("reports missing stage, choukai, and local audio file errors", () => {
+    const bundle = makeValidBundle();
+    bundle.choukai = [
+      {
+        id: "choukai-n5-test",
+        title: { id: "Tes Dengar", en: "Listening Test" },
+        context: { id: "Konteks uji.", en: "Test context." },
+        jlptLevel: "N5",
+        segments: [{ surface: "おはよう。" }],
+        audio: { url: "/audio/choukai-n5/missing.mp3" },
+        sourceType: "original",
+      },
+    ];
+    bundle.units = [
+      {
+        id: "n5-s0-u01-test",
+        slug: "test-stage-unit",
+        order: 1,
+        level: "N5",
+        stageId: "n5-s99",
+        unitKind: "study",
+        title: { id: "Unit Uji", en: "Test Unit" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 15,
+        kanjiIds: [],
+        vocabIds: [],
+        grammarIds: [],
+        dokkaiIds: [],
+        choukaiIds: ["choukai-missing"],
+        miniCheck: [
+          {
+            id: "q-stage-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "Karena A.", en: "Because A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+      availableAudioPaths: new Set(["/audio/other.mp3"]),
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.code === "missing_stage_reference")).toBe(true);
+    expect(result.errors.some((e) => e.code === "missing_choukai_reference")).toBe(true);
+    expect(result.errors.some((e) => e.code === "missing_audio_file")).toBe(true);
+  });
+
+  it("warns on template examples, unmapped N5 items, and duplicate core vocab assignments", () => {
+    const bundle = makeValidBundle();
+    bundle.vocab[0].examples[0].translation.id = "Ini adalah pagi.";
+    bundle.units = [
+      {
+        id: "n5-s1-u01-a",
+        slug: "unit-a",
+        order: 1,
+        level: "N5",
+        title: { id: "Unit A", en: "Unit A" },
+        summary: { id: "Ringkasan A.", en: "Summary A." },
+        estimatedMinutes: 15,
+        kanjiIds: [],
+        vocabIds: [],
+        coreVocabIds: [bundle.vocab[0].id],
+        grammarIds: [],
+        dokkaiIds: [],
+        miniCheck: [
+          {
+            id: "q-a-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "Karena A.", en: "Because A." },
+          },
+        ],
+        sourceType: "original",
+      },
+      {
+        id: "n5-s1-u02-b",
+        slug: "unit-b",
+        order: 2,
+        level: "N5",
+        title: { id: "Unit B", en: "Unit B" },
+        summary: { id: "Ringkasan B.", en: "Summary B." },
+        estimatedMinutes: 15,
+        kanjiIds: [],
+        vocabIds: [],
+        coreVocabIds: [bundle.vocab[0].id],
+        grammarIds: [],
+        dokkaiIds: [],
+        miniCheck: [
+          {
+            id: "q-b-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "Karena A.", en: "Because A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(true);
+    expect(result.warnings.some((w) => w.code === "template_example_detected")).toBe(true);
+    expect(result.warnings.some((w) => w.code === "duplicate_vocab_unit_assignment")).toBe(true);
+    expect(result.warnings.some((w) => w.code === "unmapped_n5_item")).toBe(true);
   });
 });

@@ -1,5 +1,7 @@
 import type { TokenSegment, VocabEntry } from "@/lib/content/schema";
+import { applyVocabOverlay } from "@/lib/content/vocab-overlay";
 import { IMPORTED_VOCAB_N5 } from "./vocab-n5-imported";
+import { VOCAB_N5_OVERLAY } from "./vocab-n5-overlay";
 
 interface RawVocabItem {
   slug: string;
@@ -1124,7 +1126,7 @@ export const VOCAB_N5: readonly VocabEntry[] = [
     tier: "free" as const,
     sourceType: "original" as const,
   })),
-  ...IMPORTED_VOCAB_N5,
+  ...applyVocabOverlay(IMPORTED_VOCAB_N5, VOCAB_N5_OVERLAY),
 ];
 
 export function getVocabSlug(entry: VocabEntry): string {

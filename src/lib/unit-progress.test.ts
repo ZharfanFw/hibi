@@ -339,4 +339,23 @@ describe("next unit recommendation", () => {
 
     expect(recommendNextUnit(units, unitProgress)).toBeNull();
   });
+
+  it("includes coreVocabIds, bonusVocabIds, and choukaiIds in unit item tracking", () => {
+    const unit = makeUnit({
+      vocabIds: [],
+      coreVocabIds: ["vocab-core-1"],
+      bonusVocabIds: ["vocab-bonus-1"],
+      choukaiIds: ["choukai-1"],
+    });
+
+    expect(getUnitItemIds(unit)).toEqual([
+      "kanji-1",
+      "kanji-2",
+      "vocab-core-1",
+      "vocab-bonus-1",
+      "grammar-1",
+      "dokkai-1",
+      "choukai-1",
+    ]);
+  });
 });

@@ -1,5 +1,10 @@
 import { z } from "zod";
 import {
+  migrateLegacyProgressSnapshot,
+  migrateLegacyUnitProgress,
+  migrateLegacyWrongAnswers,
+} from "./content/legacy-migration";
+import {
   LEGACY_STORAGE_SCHEMA_VERSION,
   STORAGE_SCHEMA_VERSION,
   getSchemaVersion,
@@ -143,7 +148,9 @@ export function parseBackupJson(
         },
       };
     }
-    const migrated = migrateV1ToV2(legacyValidated.data);
+    const migrated = migrateLegacyProgressSnapshot(
+      migrateV1ToV2(legacyValidated.data),
+    );
     return {
       ok: true,
       data: {
@@ -174,7 +181,14 @@ export function parseBackupJson(
     };
   }
 
-  return { ok: true, data: validated.data };
+  const migrated = migrateLegacyProgressSnapshot(validated.data);
+  return {
+    ok: true,
+    data: {
+      ...migrated,
+      exportedAt: validated.data.exportedAt,
+    },
+  };
 }
 
 export function backupToSnapshot(backup: ProgressBackup): ProgressSnapshot {
@@ -333,13 +347,17 @@ export function mergeProgressSnapshots(
     }
   }
 
-  const wrongAnswers = Object.fromEntries(
-    Object.entries(current.wrongAnswers).map(([id, entry]) => [
-      id,
-      { ...entry },
-    ]),
-  );
-  for (const [id, incomingEntry] of Object.entries(incoming.wrongAnswers)) {
+  const wrongAnswers = migrateLegacyWrongAnswers(
+    Object.fromEntries(
+      Object.entries(current.wrongAnswers).map(([id, entry]) => [
+        id,
+        { ...entry },
+      ]),
+    ),
+  ).wrongAnswers;
+  for (const [id, incomingEntry] of Object.entries(
+    migrateLegacyWrongAnswers(incoming.wrongAnswers).wrongAnswers,
+  )) {
     const localEntry = wrongAnswers[id];
     if (!localEntry) {
       wrongAnswers[id] = { ...incomingEntry };
@@ -372,8 +390,8 @@ export function mergeProgressSnapshots(
   );
 
   const unitProgress = mergeUnitProgress(
-    current.unitProgress,
-    incoming.unitProgress,
+    migrateLegacyUnitProgress(current.unitProgress).unitProgress,
+    migrateLegacyUnitProgress(incoming.unitProgress).unitProgress,
   );
   const dailyActivity = mergeDailyActivity(
     current.dailyActivity,

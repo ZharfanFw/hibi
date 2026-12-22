@@ -16,12 +16,18 @@ export type ValidationIssueCode =
   | "empty_id_text"
   | "missing_cross_link"
   | "missing_unit_reference"
+  | "missing_stage_reference"
+  | "missing_choukai_reference"
   | "missing_provenance"
   | "missing_stroke_order"
   | "invalid_answer_key"
   | "missing_en_translation"
   | "missing_audio_url"
-  | "draft_translation";
+  | "missing_audio_file"
+  | "draft_translation"
+  | "template_example_detected"
+  | "unmapped_n5_item"
+  | "duplicate_vocab_unit_assignment";
 
 export interface ValidationIssue {
   code: ValidationIssueCode;
@@ -37,6 +43,8 @@ export interface ContentCounts {
   vocab: number;
   grammar: number;
   dokkai: number;
+  choukai: number;
+  stages: number;
   units: number;
   examPackages: number;
 }
@@ -50,6 +58,7 @@ export interface ContentValidationResult {
 
 export interface ValidateContentOptions {
   availableSvgPaths?: ReadonlySet<string>;
+  availableAudioPaths?: ReadonlySet<string>;
 }
 
 const EMPTY_COUNTS: ContentCounts = {
@@ -59,9 +68,13 @@ const EMPTY_COUNTS: ContentCounts = {
   vocab: 0,
   grammar: 0,
   dokkai: 0,
+  choukai: 0,
+  stages: 0,
   units: 0,
   examPackages: 0,
 };
+
+const TEMPLATE_EXAMPLE_ID_RE = /^ini adalah\b/i;
 
 function checkBilingual(
   text: BilingualText,
@@ -95,17 +108,33 @@ function checkAudioSlot(
   isListening: boolean,
   errors: ValidationIssue[],
   warnings: ValidationIssue[],
+  availableAudioPaths?: ReadonlySet<string>,
 ) {
   if (audio?.transcript) {
     checkBilingual(audio.transcript, `${path}.transcript`, itemId, errors, warnings);
   }
-  const hasUrl = Boolean(audio?.url && audio.url.trim().length > 0);
+  const url = audio?.url?.trim() ?? "";
+  const hasUrl = url.length > 0;
   if ((audio !== undefined || isListening) && !hasUrl) {
     warnings.push({
       code: "missing_audio_url",
       path: `${path}.url`,
       itemId,
       message: `Audio URL is not configured for ${itemId} at ${path}.url.`,
+    });
+  }
+  if (
+    hasUrl &&
+    url.startsWith("/") &&
+    !url.startsWith("//") &&
+    availableAudioPaths &&
+    !availableAudioPaths.has(url)
+  ) {
+    errors.push({
+      code: "missing_audio_file",
+      path: `${path}.url`,
+      itemId,
+      message: `Audio file "${url}" referenced by ${itemId} is missing on disk.`,
     });
   }
 }
@@ -205,6 +234,7 @@ function checkQuestion(
   knownIds: ReadonlySet<string>,
   errors: ValidationIssue[],
   warnings: ValidationIssue[],
+  availableAudioPaths?: ReadonlySet<string>,
 ) {
   checkBilingual(question.prompt, `${path}.prompt`, question.id, errors, warnings);
   checkBilingual(
@@ -271,6 +301,7 @@ function checkQuestion(
     (isListeningSection || question.type === "listening") && !question.ttsScript?.text,
     errors,
     warnings,
+    availableAudioPaths,
   );
 }
 
@@ -318,6 +349,8 @@ function collectCounts(bundle: ContentBundle): ContentCounts {
     vocab: bundle.vocab.length,
     grammar: bundle.grammar.length,
     dokkai: bundle.dokkai.length,
+    choukai: (bundle.choukai ?? []).length,
+    stages: (bundle.stages ?? []).length,
     units: bundle.units.length,
     examPackages: bundle.examPackages.length,
   };
@@ -327,6 +360,7 @@ export function validateExamPackage(
   pkg: ExamPackage,
   knownIds: ReadonlySet<string>,
   path = `examPackages[${pkg.id}]`,
+  availableAudioPaths?: ReadonlySet<string>,
 ): { errors: ValidationIssue[]; warnings: ValidationIssue[] } {
   const errors: ValidationIssue[] = [];
   const warnings: ValidationIssue[] = [];
@@ -402,6 +436,7 @@ export function validateExamPackage(
         knownIds,
         errors,
         warnings,
+        availableAudioPaths,
       );
       if (q.mondaiId && !secMondaiIds.has(q.mondaiId)) {
         errors.push({
@@ -512,12 +547,24 @@ export function validateContentBundle(
   bundle.grammar.forEach((item, idx) =>
     registerId(seenIds, item.id, `grammar[${idx}]`, errors),
   );
+  const choukaiList = bundle.choukai ?? [];
+  const stageList = bundle.stages ?? [];
+
   bundle.dokkai.forEach((item, idx) => {
     registerId(seenIds, item.id, `dokkai[${idx}]`, errors);
     item.questions.forEach((q, qIdx) =>
       registerId(seenIds, q.id, `dokkai[${idx}].questions[${qIdx}]`, errors),
     );
   });
+  choukaiList.forEach((item, idx) => {
+    registerId(seenIds, item.id, `choukai[${idx}]`, errors);
+    item.questions?.forEach((q, qIdx) =>
+      registerId(seenIds, q.id, `choukai[${idx}].questions[${qIdx}]`, errors),
+    );
+  });
+  stageList.forEach((stage, idx) =>
+    registerId(seenIds, stage.id, `stages[${idx}]`, errors),
+  );
   bundle.examPackages.forEach((pkg, idx) => {
     registerId(seenIds, pkg.id, `examPackages[${idx}]`, errors);
     pkg.sections.forEach((sec, sIdx) => {
@@ -556,6 +603,10 @@ export function validateContentBundle(
   const knownVocabIds = new Set(bundle.vocab.map((item) => item.id));
   const knownGrammarIds = new Set(bundle.grammar.map((item) => item.id));
   const knownDokkaiIds = new Set(bundle.dokkai.map((item) => item.id));
+  const knownChoukaiIds = new Set(choukaiList.map((item) => item.id));
+  const knownStageIds = new Set(stageList.map((item) => item.id));
+  const knownUnitIds = new Set(bundle.units.map((item) => item.id));
+  const audioPaths = options.availableAudioPaths;
 
   bundle.kana.forEach((item, idx) => {
     const path = `kana[${idx}]`;
@@ -579,7 +630,7 @@ export function validateContentBundle(
         errors,
       );
     });
-    checkAudioSlot(item.audio, `${path}.audio`, item.id, false, errors, warnings);
+    checkAudioSlot(item.audio, `${path}.audio`, item.id, false, errors, warnings, audioPaths);
   });
 
   bundle.kanji.forEach((item, idx) => {
@@ -652,6 +703,14 @@ export function validateContentBundle(
         errors,
         warnings,
       );
+      if (TEMPLATE_EXAMPLE_ID_RE.test(ex.translation.id.trim())) {
+        warnings.push({
+          code: "template_example_detected",
+          path: `${path}.examples[${exIdx}].translation.id`,
+          itemId: item.id,
+          message: `Vocab "${item.id}" uses a templated example sentence ("${ex.translation.id}").`,
+        });
+      }
       checkAudioSlot(
         ex.audio,
         `${path}.examples[${exIdx}].audio`,
@@ -659,9 +718,10 @@ export function validateContentBundle(
         false,
         errors,
         warnings,
+        audioPaths,
       );
     });
-    checkAudioSlot(item.audio, `${path}.audio`, item.id, false, errors, warnings);
+    checkAudioSlot(item.audio, `${path}.audio`, item.id, false, errors, warnings, audioPaths);
   });
 
   bundle.grammar.forEach((item, idx) => {
@@ -679,6 +739,24 @@ export function validateContentBundle(
     if (item.notes) {
       checkBilingual(item.notes, `${path}.notes`, item.id, errors, warnings);
     }
+    if (item.formation) {
+      checkBilingual(item.formation, `${path}.formation`, item.id, errors, warnings);
+    }
+    item.commonMistakes?.forEach((mistake, mIdx) => {
+      checkBilingual(
+        mistake.explanation,
+        `${path}.commonMistakes[${mIdx}].explanation`,
+        item.id,
+        errors,
+        warnings,
+      );
+    });
+    item.confusedWithIds?.forEach((refId, cIdx) => {
+      checkCrossLink(refId, `${path}.confusedWithIds[${cIdx}]`, item.id, knownGrammarIds, errors);
+    });
+    item.relatedIds?.forEach((refId, rIdx) => {
+      checkCrossLink(refId, `${path}.relatedIds[${rIdx}]`, item.id, knownGrammarIds, errors);
+    });
     item.examples.forEach((ex, exIdx) => {
       checkSegmentsCrossLinks(
         ex.segments,
@@ -718,7 +796,7 @@ export function validateContentBundle(
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkSegmentsCrossLinks(item.segments, `${path}.segments`, item.id, knownIds, errors);
     checkBilingual(item.translation, `${path}.translation`, item.id, errors, warnings);
-    checkAudioSlot(item.audio, `${path}.audio`, item.id, false, errors, warnings);
+    checkAudioSlot(item.audio, `${path}.audio`, item.id, false, errors, warnings, audioPaths);
     item.questions.forEach((q, qIdx) =>
       checkQuestion(
         q,
@@ -727,14 +805,100 @@ export function validateContentBundle(
         knownIds,
         errors,
         warnings,
+        audioPaths,
       ),
     );
   });
+
+  choukaiList.forEach((item, idx) => {
+    const path = `choukai[${idx}]`;
+    checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
+    checkBilingual(item.context, `${path}.context`, item.id, errors, warnings);
+    checkSegmentsCrossLinks(item.segments, `${path}.segments`, item.id, knownIds, errors);
+    checkAudioSlot(
+      item.audio,
+      `${path}.audio`,
+      item.id,
+      !item.ttsScript?.text,
+      errors,
+      warnings,
+      audioPaths,
+    );
+    item.questions?.forEach((q, qIdx) =>
+      checkQuestion(
+        q,
+        `${path}.questions[${qIdx}]`,
+        true,
+        knownIds,
+        errors,
+        warnings,
+        audioPaths,
+      ),
+    );
+  });
+
+  stageList.forEach((stage, idx) => {
+    const path = `stages[${idx}]`;
+    checkBilingual(stage.title, `${path}.title`, stage.id, errors, warnings);
+    checkBilingual(stage.description, `${path}.description`, stage.id, errors, warnings);
+    stage.unitIds.forEach((unitId, uIdx) => {
+      if (!knownUnitIds.has(unitId)) {
+        errors.push({
+          code: "missing_unit_reference",
+          path: `${path}.unitIds[${uIdx}]`,
+          itemId: stage.id,
+          message: `Stage "${stage.id}" references missing unit ID "${unitId}".`,
+        });
+      }
+    });
+    if (!knownUnitIds.has(stage.reviewUnitId)) {
+      errors.push({
+        code: "missing_unit_reference",
+        path: `${path}.reviewUnitId`,
+        itemId: stage.id,
+        message: `Stage "${stage.id}" references missing review unit ID "${stage.reviewUnitId}".`,
+      });
+    }
+  });
+
+  const mappedKanjiIds = new Set<string>();
+  const mappedVocabIds = new Set<string>();
+  const mappedGrammarIds = new Set<string>();
+  const mappedDokkaiIds = new Set<string>();
+  const mappedChoukaiIds = new Set<string>();
+  const coreVocabAssignments = new Map<string, string[]>();
 
   bundle.units.forEach((unit, idx) => {
     const path = `units[${idx}]`;
     checkBilingual(unit.title, `${path}.title`, unit.id, errors, warnings);
     checkBilingual(unit.summary, `${path}.summary`, unit.id, errors, warnings);
+    if (unit.canDo) {
+      checkBilingual(unit.canDo, `${path}.canDo`, unit.id, errors, warnings);
+    }
+    if (unit.storyOpener) {
+      checkBilingual(unit.storyOpener, `${path}.storyOpener`, unit.id, errors, warnings);
+    }
+    if (unit.cultureNote) {
+      checkBilingual(unit.cultureNote, `${path}.cultureNote`, unit.id, errors, warnings);
+    }
+    if (unit.stageId && !knownStageIds.has(unit.stageId)) {
+      errors.push({
+        code: "missing_stage_reference",
+        path: `${path}.stageId`,
+        itemId: unit.id,
+        message: `Unit "${unit.id}" references missing stage ID "${unit.stageId}".`,
+      });
+    }
+    unit.prerequisiteUnitIds?.forEach((prereqId, pIdx) => {
+      if (!knownUnitIds.has(prereqId)) {
+        errors.push({
+          code: "missing_unit_reference",
+          path: `${path}.prerequisiteUnitIds[${pIdx}]`,
+          itemId: unit.id,
+          message: `Unit "${unit.id}" references missing prerequisite unit ID "${prereqId}".`,
+        });
+      }
+    });
 
     const referenceChecks: Array<{
       field: "kanjiIds" | "vocabIds" | "grammarIds" | "dokkaiIds";
@@ -760,6 +924,66 @@ export function validateContentBundle(
       });
     }
 
+    unit.coreVocabIds?.forEach((refId, refIdx) => {
+      if (!knownVocabIds.has(refId)) {
+        errors.push({
+          code: "missing_unit_reference",
+          path: `${path}.coreVocabIds[${refIdx}]`,
+          itemId: unit.id,
+          message: `Unit "${unit.id}" references missing core vocab ID "${refId}".`,
+        });
+      }
+      const list = coreVocabAssignments.get(refId) ?? [];
+      list.push(unit.id);
+      coreVocabAssignments.set(refId, list);
+      mappedVocabIds.add(refId);
+    });
+    unit.bonusVocabIds?.forEach((refId, refIdx) => {
+      if (!knownVocabIds.has(refId)) {
+        errors.push({
+          code: "missing_unit_reference",
+          path: `${path}.bonusVocabIds[${refIdx}]`,
+          itemId: unit.id,
+          message: `Unit "${unit.id}" references missing bonus vocab ID "${refId}".`,
+        });
+      }
+      mappedVocabIds.add(refId);
+    });
+    unit.choukaiIds?.forEach((refId, refIdx) => {
+      if (!knownChoukaiIds.has(refId)) {
+        errors.push({
+          code: "missing_choukai_reference",
+          path: `${path}.choukaiIds[${refIdx}]`,
+          itemId: unit.id,
+          message: `Unit "${unit.id}" references missing choukai ID "${refId}".`,
+        });
+      }
+      mappedChoukaiIds.add(refId);
+    });
+
+    unit.kanjiIds.forEach((id) => mappedKanjiIds.add(id));
+    unit.vocabIds.forEach((id) => {
+      mappedVocabIds.add(id);
+      if (!unit.coreVocabIds || unit.coreVocabIds.length === 0) {
+        const list = coreVocabAssignments.get(id) ?? [];
+        list.push(unit.id);
+        coreVocabAssignments.set(id, list);
+      }
+    });
+    unit.grammarIds.forEach((id) => mappedGrammarIds.add(id));
+    unit.dokkaiIds.forEach((id) => mappedDokkaiIds.add(id));
+
+    unit.dialogues?.forEach((dialogue, dIdx) => {
+      const dPath = `${path}.dialogues[${dIdx}]`;
+      checkBilingual(dialogue.title, `${dPath}.title`, dialogue.id, errors, warnings);
+      checkBilingual(dialogue.context, `${dPath}.context`, dialogue.id, errors, warnings);
+      dialogue.turns.forEach((turn, tIdx) => {
+        checkSegmentsCrossLinks(turn.segments, `${dPath}.turns[${tIdx}].segments`, dialogue.id, knownIds, errors);
+        checkBilingual(turn.translation, `${dPath}.turns[${tIdx}].translation`, dialogue.id, errors, warnings);
+      });
+      checkAudioSlot(dialogue.audio, `${dPath}.audio`, dialogue.id, false, errors, warnings, audioPaths);
+    });
+
     unit.miniCheck.forEach((q, qIdx) =>
       checkQuestion(
         q,
@@ -768,12 +992,75 @@ export function validateContentBundle(
         knownIds,
         errors,
         warnings,
+        audioPaths,
       ),
     );
   });
 
+  for (const [vocabId, unitIds] of coreVocabAssignments.entries()) {
+    if (unitIds.length > 1) {
+      warnings.push({
+        code: "duplicate_vocab_unit_assignment",
+        path: `units`,
+        itemId: vocabId,
+        message: `Vocab "${vocabId}" is assigned as core vocabulary in multiple units: ${unitIds.join(", ")}.`,
+      });
+    }
+  }
+
+  for (const item of bundle.kanji) {
+    if (item.jlptLevel === "N5" && !mappedKanjiIds.has(item.id)) {
+      warnings.push({
+        code: "unmapped_n5_item",
+        path: "kanji",
+        itemId: item.id,
+        message: `N5 kanji "${item.id}" is not mapped to any unit.`,
+      });
+    }
+  }
+  for (const item of bundle.vocab) {
+    if (item.jlptLevel === "N5" && !mappedVocabIds.has(item.id)) {
+      warnings.push({
+        code: "unmapped_n5_item",
+        path: "vocab",
+        itemId: item.id,
+        message: `N5 vocab "${item.id}" is not mapped to any unit.`,
+      });
+    }
+  }
+  for (const item of bundle.grammar) {
+    if (item.jlptLevel === "N5" && !mappedGrammarIds.has(item.id)) {
+      warnings.push({
+        code: "unmapped_n5_item",
+        path: "grammar",
+        itemId: item.id,
+        message: `N5 grammar "${item.id}" is not mapped to any unit.`,
+      });
+    }
+  }
+  for (const item of bundle.dokkai) {
+    if (item.jlptLevel === "N5" && !mappedDokkaiIds.has(item.id)) {
+      warnings.push({
+        code: "unmapped_n5_item",
+        path: "dokkai",
+        itemId: item.id,
+        message: `N5 dokkai "${item.id}" is not mapped to any unit.`,
+      });
+    }
+  }
+  for (const item of choukaiList) {
+    if (item.jlptLevel === "N5" && !mappedChoukaiIds.has(item.id)) {
+      warnings.push({
+        code: "unmapped_n5_item",
+        path: "choukai",
+        itemId: item.id,
+        message: `N5 choukai "${item.id}" is not mapped to any unit.`,
+      });
+    }
+  }
+
   bundle.examPackages.forEach((pkg, idx) => {
-    const result = validateExamPackage(pkg, knownIds, `examPackages[${idx}]`);
+    const result = validateExamPackage(pkg, knownIds, `examPackages[${idx}]`, audioPaths);
     errors.push(...result.errors);
     warnings.push(...result.warnings);
   });

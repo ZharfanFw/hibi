@@ -11,7 +11,7 @@ import {
   Layers,
   RotateCcw,
 } from "lucide-react";
-import type { LearningUnit } from "@/lib/content/schema";
+import type { LearningStage, LearningUnit } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 import {
   computeKanaStageSummary,
@@ -28,6 +28,7 @@ import { ProgressGamificationPanel } from "./ProgressGamificationPanel";
 interface LearnDashboardProps {
   locale: Locale;
   units: readonly LearningUnit[];
+  stages?: readonly LearningStage[];
   examPackageCount: number;
   n5Counts: {
     kanji: number;
@@ -40,6 +41,7 @@ interface LearnDashboardProps {
 export function LearnDashboard({
   locale,
   units,
+  stages = [],
   examPackageCount,
   n5Counts,
 }: LearnDashboardProps) {
@@ -383,7 +385,129 @@ export function LearnDashboard({
             </Link>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          {stages.length > 0 ? (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-elevated/45 px-4 py-3 text-xs text-ink-secondary">
+                <span>
+                  {locale === "id"
+                    ? "Soft-Guided Progression — semua unit terbuka; ikuti urutan yang disarankan atau lompat ke tahap yang Anda butuhkan."
+                    : "Soft-Guided Progression — all units stay open; follow the recommended order or jump directly to the stage you need."}
+                </span>
+                {stages.some((stage) => stage.optionalSkip) &&
+                stages.length > 1 ? (
+                  <a
+                    href={`#${stages[1].id}`}
+                    className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
+                  >
+                    {locale === "id"
+                      ? "Sudah bisa kana? Lewati Stage 0"
+                      : "Already know kana? Skip Stage 0"}
+                  </a>
+                ) : null}
+              </div>
+
+              {stages.map((stage) => {
+                const stageUnitIds = new Set([
+                  ...stage.unitIds,
+                  stage.reviewUnitId,
+                ]);
+                const stageItems = unitsSummary.items.filter((item) =>
+                  stageUnitIds.has(item.unit.id),
+                );
+                return (
+                  <div
+                    key={stage.id}
+                    id={stage.id}
+                    className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-accent">
+                          Stage {stage.order} · {stage.level}
+                          {stage.defaultRomaji
+                            ? " · Romaji ON"
+                            : " · Romaji OFF"}
+                        </p>
+                        <h4 className="text-lg font-semibold text-ink">
+                          <BilingualCopy content={stage.title} locale={locale} />
+                        </h4>
+                        <p className="max-w-2xl text-xs leading-relaxed text-ink-secondary">
+                          <BilingualCopy
+                            content={stage.description}
+                            locale={locale}
+                          />
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      {stageItems.map((item) => {
+                        const { unit } = item;
+                        const isReview = unit.unitKind === "review";
+                        return (
+                          <div
+                            key={unit.id}
+                            className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
+                          >
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span className="font-semibold text-accent">
+                                  {isReview
+                                    ? "Review Unit"
+                                    : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
+                                </span>
+                                {item.isCompleted ? (
+                                  <span className="inline-flex items-center gap-1 font-semibold text-success">
+                                    <CheckCircle2
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                    {t.unitCompletedBadge}
+                                  </span>
+                                ) : (
+                                  <span className="tabular-nums text-ink-muted">
+                                    ~{unit.estimatedMinutes}{" "}
+                                    {messages.unit.minutesLabel}
+                                  </span>
+                                )}
+                              </div>
+                              <h5 className="text-base font-semibold tracking-tight text-ink">
+                                <BilingualCopy
+                                  content={unit.title}
+                                  locale={locale}
+                                />
+                              </h5>
+                              {unit.canDo ? (
+                                <p className="text-xs leading-relaxed text-ink-secondary">
+                                  <BilingualCopy
+                                    content={unit.canDo}
+                                    locale={locale}
+                                  />
+                                </p>
+                              ) : null}
+                            </div>
+                            <div className="mt-4 pt-2">
+                              <Link
+                                href={`/${locale}/learn/${unit.slug}`}
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                              >
+                                {t.unitOpenCta}
+                                <ArrowRight
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-3">
             {unitsSummary.items.map((item) => {
               const { unit } = item;
               const isInProgress =
@@ -460,7 +584,8 @@ export function LearnDashboard({
                 </div>
               );
             })}
-          </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
             <span className="mr-1 text-xs font-semibold text-ink-muted">
