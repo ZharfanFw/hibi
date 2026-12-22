@@ -1,8 +1,11 @@
 import type { VocabOverlayMap } from "@/lib/content/vocab-overlay";
+import { VOCAB_N5_OVERLAY_S0 } from "./vocab-n5-overlay-s0";
 
 /**
  * Human-curated Indonesian/English overrides for JMdict-imported N5 vocab.
  * Keys match `VocabEntry.id` (e.g. `"vocab-n5-ichi"`).
  * Original JMdict provenance is preserved automatically by `applyVocabOverlay`.
  */
-export const VOCAB_N5_OVERLAY: VocabOverlayMap = {};
+export const VOCAB_N5_OVERLAY: VocabOverlayMap = {
+  ...VOCAB_N5_OVERLAY_S0,
+};

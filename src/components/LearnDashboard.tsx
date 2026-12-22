@@ -393,10 +393,9 @@ export function LearnDashboard({
                     ? "Soft-Guided Progression — semua unit terbuka; ikuti urutan yang disarankan atau lompat ke tahap yang Anda butuhkan."
                     : "Soft-Guided Progression — all units stay open; follow the recommended order or jump directly to the stage you need."}
                 </span>
-                {stages.some((stage) => stage.optionalSkip) &&
-                stages.length > 1 ? (
+                {stages.some((stage) => stage.optionalSkip) ? (
                   <a
-                    href={`#${stages[1].id}`}
+                    href={stages.length > 1 ? `#${stages[1].id}` : "#n5-next-units"}
                     className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
                   >
                     {locale === "id"
@@ -505,6 +504,97 @@ export function LearnDashboard({
                   </div>
                 );
               })}
+
+              {(() => {
+                const stagedIds = new Set(
+                  stages.flatMap((stage) => [
+                    ...stage.unitIds,
+                    stage.reviewUnitId,
+                  ]),
+                );
+                const ungroupedItems = unitsSummary.items.filter(
+                  (item) => !stagedIds.has(item.unit.id),
+                );
+                if (ungroupedItems.length === 0) return null;
+                return (
+                  <div
+                    id="n5-next-units"
+                    className="space-y-3 border-t border-border pt-5"
+                  >
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-ink-muted">
+                        {locale === "id"
+                          ? "Unit Lanjutan N5 · Romaji OFF default"
+                          : "Continuing N5 Units · Romaji OFF by default"}
+                      </p>
+                      <h4 className="text-lg font-semibold text-ink">
+                        {locale === "id"
+                          ? "Materi Tata Bahasa & Kosakata N5"
+                          : "N5 Grammar & Vocabulary Units"}
+                      </h4>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      {ungroupedItems.map((item) => {
+                        const { unit } = item;
+                        const isInProgress =
+                          !item.isCompleted &&
+                          (item.completedItems > 0 || item.miniCheckAttempts > 0);
+                        return (
+                          <div
+                            key={unit.id}
+                            className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
+                          >
+                            <div className="space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <span className="font-semibold text-accent">
+                                  {messages.unit.orderLabel}{" "}
+                                  {String(unit.order).padStart(2, "0")}
+                                </span>
+                                {item.isCompleted ? (
+                                  <span className="inline-flex items-center gap-1 font-semibold text-success">
+                                    <CheckCircle2
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                    {t.unitCompletedBadge}
+                                  </span>
+                                ) : isInProgress ? (
+                                  <span className="font-semibold text-warning">
+                                    {t.unitInProgressBadge}
+                                  </span>
+                                ) : (
+                                  <span className="tabular-nums text-ink-muted">
+                                    ~{unit.estimatedMinutes}{" "}
+                                    {messages.unit.minutesLabel}
+                                  </span>
+                                )}
+                              </div>
+                              <h5 className="text-base font-semibold tracking-tight text-ink">
+                                <BilingualCopy
+                                  content={unit.title}
+                                  locale={locale}
+                                />
+                              </h5>
+                            </div>
+                            <div className="mt-4 pt-2">
+                              <Link
+                                href={`/${locale}/learn/${unit.slug}`}
+                                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                              >
+                                {t.unitOpenCta}
+                                <ArrowRight
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-3">
