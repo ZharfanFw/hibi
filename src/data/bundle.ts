@@ -1,6 +1,8 @@
 import type { ContentBundle } from "@/lib/content/schema";
 import { CHOUKAI_N5_S0 } from "./choukai-n5-s0";
+import { CHOUKAI_N5_S1 } from "./choukai-n5-s1";
 import { DOKKAI_N5 } from "./dokkai-n5";
+import { DOKKAI_N5_S1 } from "./dokkai-n5-s1";
 import { EXAM_PACKAGES } from "./exams";
 import { GRAMMAR_N5 } from "./grammar-n5";
 import { ALL_KANA } from "./kana";
@@ -16,8 +18,8 @@ export const CONTENT_BUNDLE: ContentBundle = {
   kanji: [...KANJI_N5],
   vocab: [...VOCAB_N5],
   grammar: [...GRAMMAR_N5],
-  dokkai: [...DOKKAI_N5],
-  choukai: [...CHOUKAI_N5_S0],
+  dokkai: [...DOKKAI_N5, ...DOKKAI_N5_S1],
+  choukai: [...CHOUKAI_N5_S0, ...CHOUKAI_N5_S1],
   stages: [...N5_STAGES],
   units: [...N5_UNITS],
   examPackages: [...EXAM_PACKAGES],

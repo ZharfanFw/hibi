@@ -29,4 +29,28 @@ export const N5_STAGES: readonly LearningStage[] = [
     ],
     reviewUnitId: "n5-s0-r01-script-check",
   },
+  {
+    id: "n5-s1",
+    track: "jlpt-n5",
+    level: "N5",
+    order: 1,
+    title: {
+      id: "Kalimat Pertama & Identitas",
+      en: "First Sentences & Identity",
+    },
+    description: {
+      id: "Susun kalimat perkenalan, kata tunjuk & kepemilikan, angka/harga/transaksi sederhana, serta jam/hari/tanggal dengan romaji default OFF untuk membiasakan membaca kana.",
+      en: "Build self-introduction sentences, demonstratives & possession, numbers/prices/simple shopping, and time/days/dates with romaji OFF by default.",
+    },
+    defaultRomaji: false,
+    defaultFuriganaMode: "all",
+    optionalSkip: false,
+    unitIds: [
+      "n5-s1-u01-self-intro",
+      "n5-s1-u02-pointing-possession",
+      "n5-s1-u03-numbers-prices",
+      "n5-s1-u04-time-calendar",
+    ],
+    reviewUnitId: "n5-s1-r01-identity-check",
+  },
 ];
