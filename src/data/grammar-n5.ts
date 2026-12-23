@@ -3,6 +3,7 @@ import { GRAMMAR_N5_BATCH2 } from "./grammar-n5-batch2";
 import { GRAMMAR_N5_BATCH3 } from "./grammar-n5-batch3";
 import { GRAMMAR_N5_S1_ENRICHMENT } from "./grammar-n5-s1-enrichment";
 import { GRAMMAR_N5_S2_ENRICHMENT } from "./grammar-n5-s2-enrichment";
+import { GRAMMAR_N5_S3_ENRICHMENT } from "./grammar-n5-s3-enrichment";
 
 interface RawGrammarItem {
   slug: string;
@@ -486,7 +487,9 @@ export const GRAMMAR_N5: GrammarEntry[] = [
   ...GRAMMAR_N5_BATCH3,
 ].map((entry) => {
   const enrichment =
-    GRAMMAR_N5_S2_ENRICHMENT[entry.id] ?? GRAMMAR_N5_S1_ENRICHMENT[entry.id];
+    GRAMMAR_N5_S3_ENRICHMENT[entry.id] ??
+    GRAMMAR_N5_S2_ENRICHMENT[entry.id] ??
+    GRAMMAR_N5_S1_ENRICHMENT[entry.id];
   if (!enrichment) return entry;
   return {
     ...entry,

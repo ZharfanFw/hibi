@@ -77,4 +77,28 @@ export const N5_STAGES: readonly LearningStage[] = [
     ],
     reviewUnitId: "n5-s2-r01-routine-particles",
   },
+  {
+    id: "n5-s3",
+    track: "jlpt-n5",
+    level: "N5",
+    order: 3,
+    title: {
+      id: "Selera, Sifat & Cerita Singkat",
+      en: "Tastes, Adjectives & Short Stories",
+    },
+    description: {
+      id: "Deskripsikan tempat, rasa makanan, cuaca/alasan lampau, perbandingan & counter inti (つ/人/本/枚/台/回), serta keinginan & ajakan bersama Haruka sebelum masuk konjugasi 〜て.",
+      en: "Describe places, food flavors, past weather and reasons, comparisons and core counters, and wants/invitations with Haruka before 〜て form.",
+    },
+    defaultRomaji: false,
+    defaultFuriganaMode: "all",
+    optionalSkip: false,
+    unitIds: [
+      "n5-s3-u01-i-na-adjectives",
+      "n5-s3-u02-past-and-reasons",
+      "n5-s3-u03-compare-and-rank",
+      "n5-s3-u04-wants-and-invites",
+    ],
+    reviewUnitId: "n5-s3-r01-description-check",
+  },
 ];
