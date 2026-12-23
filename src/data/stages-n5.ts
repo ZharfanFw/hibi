@@ -126,4 +126,28 @@ export const N5_STAGES: readonly LearningStage[] = [
     ],
     reviewUnitId: "n5-s4-r01-te-form-check",
   },
+  {
+    id: "n5-s5",
+    track: "jlpt-n5",
+    level: "N5",
+    order: 5,
+    title: {
+      id: "Bentuk Biasa, Pendapat & Rangkaian Cerita",
+      en: "Plain Form, Opinions & Bridge Patterns",
+    },
+    description: {
+      id: "Buka ragam kasual (普通形) vs sopan (です/ます) dengan dialog ganda Haruka & Kenji, urutan waktu (前に/後で/てから/とき/ながら), pendapat & kutipan (〜と思う/〜と言う/〜んです), 〜たり〜たり & 〜たことがある, serta Bridge Pattern N5→N4.",
+      en: "Unlock casual (普通形) vs polite (です/ます) registers with dual Haruka & Kenji dialogues, time sequences (前に/後で/てから/とき/ながら), opinions & quotes (〜と思う/〜と言う/〜んです), 〜たり〜たり & 〜たことがある, and N5→N4 Bridge Patterns.",
+    },
+    defaultRomaji: false,
+    defaultFuriganaMode: "all",
+    optionalSkip: false,
+    unitIds: [
+      "n5-s5-u01-plain-and-tenses",
+      "n5-s5-u02-before-after-when",
+      "n5-s5-u03-opinions-quotes",
+      "n5-s5-u04-ability-advice-plans",
+    ],
+    reviewUnitId: "n5-s5-r01-plain-bridge-check",
+  },
 ];

@@ -245,6 +245,87 @@ const BATCH3_GRAMMAR_RAW: readonly Batch3GrammarRaw[] = [
       en: "My mother gave me medicine.",
     },
   },
+  {
+    slug: "te-miru",
+    pattern: "V-て + みます",
+    title: {
+      id: "Mencoba melakukan sesuatu (〜てみる)",
+      en: "Trying something out with 〜てみる",
+    },
+    explanation: {
+      id: "Tempelkan みます (bentuk kamus: みる) setelah kata kerja bentuk 〜て untuk menyatakan mencoba melakukan sesuatu guna merasakan atau mengetahui hasilnya.",
+      en: "Attach みます (plain: みる) to a te-form verb to express trying something out to see what it is like.",
+    },
+    notes: {
+      id: "Berbeda dari 'berusaha keras' dalam bahasa Indonesia; 〜てみる lebih bernuansa 'coba-coba dulu' (misalnya mencicipi makanan atau mencoba baju).",
+      en: "〜てみる carries the nuance of trying something out casually to experience the result, rather than striving hard.",
+    },
+    exampleSegments: [
+      s("この", "Kono"),
+      s("ラーメン", "raamen"),
+      s("を", "o"),
+      s("食べて", "tabete", "たべて"),
+      s("みます。", "mimasu."),
+    ],
+    exampleTranslation: {
+      id: "Saya akan mencoba makan ramen ini.",
+      en: "I will try eating this ramen.",
+    },
+  },
+  {
+    slug: "mashou-ka",
+    pattern: "V-stem + ましょうか",
+    title: {
+      id: "Menawarkan bantuan atau mengajak dengan sopan (〜ましょうか)",
+      en: "Offering help politely with 〜ましょうか",
+    },
+    explanation: {
+      id: "Gunakan bentuk stem kata kerja diikuti ましょうか untuk menawarkan bantuan kepada lawan bicara ('biar saya bantu ...?') atau mengajukan usulan ringan.",
+      en: "Attach ましょうか to the verb stem to politely offer to do something for someone ('shall I ...?') or make a suggestion.",
+    },
+    notes: {
+      id: "Berbeda dari 〜ませんか yang mengundang lawan bicara ikut melakukan sesuatu, 〜ましょうか sering dipakai saat pembicara sendiri yang menawarkan aksi.",
+      en: "Unlike 〜ませんか (inviting the listener), 〜ましょうか often offers that the speaker will perform the action.",
+    },
+    exampleSegments: [
+      s("荷物", "Nimotsu", "にもつ"),
+      s("を", "o"),
+      s("持ちましょうか。", "mochimashou ka.", "もちましょうか"),
+    ],
+    exampleTranslation: {
+      id: "Biar saya bantu bawakan barangnya?",
+      en: "Shall I carry your luggage?",
+    },
+  },
+  {
+    slug: "kedo-contrast",
+    pattern: "Klausa 1 + けど / が、Klausa 2",
+    title: {
+      id: "Penghubung kontras ringan (〜けど / 〜が)",
+      en: "Soft contrast connector with 〜けど / 〜が",
+    },
+    explanation: {
+      id: "Gunakan けど (kasual/percakapan sehari-hari) atau が (lebih sopan) di antara dua klausa untuk menyatakan 'tetapi / namun' sekaligus berfungsi sebagai pembuka kalimat yang halus.",
+      en: "Use けど (conversational/casual) or が (more polite) between two clauses to mean 'but / although' or to soften a lead-in statement.",
+    },
+    notes: {
+      id: "Dalam percakapan kasual bersama teman sebaya seperti Haruka, けど lebih natural dibanding しかし. Jangan menempelkan けど di belakang だ pada kata sifat-い.",
+      en: "In casual speech with peers like Haruka, けど sounds more natural than しかし. Never place だ before けど after an i-adjective.",
+    },
+    exampleSegments: [
+      s("この", "Kono"),
+      s("店", "mise", "みせ"),
+      s("は", "wa"),
+      s("狭い", "semai", "せまい"),
+      s("けど、", "kedo,"),
+      s("おいしい", "oishii"),
+      s("です。", "desu."),
+    ],
+    exampleTranslation: {
+      id: "Kedai ini sempit, tapi makanannya enak.",
+      en: "This shop is small, but the food is delicious.",
+    },
+  },
 ];
 
 export const GRAMMAR_N5_BATCH3: readonly GrammarEntry[] = BATCH3_GRAMMAR_RAW.map((item) => ({
