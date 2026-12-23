@@ -388,6 +388,36 @@ describe("validateContentBundle", () => {
       ],
     });
 
+    bundle.units = [
+      {
+        id: "n5-s1-u01-fixture",
+        slug: "fixture",
+        order: 1,
+        level: "N5",
+        title: { id: "Unit Uji", en: "Fixture Unit" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 15,
+        kanjiIds: bundle.kanji.map((item) => item.id),
+        vocabIds: bundle.vocab.map((item) => item.id),
+        grammarIds: bundle.grammar.map((item) => item.id),
+        dokkaiIds: bundle.dokkai.map((item) => item.id),
+        miniCheck: [
+          {
+            id: "q-fixture-warn-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "A.", en: "A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+
     const result = validateContentBundle(bundle, {
       availableSvgPaths: VALID_SVGS,
     });
@@ -728,6 +758,35 @@ describe("validateContentBundle", () => {
   it("emits a non-blocking warning when the Indonesian translation is marked as draft", () => {
     const bundle = makeValidBundle();
     bundle.vocab[0].translationStatus = { id: "draft", en: "draft" };
+    bundle.units = [
+      {
+        id: "n5-s1-u01-fixture",
+        slug: "fixture",
+        order: 1,
+        level: "N5",
+        title: { id: "Unit Uji", en: "Fixture Unit" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 15,
+        kanjiIds: bundle.kanji.map((item) => item.id),
+        vocabIds: bundle.vocab.map((item) => item.id),
+        grammarIds: bundle.grammar.map((item) => item.id),
+        dokkaiIds: bundle.dokkai.map((item) => item.id),
+        miniCheck: [
+          {
+            id: "q-fixture-draft-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "A.", en: "A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
 
     const result = validateContentBundle(bundle, {
       availableSvgPaths: VALID_SVGS,
@@ -863,9 +922,9 @@ describe("validateContentBundle", () => {
       availableSvgPaths: VALID_SVGS,
     });
 
-    expect(result.valid).toBe(true);
-    expect(result.warnings.some((w) => w.code === "template_example_detected")).toBe(true);
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.code === "template_example_detected")).toBe(true);
+    expect(result.errors.some((e) => e.code === "unmapped_n5_item")).toBe(true);
     expect(result.warnings.some((w) => w.code === "duplicate_vocab_unit_assignment")).toBe(true);
-    expect(result.warnings.some((w) => w.code === "unmapped_n5_item")).toBe(true);
   });
 });

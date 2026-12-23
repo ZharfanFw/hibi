@@ -212,9 +212,9 @@ async function main() {
     const bilingualRoutes = [
       "",
       "/learn",
-      "/learn/perkenalan-harian",
-      "/learn/sekolah-belajar",
-      "/learn/makanan-sifat-ajakan",
+      "/learn/s1-self-intro",
+      "/learn/n5-s2-u02-daily-verbs",
+      "/learn/n5-s3-u01-i-na-adjectives",
       "/kana",
       "/n5",
       "/kanji",
@@ -457,7 +457,7 @@ async function main() {
     record("wrong-answer-bank-empty-state", Boolean(wrongEmptyOk));
 
     // 8. Units 1-3 learning flow: mark item complete, submit mini-check, streak & wrong bank
-    await navigate(cdp, `${BASE_URL}/id/learn/perkenalan-harian`);
+    await navigate(cdp, `${BASE_URL}/id/learn/s1-self-intro`);
     await new Promise((r) => setTimeout(r, 300));
     const unit1Check = await evalJs(
       cdp,
@@ -509,7 +509,7 @@ async function main() {
         const text = document.body.innerText;
         return {
           notEmpty: !/belum ada jawaban salah|belum ada soal salah/i.test(text),
-          hasUnitWrongItem: text.includes('おはよう'),
+          hasUnitWrongItem: text.includes('ラカ'),
         };
       })()`,
     );
@@ -542,7 +542,7 @@ async function main() {
 
     // Check Units 2 & 3 render and allow marking item complete
     const otherUnitsOk = [];
-    for (const slug of ["sekolah-belajar", "makanan-sifat-ajakan"]) {
+    for (const slug of ["n5-s2-u02-daily-verbs", "n5-s3-u01-i-na-adjectives"]) {
       await navigate(cdp, `${BASE_URL}/id/learn/${slug}`);
       await new Promise((r) => setTimeout(r, 200));
       const res = await evalJs(
@@ -584,7 +584,7 @@ async function main() {
       "/id?intro=1",
       "/en?intro=1",
       "/id/learn",
-      "/id/learn/perkenalan-harian",
+      "/id/learn/s1-self-intro",
       "/id/kana",
       "/id/kana/hira-a",
       "/id/n5",
@@ -605,7 +605,7 @@ async function main() {
     ];
     const bottomNavCheckRoutes = new Set([
       "/id/learn",
-      "/id/learn/perkenalan-harian",
+      "/id/learn/s1-self-intro",
       "/id/n5",
       "/id/review",
       "/id/exams",

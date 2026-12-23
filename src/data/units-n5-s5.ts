@@ -494,7 +494,7 @@ export const N5_UNITS_S5: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-s5-u03-raka-diary"],
+    dokkaiIds: ["dokkai-n5-s5-u03-raka-diary", "dokkai-n5-u11-belajar-kanji"],
     choukaiIds: ["choukai-n5-s5-u03-opinions"],
     cultureNote: {
       id: "Dalam percakapan Jepang, 〜んです sering dipakai untuk membuka penjelasan tanpa terdengar kaku. Ingat: untuk kata benda dan な-adj gunakan なんです (bukan だんです).",
@@ -672,7 +672,7 @@ export const N5_UNITS_S5: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-exam-memo-workplace"],
+    dokkaiIds: ["dokkai-n5-exam-memo-workplace", "dokkai-n5-u12-pengalaman-pertama"],
     choukaiIds: ["choukai-n5-s5-u04-advice-plans"],
     cultureNote: {
       id: "Keenam pola di unit ini bertanda Bridge Pattern karena sering muncul di akhir N5 dan menjadi pondasi utama level N4. Kuasai bentuk dasarnya sekarang agar transisi ke N4 terasa ringan!",

@@ -740,4 +740,60 @@ export const GRAMMAR_N5_S4_ENRICHMENT: Readonly<Record<string, GrammarEnrichment
       },
     ],
   },
+  "grammar-n5-te-kute-adj": {
+    formation: {
+      id: "い-adj: 〜い → 〜くて ｜ な-adj / Nomina: 〜で (pengecualian: いい → よくて)",
+      en: "i-adj: 〜i → 〜kute | na-adj / Noun: 〜de (exception: いい → よくて)",
+    },
+    commonMistakes: [
+      {
+        wrong: "安いで、おいしい店です。",
+        right: "安くて、おいしい店です。",
+        explanation: {
+          id: "Kata sifat-い dihubungkan dengan 〜くて (安くて), sedangkan kata sifat-な dan kata benda memakai 〜で (静かで).",
+          en: "Connect i-adjectives with 〜くて and na-adjectives/nouns with 〜で.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-te-form-sequence", "grammar-n5-na-adj"],
+    relatedIds: ["grammar-n5-i-adj"],
+    examples: [
+      {
+        segments: [s("この", "Kono"), s("店", "mise", "みせ"), s("は", "wa"), s("安くて", "yasukute", "やすくて"), s("おいしい", "oishii"), s("です。", "desu.")],
+        translation: { id: "Toko ini murah dan enak.", en: "This shop is cheap and delicious." },
+      },
+      {
+        segments: [s("図書館", "Toshokan", "としょかん"), s("は", "wa"), s("静かで", "shizuka de", "しずかで"), s("便利", "benri", "べんり"), s("です。", "desu.")],
+        translation: { id: "Perpustakaannya tenang dan praktis.", en: "The library is quiet and convenient." },
+      },
+    ],
+  },
+  "grammar-n5-demo-iidesuka": {
+    formation: {
+      id: "Nomina + でもいいですか ｜ V-て + もいいですか",
+      en: "Noun + demo ii desu ka | V-te + mo ii desu ka",
+    },
+    commonMistakes: [
+      {
+        wrong: "ボールペンもいいですか。",
+        right: "ボールペンでもいいですか。",
+        explanation: {
+          id: "Setelah kata benda (bukan kata kerja 〜て), gunakan でもいいですか untuk menanyakan apakah suatu pilihan boleh/tidak apa-apa.",
+          en: "Use でもいいですか after a noun when asking if an option is acceptable.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-te-mo-ii"],
+    relatedIds: ["grammar-n5-te-wa-ikemasen"],
+    examples: [
+      {
+        segments: [s("水曜日", "Suiyoubi", "すいようび"), s("でも", "demo"), s("いいですか。", "ii desu ka.")],
+        translation: { id: "Hari Rabu juga boleh/tidak apa-apa?", en: "Is Wednesday okay too?" },
+      },
+      {
+        segments: [s("鉛筆", "Enpitsu", "えんぴつ"), s("でも", "demo"), s("いいですか。", "ii desu ka.")],
+        translation: { id: "Pakai pensil tidak apa-apa?", en: "Is a pencil okay?" },
+      },
+    ],
+  },
 };

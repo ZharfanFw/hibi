@@ -1248,7 +1248,7 @@ export const N5_UNITS_S1: readonly LearningUnit[] = [
       "grammar-n5-gurai-goro",
       "grammar-n5-ni-time",
     ],
-    dokkaiIds: ["dokkai-n5-s1-u04-cafe-hours"],
+    dokkaiIds: ["dokkai-n5-s1-u04-cafe-hours", "dokkai-n5-u04-jadwal-mingguan"],
     choukaiIds: ["choukai-n5-s1-u04-meeting-time"],
     dialogues: [
       {

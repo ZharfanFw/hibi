@@ -486,4 +486,88 @@ export const GRAMMAR_N5_S3_ENRICHMENT: Readonly<Record<string, GrammarEnrichment
       },
     ],
   },
+  "grammar-n5-wa-ga-desu": {
+    formation: {
+      id: "N1 (topik) は N2 (bagian/atribut) が + Kata Sifat / です",
+      en: "N1 (topic) wa N2 (feature/part) ga + Adjective / desu",
+    },
+    commonMistakes: [
+      {
+        wrong: "ハルカさんは髪は長いです。",
+        right: "ハルカさんは髪が長いです。",
+        explanation: {
+          id: "Saat menjelaskan ciri atau bagian dari suatu topik (rambut, mata, suasana, dll.), gunakan は untuk topik utama dan が untuk atribut yang dijelaskan.",
+          en: "Use は for the overall topic and が for the specific feature being described.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-wa-desu", "grammar-n5-i-adj"],
+    relatedIds: ["grammar-n5-na-adj"],
+    examples: [
+      {
+        segments: [s("ハルカさん", "Haruka-san"), s("は", "wa"), s("髪", "kami", "かみ"), s("が", "ga"), s("長い", "nagai", "ながい"), s("です。", "desu.")],
+        translation: { id: "Rambut Haruka panjang.", en: "Haruka has long hair." },
+      },
+      {
+        segments: [s("この", "Kono"), s("町", "machi", "まち"), s("は", "wa"), s("食べ物", "tabemono", "たべもの"), s("が", "ga"), s("おいしい", "oishii"), s("です。", "desu.")],
+        translation: { id: "Kota ini makanannya enak.", en: "This town has delicious food." },
+      },
+    ],
+  },
+  "grammar-n5-naru-change": {
+    formation: {
+      id: "い-adj: 〜い → 〜くなります ｜ な-adj / Nomina: 〜になります",
+      en: "i-adj: 〜i → 〜ku narimasu | na-adj / Noun: 〜ni narimasu",
+    },
+    commonMistakes: [
+      {
+        wrong: "だんだん寒いのになります。",
+        right: "だんだん寒くなります。",
+        explanation: {
+          id: "Untuk kata sifat-い, ubah akhiran い menjadi く lalu tambahkan なります; jangan memakai に.",
+          en: "Change the final い of i-adjectives to く before なります instead of using に.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-i-adj", "grammar-n5-na-adj"],
+    relatedIds: ["grammar-n5-yori-houga"],
+    examples: [
+      {
+        segments: [s("だんだん", "Dandan"), s("涼しく", "suzushiku", "すずしく"), s("なりました。", "narimashita.")],
+        translation: { id: "Udara berangsur-angsur menjadi sejuk.", en: "It gradually became cool." },
+      },
+      {
+        segments: [s("部屋", "Heya", "へや"), s("が", "ga"), s("きれいに", "kirei ni"), s("なりました。", "narimashita.")],
+        translation: { id: "Kamarnya menjadi bersih.", en: "The room became clean." },
+      },
+    ],
+  },
+  "grammar-n5-sugiru-too": {
+    formation: {
+      id: "V-ます (buang ます) + すぎる ｜ い-adj (buang い) + すぎる ｜ な-adj + すぎる",
+      en: "V-masu stem + sugiru | i-adj stem + sugiru | na-adj + sugiru",
+    },
+    commonMistakes: [
+      {
+        wrong: "このスープは熱いですぎます。",
+        right: "このスープは熱すぎます。",
+        explanation: {
+          id: "Buang akhiran い pada kata sifat-い (atau ます pada kata kerja) sebelum menempelkan すぎる; jangan sisipkan です.",
+          en: "Drop the final い (or ます) before attaching すぎる; never include です.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-i-adj", "grammar-n5-na-adj"],
+    relatedIds: ["grammar-n5-amari-zenzen-neg"],
+    examples: [
+      {
+        segments: [s("昨日", "Kinou", "きのう"), s("は", "wa"), s("食べすぎました。", "tabesugimashita.", "たべすぎました")],
+        translation: { id: "Kemarin saya makan terlalu banyak.", en: "Yesterday I ate too much." },
+      },
+      {
+        segments: [s("この", "Kono"), s("ラーメン", "raamen"), s("は", "wa"), s("辛すぎます。", "karasugimasu.", "からすぎます")],
+        translation: { id: "Ramen ini terlalu pedas.", en: "This ramen is too spicy." },
+      },
+    ],
+  },
 };

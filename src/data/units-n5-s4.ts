@@ -650,6 +650,7 @@ export const N5_UNITS_S4: readonly LearningUnit[] = [
     grammarIds: [
       "grammar-n5-te-form-sequence",
       "grammar-n5-te-kudasai-direction",
+      "grammar-n5-te-kute-adj",
     ],
     dialogues: [
       {
@@ -674,7 +675,7 @@ export const N5_UNITS_S4: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-s4-u01-room-memo"],
+    dokkaiIds: ["dokkai-n5-s4-u01-room-memo", "dokkai-n5-u10-rutinitas-malam"],
     choukaiIds: ["choukai-n5-s4-u01-te-requests"],
     cultureNote: {
       id: "Konjugasi 〜て adalah fondasi setengah tata bahasa N5–N4. Ingat tiga jebakan utama: 行く → 行って (bukan 行いて), 入る → 入って (Grup 1!), dan 切る → 切って (Grup 1!). Selain itu, gunakan bentuk lampau hanya di kata kerja terakhir saat merangkai V1-て、V2-て、V3-ました。",
@@ -1012,6 +1013,7 @@ export const N5_UNITS_S4: readonly LearningUnit[] = [
       "grammar-n5-te-mo-ii",
       "grammar-n5-te-wa-ikemasen",
       "grammar-n5-nai-de-kudasai",
+      "grammar-n5-demo-iidesuka",
     ],
     dialogues: [
       {
@@ -1347,7 +1349,7 @@ export const N5_UNITS_S4: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-s4-u05-family-update"],
+    dokkaiIds: ["dokkai-n5-s4-u05-family-update", "dokkai-n5-u06-keluarga-saya"],
     choukaiIds: ["choukai-n5-s4-u05-family-health-giving"],
     cultureNote: {
       id: "Konsep budaya **uchi (内 = lingkaran dalam)** vs **soto (外 = lingkaran luar)** sangat memengaruhi pemilihan kata keluarga dan kata kerja memberi/menerima. Saat berbicara kepada orang luar, sebut keluarga sendiri dengan bentuk sederhana (**父・母・兄・姉**) dan keluarga lawan bicara dengan bentuk hormat (**お父さん・お母さん・お兄さん・お姉さん**). Saat orang luar memberi sesuatu kepada Anda atau keluarga Anda, gunakan **くれる**.",

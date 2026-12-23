@@ -982,6 +982,9 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
       "vocab-n5-muzukashii",
       "vocab-n5-yasashii-2",
       "vocab-n5-tanoshii",
+      "vocab-n5-genki",
+      "vocab-n5-totemo",
+      "vocab-n5-sukoshi",
     ],
     vocabIds: [
       "vocab-n5-ookii",
@@ -1009,11 +1012,15 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
       "vocab-n5-muzukashii",
       "vocab-n5-yasashii-2",
       "vocab-n5-tanoshii",
+      "vocab-n5-genki",
+      "vocab-n5-totemo",
+      "vocab-n5-sukoshi",
     ],
     grammarIds: [
       "grammar-n5-i-adj",
       "grammar-n5-na-adj",
       "grammar-n5-amari-zenzen-neg",
+      "grammar-n5-wa-ga-desu",
     ],
     dialogues: [
       {
@@ -1164,7 +1171,7 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-s3-u02-weather-diary"],
+    dokkaiIds: ["dokkai-n5-s3-u02-weather-diary", "dokkai-n5-u07-empat-musim"],
     choukaiIds: ["choukai-n5-s3-u02-weekend-weather"],
     cultureNote: {
       id: "Dalam bahasa Jepang, 「寒い」 dipakai untuk cuaca dingin di sekitar, sedangkan 「冷たい」 dipakai untuk benda atau minuman dingin saat disentuh. Untuk menolak ajakan dengan halus, kata 「ちょっと…」 sangat lazim dipakai.",
@@ -1265,6 +1272,8 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
       "grammar-n5-yori-houga",
       "grammar-n5-no-naka-de",
       "grammar-n5-counter-basic",
+      "grammar-n5-naru-change",
+      "grammar-n5-sugiru-too",
     ],
     dialogues: [
       {
@@ -1289,7 +1298,7 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-s3-u03-menu-compare"],
+    dokkaiIds: ["dokkai-n5-s3-u03-menu-compare", "dokkai-n5-u09-di-restoran"],
     choukaiIds: ["choukai-n5-s3-u03-order-counters"],
     cultureNote: {
       id: "Ingat 6 counter wajib N5: つ (umum: ひとつ〜とお), 人 (orang: ひとり・ふたり・さんにん), 本 (panjang: いっぽん・にほん・さんぼん), 枚 (tipis: いちまい), 台 (mesin/kendaraan: いちだい), dan 回 (frekuensi: いっかい・にかい).",
@@ -1358,6 +1367,11 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
       "vocab-n5-shouyu",
       "vocab-n5-nigai",
       "vocab-n5-shoppai",
+      "vocab-n5-mizu",
+      "vocab-n5-tabemono",
+      "vocab-n5-nomimono",
+      "vocab-n5-taberu",
+      "vocab-n5-nomu",
     ],
     vocabIds: [
       "vocab-n5-suki",
@@ -1385,6 +1399,11 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
       "vocab-n5-shouyu",
       "vocab-n5-nigai",
       "vocab-n5-shoppai",
+      "vocab-n5-mizu",
+      "vocab-n5-tabemono",
+      "vocab-n5-nomimono",
+      "vocab-n5-taberu",
+      "vocab-n5-nomu",
     ],
     grammarIds: [
       "grammar-n5-ga-suki",
@@ -1417,7 +1436,7 @@ export const N5_UNITS_S3: readonly LearningUnit[] = [
         ],
       },
     ],
-    dokkaiIds: ["dokkai-n5-s3-u04-haruka-invite"],
+    dokkaiIds: ["dokkai-n5-s3-u04-haruka-invite", "dokkai-n5-nichiyoubi-ryouri"],
     choukaiIds: ["choukai-n5-s3-u04-haruka-plan"],
     cultureNote: {
       id: "Ketika menerima pujian 「日本語が上手ですね」, orang Jepang biasanya menjawab merendah: 「いいえ、まだまだです」 (Belum, masih jauh dari mahir). Dan saat mengajak teman baru, 「〜ませんか」 terdengar lebih sopan daripada 「〜ましょう」.",

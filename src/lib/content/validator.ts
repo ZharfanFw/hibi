@@ -704,7 +704,8 @@ export function validateContentBundle(
         warnings,
       );
       if (TEMPLATE_EXAMPLE_ID_RE.test(ex.translation.id.trim())) {
-        warnings.push({
+        const target = item.jlptLevel === "N5" ? errors : warnings;
+        target.push({
           code: "template_example_detected",
           path: `${path}.examples[${exIdx}].translation.id`,
           itemId: item.id,
@@ -1010,7 +1011,7 @@ export function validateContentBundle(
 
   for (const item of bundle.kanji) {
     if (item.jlptLevel === "N5" && !mappedKanjiIds.has(item.id)) {
-      warnings.push({
+      errors.push({
         code: "unmapped_n5_item",
         path: "kanji",
         itemId: item.id,
@@ -1020,7 +1021,7 @@ export function validateContentBundle(
   }
   for (const item of bundle.vocab) {
     if (item.jlptLevel === "N5" && !mappedVocabIds.has(item.id)) {
-      warnings.push({
+      errors.push({
         code: "unmapped_n5_item",
         path: "vocab",
         itemId: item.id,
@@ -1030,7 +1031,7 @@ export function validateContentBundle(
   }
   for (const item of bundle.grammar) {
     if (item.jlptLevel === "N5" && !mappedGrammarIds.has(item.id)) {
-      warnings.push({
+      errors.push({
         code: "unmapped_n5_item",
         path: "grammar",
         itemId: item.id,
@@ -1040,7 +1041,7 @@ export function validateContentBundle(
   }
   for (const item of bundle.dokkai) {
     if (item.jlptLevel === "N5" && !mappedDokkaiIds.has(item.id)) {
-      warnings.push({
+      errors.push({
         code: "unmapped_n5_item",
         path: "dokkai",
         itemId: item.id,
@@ -1050,7 +1051,7 @@ export function validateContentBundle(
   }
   for (const item of choukaiList) {
     if (item.jlptLevel === "N5" && !mappedChoukaiIds.has(item.id)) {
-      warnings.push({
+      errors.push({
         code: "unmapped_n5_item",
         path: "choukai",
         itemId: item.id,
