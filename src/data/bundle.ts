@@ -5,12 +5,14 @@ import { CHOUKAI_N5_S2 } from "./choukai-n5-s2";
 import { CHOUKAI_N5_S3 } from "./choukai-n5-s3";
 import { CHOUKAI_N5_S4 } from "./choukai-n5-s4";
 import { CHOUKAI_N5_S5 } from "./choukai-n5-s5";
+import { CHOUKAI_N5_S6 } from "./choukai-n5-s6";
 import { DOKKAI_N5 } from "./dokkai-n5";
 import { DOKKAI_N5_S1 } from "./dokkai-n5-s1";
 import { DOKKAI_N5_S2 } from "./dokkai-n5-s2";
 import { DOKKAI_N5_S3 } from "./dokkai-n5-s3";
 import { DOKKAI_N5_S4 } from "./dokkai-n5-s4";
 import { DOKKAI_N5_S5 } from "./dokkai-n5-s5";
+import { DOKKAI_N5_S6 } from "./dokkai-n5-s6";
 import { EXAM_PACKAGES } from "./exams";
 import { GRAMMAR_N5 } from "./grammar-n5";
 import { ALL_KANA } from "./kana";
@@ -26,8 +28,8 @@ export const CONTENT_BUNDLE: ContentBundle = {
   kanji: [...KANJI_N5],
   vocab: [...VOCAB_N5],
   grammar: [...GRAMMAR_N5],
-  dokkai: [...DOKKAI_N5, ...DOKKAI_N5_S1, ...DOKKAI_N5_S2, ...DOKKAI_N5_S3, ...DOKKAI_N5_S4, ...DOKKAI_N5_S5],
-  choukai: [...CHOUKAI_N5_S0, ...CHOUKAI_N5_S1, ...CHOUKAI_N5_S2, ...CHOUKAI_N5_S3, ...CHOUKAI_N5_S4, ...CHOUKAI_N5_S5],
+  dokkai: [...DOKKAI_N5, ...DOKKAI_N5_S1, ...DOKKAI_N5_S2, ...DOKKAI_N5_S3, ...DOKKAI_N5_S4, ...DOKKAI_N5_S5, ...DOKKAI_N5_S6],
+  choukai: [...CHOUKAI_N5_S0, ...CHOUKAI_N5_S1, ...CHOUKAI_N5_S2, ...CHOUKAI_N5_S3, ...CHOUKAI_N5_S4, ...CHOUKAI_N5_S5, ...CHOUKAI_N5_S6],
   stages: [...N5_STAGES],
   units: [...N5_UNITS],
   examPackages: [...EXAM_PACKAGES],

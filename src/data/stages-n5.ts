@@ -150,4 +150,26 @@ export const N5_STAGES: readonly LearningStage[] = [
     ],
     reviewUnitId: "n5-s5-r01-plain-bridge-check",
   },
+  {
+    id: "n5-s6",
+    track: "jlpt-n5",
+    level: "N5",
+    order: 6,
+    title: {
+      id: "Siap Ujian JLPT N5",
+      en: "JLPT N5 Exam Readiness",
+    },
+    description: {
+      id: "Fokus murni pada keterampilan menghadapi ujian tanpa menumpuk kosakata baru: strategi dokkai (memo/jadwal/pengumuman), jebakan choukai (jam/harga/batal), taktik starOrder & manajemen waktu, serta Capstone Review Unit menuju exam-jlpt-n5-mini dan exam-jlpt-n5-full.",
+      en: "Focus purely on exam skills without piling on new vocabulary: dokkai scanning (memos/schedules/notices), choukai traps (times/prices/cancellations), starOrder & pacing tactics, and a Capstone Review Unit handing off to exam-jlpt-n5-mini and exam-jlpt-n5-full.",
+    },
+    defaultRomaji: false,
+    defaultFuriganaMode: "all",
+    optionalSkip: false,
+    unitIds: [
+      "n5-s6-u01-reading-listening-skills",
+      "n5-s6-u02-grammar-star-strategy",
+    ],
+    reviewUnitId: "n5-s6-r01-n5-capstone",
+  },
 ];

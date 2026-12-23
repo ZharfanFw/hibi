@@ -6,6 +6,7 @@ import { N5_UNITS_S2 } from "./units-n5-s2";
 import { N5_UNITS_S3 } from "./units-n5-s3";
 import { N5_UNITS_S4 } from "./units-n5-s4";
 import { N5_UNITS_S5 } from "./units-n5-s5";
+import { N5_UNITS_S6 } from "./units-n5-s6";
 
 const UNIT_1_MINI_CHECK: readonly QuizQuestion[] = [
   {
@@ -473,6 +474,7 @@ export const N5_UNITS: readonly LearningUnit[] = [
   ...N5_UNITS_S3,
   ...N5_UNITS_S4,
   ...N5_UNITS_S5,
+  ...N5_UNITS_S6,
   {
     id: "n5-u01-perkenalan-harian",
     slug: "perkenalan-harian",
