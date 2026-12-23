@@ -216,6 +216,35 @@ const BATCH3_GRAMMAR_RAW: readonly Batch3GrammarRaw[] = [
       en: "I plan to return to my home country during summer vacation.",
     },
   },
+  {
+    slug: "ageru-morau-kureru",
+    pattern: "A は B に N を あげる / もらう / くれる",
+    title: {
+      id: "Memberi & Menerima: あげる / もらう / くれる",
+      en: "Giving & Receiving: あげる / もらう / くれる",
+    },
+    explanation: {
+      id: "Ketiga kata kerja ini menyatakan perpindahan benda dengan sudut pandang pembicara (uchi/soto): あげる (memberi ke orang lain), もらう (menerima dari orang lain), dan くれる (orang lain memberi kepada saya atau keluarga saya).",
+      en: "These three verbs express giving and receiving from the speaker's perspective (uchi/soto): あげる (give outward), もらう (receive from someone), and くれる (someone gives inward to me or my in-group).",
+    },
+    notes: {
+      id: "Gunakan pola uchi/soto saat menyebut keluarga: 父・母・兄・姉・弟・妹 untuk keluarga sendiri kepada orang luar, dan お父さん・お母さん・お兄さん・お姉さん untuk keluarga lawan bicara.",
+      en: "Apply uchi/soto family terms: plain forms (父・母・兄・姉・弟・妹) for your own family to outsiders, and polite forms (お父さん・お母さん, etc.) for someone else's family.",
+    },
+    exampleSegments: [
+      s("母", "Haha", "はは"),
+      s("は", "wa"),
+      s("私", "watashi", "わたし"),
+      s("に", "ni"),
+      s("薬", "kusuri", "くすり"),
+      s("を", "o"),
+      s("くれました。", "kuremashita."),
+    ],
+    exampleTranslation: {
+      id: "Ibu saya memberi saya obat.",
+      en: "My mother gave me medicine.",
+    },
+  },
 ];
 
 export const GRAMMAR_N5_BATCH3: readonly GrammarEntry[] = BATCH3_GRAMMAR_RAW.map((item) => ({

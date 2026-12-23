@@ -111,8 +111,8 @@ export const N5_STAGES: readonly LearningStage[] = [
       en: "Family, Body & Te-Form Connections",
     },
     description: {
-      id: "Kuasai konjugasi 〜て (Grup 1/2/3, 行く → 行って), petunjuk arah kota, serta perbedaan 〜ています (progres vs status) dan 知っています/知りません vs 分かります. Review Unit ditutup pada Stage 4B.",
-      en: "Master 〜て conjugation (Groups 1/2/3, 行く → 行って), town directions, and 〜ています (progressive vs state) plus 知っています/知りません vs 分かります.",
+      id: "Kuasai konjugasi 〜て (Grup 1/2/3, 行く → 行って), petunjuk arah kota, 〜ています (progres vs status), izin/larangan/permintaan negatif sopan, keluarga (uchi/soto), keluhan fisik, serta あげる/もらう/くれる.",
+      en: "Master 〜て conjugation (Groups 1/2/3, 行く → 行って), town directions, 〜ています (progressive vs state), permission/prohibition/negative requests, uchi/soto family terms, body complaints, and あげる/もらう/くれる.",
     },
     defaultRomaji: false,
     defaultFuriganaMode: "all",
@@ -121,8 +121,9 @@ export const N5_STAGES: readonly LearningStage[] = [
       "n5-s4-u01-te-form-engine",
       "n5-s4-u02-directions-town",
       "n5-s4-u03-ongoing-and-states",
+      "n5-s4-u04-permission-rules",
+      "n5-s4-u05-family-health-giving",
     ],
-    // Ticket 07 updates this to n5-s4-r01-te-form-check when Stage 4B closes.
-    reviewUnitId: "n5-s4-u03-ongoing-and-states",
+    reviewUnitId: "n5-s4-r01-te-form-check",
   },
 ];

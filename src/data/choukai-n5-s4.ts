@@ -166,4 +166,159 @@ export const CHOUKAI_N5_S4: readonly ChoukaiEntry[] = [
       },
     ],
   },
+  {
+    id: "choukai-n5-s4-u04-permission-rules",
+    title: {
+      id: "Bertanya Izin & Aturan di Perpustakaan",
+      en: "Asking Permission & Rules at the Library",
+    },
+    context: {
+      id: "Raka bertanya apakah boleh meminjam kamus dan memotret halaman buku kepada Miki.",
+      en: "Raka asks Miki whether he may borrow a dictionary and photograph book pages.",
+    },
+    jlptLevel: "N5",
+    tier: "free",
+    sourceType: "original",
+    audio: {
+      url: "/audio/choukai-n5/choukai-n5-s4-u04-permission-rules.mp3",
+      transcript: {
+        id: "Raka: Permisi, bolehkah saya meminjam kamus ini? Miki: Ya, silakan. Tetapi tolong jangan lupa mengembalikannya. Raka: Mengerti. Bolehkah saya memotret di sini? Miki: Maaf, di perpustakaan dilarang mengambil foto.",
+        en: "Raka: Excuse me, may I borrow this dictionary? Miki: Yes, go ahead. But please do not forget to return it. Raka: Got it. May I take a photo here? Miki: Sorry, you must not take photos in the library.",
+      },
+    },
+    ttsScript: {
+      text: "すみません、この じしょを かりても いいですか。はい、いいですよ。でも、かえすのを わすれないで ください。わかりました。ここで しゃしんを とっても いいですか。すみません、としょかんで しゃしんを とっては いけません。",
+      rate: 0.9,
+    },
+    segments: [
+      s("ラカ", "Raka"), s("：", ":"), s("すみません、", "Sumimasen,"), s("この", "kono"), s("辞書", "jisho", "じしょ"), s("を", "o"), s("借りて", "karite", "かりて"), s("もいいですか。", "mo ii desu ka."),
+      s("ミキ", "Miki"), s("：", ":"), s("はい、", "Hai,"), s("いいですよ。", "ii desu yo."), s("でも、", "Demo,"), s("返す", "kaesu", "かえす"), s("のを", "no o"), s("忘れないで", "wasurenaide", "わすれないで"), s("ください。", "kudasai."),
+      s("ラカ", "Raka"), s("：", ":"), s("分かりました。", "Wakarimashita.", "わかりました"), s("ここで", "Koko de"), s("写真", "shashin", "しゃしん"), s("を", "o"), s("撮って", "totte", "とって"), s("もいいですか。", "mo ii desu ka."),
+      s("ミキ", "Miki"), s("：", ":"), s("すみません、", "Sumimasen,"), s("図書館", "toshokan", "としょかん"), s("で", "de"), s("写真", "shashin", "しゃしん"), s("を", "o"), s("撮って", "totte", "とって"), s("はいけません。", "wa ikemasen."),
+    ],
+    questions: [
+      {
+        id: "choukai-n5-s4-u04-q1",
+        type: "listening",
+        prompt: {
+          id: "Apa yang dilarang dilakukan Raka menurut Miki?",
+          en: "What does Miki say Raka must not do?",
+        },
+        options: [
+          { id: "a", label: { id: "Meminjam kamus", en: "Borrow the dictionary" } },
+          { id: "b", label: { id: "Mengambil foto di perpustakaan", en: "Take photos in the library" } },
+          { id: "c", label: { id: "Membaca buku di meja", en: "Read books at the desk" } },
+          { id: "d", label: { id: "Berbicara pelan", en: "Speak quietly" } },
+        ],
+        answerOptionId: "b",
+        explanation: {
+          id: "Miki berkata 「図書館で写真を撮ってはいけません」 (dilarang mengambil foto di perpustakaan).",
+          en: "Miki says 「図書館で写真を撮ってはいけません」 (must not take photos).",
+        },
+      },
+    ],
+  },
+  {
+    id: "choukai-n5-s4-u05-family-health-giving",
+    title: {
+      id: "Menjenguk Teman yang Sakit & Hadiah dari Ibu",
+      en: "Checking on a Sick Friend & Gift from Mother",
+    },
+    context: {
+      id: "Siti menanyakan kondisi Raka yang tidak enak badan dan menyebut obat pemberian ibunya.",
+      en: "Siti checks on Raka who feels unwell and mentions medicine given by his mother.",
+    },
+    jlptLevel: "N5",
+    tier: "free",
+    sourceType: "original",
+    audio: {
+      url: "/audio/choukai-n5/choukai-n5-s4-u05-family-health-giving.mp3",
+      transcript: {
+        id: "Siti: Raka, kamu baik-baik saja? Wajahmu terlihat lelah. Raka: Sejak kemarin kepala saya sakit dan agak demam. Siti: Wah, kamu sudah pergi ke rumah sakit? Raka: Sudah. Dokter memberi saya obat, dan ibu saya memberi saya bunga untuk menyemangati.",
+        en: "Siti: Raka, are you okay? You look tired. Raka: Since yesterday my head hurts and I have a slight fever. Siti: Oh no, did you go to the hospital? Raka: Yes. The doctor gave me medicine, and my mother gave me flowers.",
+      },
+    },
+    ttsScript: {
+      text: "ラカさん、だいじょうぶですか。かおが つかれて いますよ。きのうから あたまが いたくて、すこし ねつが あります。そうですか。びょういんへ いきましたか。はい。いしゃに くすりを もらいました。そして、ははが はなを くれました。",
+      rate: 0.9,
+    },
+    segments: [
+      s("シティ", "Siti"), s("：", ":"), s("ラカさん、", "Raka-san,"), s("大丈夫", "daijoubu", "だいじょうぶ"), s("ですか。", "desu ka."), s("顔", "Kao", "かお"), s("が", "ga"), s("疲れて", "tsukarete", "つかれて"), s("いますよ。", "imasu yo."),
+      s("ラカ", "Raka"), s("：", ":"), s("昨日", "Kinou", "きのう"), s("から", "kara"), s("頭", "atama", "あたま"), s("が", "ga"), s("痛くて、", "itakute,", "いたくて"), s("少し", "sukoshi", "すこし"), s("熱", "netsu", "ねつ"), s("が", "ga"), s("あります。", "arimasu."),
+      s("シティ", "Siti"), s("：", ":"), s("そうですか。", "Sou desu ka."), s("病院", "Byouin", "びょういん"), s("へ", "e"), s("行きましたか。", "ikimashita ka.", "いきましたか"),
+      s("ラカ", "Raka"), s("：", ":"), s("はい。", "Hai."), s("医者", "Isha", "いしゃ"), s("に", "ni"), s("薬", "kusuri", "くすり"), s("を", "o"), s("もらいました。", "moraimashita."), s("そして、", "Soshite,"), s("母", "haha", "はは"), s("が", "ga"), s("花", "hana", "はな"), s("を", "o"), s("くれました。", "kuremashita."),
+    ],
+    questions: [
+      {
+        id: "choukai-n5-s4-u05-q1",
+        type: "listening",
+        prompt: {
+          id: "Dari siapa Raka menerima obat?",
+          en: "Who did Raka receive medicine from?",
+        },
+        options: [
+          { id: "a", label: { id: "Dari dokter (医者)", en: "From the doctor" } },
+          { id: "b", label: { id: "Dari ibu Siti", en: "From Siti's mother" } },
+          { id: "c", label: { id: "Dari adik laki-lakinya", en: "From his younger brother" } },
+          { id: "d", label: { id: "Dari pemilik toko bunga", en: "From the florist" } },
+        ],
+        answerOptionId: "a",
+        explanation: {
+          id: "Raka berkata 「医者に薬をもらいました」 (menerima obat dari dokter). Ibunya memberinya bunga (母が花をくれました).",
+          en: "Raka says he received medicine from the doctor, while his mother gave him flowers.",
+        },
+      },
+    ],
+  },
+  {
+    id: "choukai-n5-s4-r01-review-check",
+    title: {
+      id: "Latihan Review Stage 4: Arah, Aturan & Keluarga",
+      en: "Stage 4 Review Listening: Directions, Rules & Family",
+    },
+    context: {
+      id: "Rangkuman percakapan singkat mengenai arah, izin, dan pemberian dari keluarga.",
+      en: "A short wrap-up conversation combining directions, permission, and family giving.",
+    },
+    jlptLevel: "N5",
+    tier: "free",
+    sourceType: "original",
+    audio: {
+      url: "/audio/choukai-n5/choukai-n5-s4-r01-review-check.mp3",
+      transcript: {
+        id: "Kenji: Raka, tolong belok kanan di lampu lalu lintas itu, lalu masuk ke pintu depan rumah sakit. Raka: Mengerti. Apakah di dalam boleh menggunakan telepon? Kenji: Tolong jangan dipakai di dalam. Setelah keluar, silakan hubungi kakak laki-lakimu.",
+        en: "Kenji: Raka, please turn right at that traffic light and enter the front door of the hospital. Raka: Got it. May I use the phone inside? Kenji: Please don't use it inside. After exiting, please call your older brother.",
+      },
+    },
+    ttsScript: {
+      text: "ラカさん、あの しんごうを みぎへ まがって、びょういんの いりぐちから はいって ください。わかりました。なかで でんわを つかっても いいですか。なかでは つかわないで ください。でてから、おにいさんに でんわを して ください。",
+      rate: 0.9,
+    },
+    segments: [
+      s("ケンジ", "Kenji"), s("：", ":"), s("ラカさん、", "Raka-san,"), s("あの", "ano"), s("信号", "shingou", "しんごう"), s("を", "o"), s("右", "migi", "みぎ"), s("へ", "e"), s("曲がって、", "magatte,", "まがって"), s("病院", "byouin", "びょういん"), s("の", "no"), s("入口", "iriguchi", "いりぐち"), s("から", "kara"), s("入って", "haitte", "はいって"), s("ください。", "kudasai."),
+      s("ラカ", "Raka"), s("：", ":"), s("分かりました。", "Wakarimashita.", "わかりました"), s("中", "Naka", "なか"), s("で", "de"), s("電話", "denwa", "でんわ"), s("を", "o"), s("使って", "tsukatte", "つかって"), s("もいいですか。", "mo ii desu ka."),
+      s("ケンジ", "Kenji"), s("：", ":"), s("中", "Naka", "なか"), s("では", "de wa"), s("使わないで", "tsukawanaide", "つかわないで"), s("ください。", "kudasai."), s("出て", "Dete", "でて"), s("から、", "kara,"), s("お兄さん", "oniisan", "おにいさん"), s("に", "ni"), s("電話", "denwa", "でんわ"), s("を", "o"), s("して", "shite"), s("ください。", "kudasai."),
+    ],
+    questions: [
+      {
+        id: "choukai-n5-s4-r01-q1",
+        type: "listening",
+        prompt: {
+          id: "Kapan Raka sebaiknya menelepon kakaknya?",
+          en: "When should Raka call his older brother?",
+        },
+        options: [
+          { id: "a", label: { id: "Di dalam ruang tunggu rumah sakit", en: "Inside the hospital waiting room" } },
+          { id: "b", label: { id: "Setelah keluar dari rumah sakit", en: "After exiting the hospital" } },
+          { id: "c", label: { id: "Sambil menyeberang jalan", en: "While crossing the street" } },
+          { id: "d", label: { id: "Sebelum belok kanan", en: "Before turning right" } },
+        ],
+        answerOptionId: "b",
+        explanation: {
+          id: "Kenji berkata 「中では使わないでください。出てから、お兄さんに電話をしてください」 (jangan pakai di dalam; telepon setelah keluar).",
+          en: "Kenji asks Raka not to use the phone inside and to call after exiting.",
+        },
+      },
+    ],
+  },
 ];

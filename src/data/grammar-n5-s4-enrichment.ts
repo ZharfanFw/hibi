@@ -390,4 +390,354 @@ export const GRAMMAR_N5_S4_ENRICHMENT: Readonly<Record<string, GrammarEnrichment
       },
     ],
   },
+  // ── Stage 4B (n5-s4-u04..u05) ───────────────────────────────────────────
+  "grammar-n5-te-mo-ii": {
+    formation: {
+      id: "Izin sopan: V-て + もいいですか ｜ Jawaban boleh: はい、いいですよ / どうぞ ｜ Jawaban menolak sopan: すみません、ちょっと…",
+      en: "Permission: V-te + mo ii desu ka | Allow: はい、いいですよ / どうぞ | Soft refusal: すみません、ちょっと…",
+    },
+    commonMistakes: [
+      {
+        wrong: "ここで写真を撮りますいいですか。",
+        right: "ここで写真を撮ってもいいですか。",
+        explanation: {
+          id: "Sebelum もいいですか, kata kerja wajib diubah ke bentuk 〜て (撮る → 撮って), bukan bentuk 〜ます.",
+          en: "Always use the 〜て form before もいいですか (never 〜ます).",
+        },
+      },
+      {
+        wrong: "いいえ、いいじゃないです。（menolak izin）",
+        right: "すみません、ここはちょっと…。／いいえ、撮ってはいけません。",
+        explanation: {
+          id: "Untuk menolak izin secara natural dalam bahasa Jepang, hindari jawaban kaku seperti いいじゃないです; gunakan すみません、ちょっと… atau bentuk larangan 〜てはいけません bila aturan resmi.",
+          en: "Avoid blunt いいじゃないです; refuse softly with すみません、ちょっと… or cite a rule with 〜てはいけません.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-te-wa-ikemasen", "grammar-n5-nai-de-kudasai"],
+    relatedIds: ["grammar-n5-te-kudasai-direction"],
+    examples: [
+      {
+        segments: [
+          s("この", "Kono"),
+          s("辞書", "jisho", "じしょ"),
+          s("を", "o"),
+          s("借りて", "karite", "かりて"),
+          s("もいいですか。", "mo ii desu ka."),
+        ],
+        translation: {
+          id: "Bolehkah saya meminjam kamus ini?",
+          en: "May I borrow this dictionary?",
+        },
+      },
+      {
+        segments: [
+          s("ここ", "Koko"),
+          s("で", "de"),
+          s("電話", "denwa", "でんわ"),
+          s("を", "o"),
+          s("使って", "tsukatte", "つかって"),
+          s("もいいですか。", "mo ii desu ka."),
+        ],
+        translation: {
+          id: "Bolehkah saya memakai telepon di sini?",
+          en: "May I use the phone here?",
+        },
+      },
+      {
+        segments: [
+          s("窓", "Mado", "まど"),
+          s("を", "o"),
+          s("開けて", "akete", "あけて"),
+          s("もいいですよ。", "mo ii desu yo."),
+        ],
+        translation: {
+          id: "Boleh saja membuka jendela.",
+          en: "It is fine to open the window.",
+        },
+      },
+    ],
+  },
+  "grammar-n5-te-wa-ikemasen": {
+    formation: {
+      id: "Larangan / aturan: V-て + はいけません (bentuk santai/ucapan: 〜ちゃだめ / 〜じゃだめ)",
+      en: "Prohibition / rule: V-te + wa ikemasen",
+    },
+    commonMistakes: [
+      {
+        wrong: "図書館で大きい声を出してはいいです。",
+        right: "図書館で大きい声を出してはいけません。",
+        explanation: {
+          id: "は dalam 〜てはいけません bersifat kontras untuk larangan tegas. Jangan campurkan dengan いいです.",
+          en: "Do not mix 〜ては with いいです; pair 〜ては with いけません for prohibition.",
+        },
+      },
+      {
+        wrong: "ここに入りてはいけません。",
+        right: "ここに入ってはいけません。",
+        explanation: {
+          id: "Ingat 入る (はいる) adalah kata kerja Grup 1: bentuk 〜て-nya adalah 入って, bukan 入りて.",
+          en: "Remember 入る is Group 1: its 〜て form is 入って, not 入りて.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-te-mo-ii", "grammar-n5-nai-de-kudasai"],
+    relatedIds: ["grammar-n5-te-form-sequence"],
+    examples: [
+      {
+        segments: [
+          s("工場", "Koujou", "こうじょう"),
+          s("の", "no"),
+          s("中", "naka", "なか"),
+          s("に", "ni"),
+          s("入って", "haitte", "はいって"),
+          s("はいけません。", "wa ikemasen."),
+        ],
+        translation: {
+          id: "Dilarang masuk ke dalam pabrik.",
+          en: "You must not enter the factory.",
+        },
+      },
+      {
+        segments: [
+          s("ここ", "Koko"),
+          s("で", "de"),
+          s("写真", "shashin", "しゃしん"),
+          s("を", "o"),
+          s("撮って", "totte", "とって"),
+          s("はいけません。", "wa ikemasen."),
+        ],
+        translation: {
+          id: "Dilarang mengambil foto di sini.",
+          en: "You must not take photos here.",
+        },
+      },
+      {
+        segments: [
+          s("危ない", "Abunai", "あぶない"),
+          s("ですから、", "desu kara,"),
+          s("走って", "hashitte", "はしって"),
+          s("はいけません。", "wa ikemasen."),
+        ],
+        translation: {
+          id: "Karena berbahaya, dilarang berlari.",
+          en: "Because it is dangerous, you must not run.",
+        },
+      },
+    ],
+  },
+  "grammar-n5-nai-de-kudasai": {
+    formation: {
+      id: "Permintaan negatif sopan: V-ない + でください (mis. 忘れないでください, 心配しないでください, 入らないでください)",
+      en: "Polite negative request: V-nai + de kudasai (e.g. 忘れないでください, 入らないでください)",
+    },
+    commonMistakes: [
+      {
+        wrong: "鍵を忘れなくてくだい。",
+        right: "鍵を忘れないでください。",
+        explanation: {
+          id: "Untuk permintaan 'tolong jangan ...', gunakan 〜ないでください, bukan 〜なくて.",
+          en: "Use 〜ないでください (not 〜なくて) for polite 'please don't' requests.",
+        },
+      },
+      {
+        wrong: "ここで話してはいけませんください。",
+        right: "ここで話さないでください。",
+        explanation: {
+          id: "Bedakan larangan aturan (〜てはいけません = dilarang) vs permintaan sopan agar tidak melakukan sesuatu (〜ないでください = tolong jangan).",
+          en: "Separate firm prohibition (〜てはいけません) from polite negative requests (〜ないでください).",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-te-wa-ikemasen", "grammar-n5-te-kudasai-direction"],
+    relatedIds: ["grammar-n5-te-mo-ii"],
+    examples: [
+      {
+        segments: [
+          s("鍵", "Kagi", "かぎ"),
+          s("を", "o"),
+          s("忘れないで", "wasurenaide", "わすれないで"),
+          s("ください。", "kudasai."),
+        ],
+        translation: {
+          id: "Tolong jangan lupa membawa kunci.",
+          en: "Please do not forget the key.",
+        },
+      },
+      {
+        segments: [
+          s("図書館", "Toshokan", "としょかん"),
+          s("で", "de"),
+          s("電話", "denwa", "でんわ"),
+          s("を", "o"),
+          s("使わないで", "tsukawanaide", "つかわないで"),
+          s("ください。", "kudasai."),
+        ],
+        translation: {
+          id: "Tolong jangan menggunakan telepon di perpustakaan.",
+          en: "Please do not use the phone in the library.",
+        },
+      },
+      {
+        segments: [
+          s("この", "Kono"),
+          s("部屋", "heya", "へや"),
+          s("に", "ni"),
+          s("入らないで", "hairanaide", "はいらないで"),
+          s("ください。", "kudasai."),
+        ],
+        translation: {
+          id: "Tolong jangan masuk ke kamar ini.",
+          en: "Please do not enter this room.",
+        },
+      },
+    ],
+  },
+  "grammar-n5-ga-itai": {
+    formation: {
+      id: "Keluhan fisik: [Anggota Tubuh] が 痛いです ｜ Penyakit: 風邪を引きました / 熱があります / 病気です",
+      en: "Physical pain: [Body part] が 痛いです | Illness: 風邪を引きました / 熱があります / 病気です",
+    },
+    commonMistakes: [
+      {
+        wrong: "頭を痛いです。",
+        right: "頭が痛いです。",
+        explanation: {
+          id: "痛い adalah kata sifat-い (keadaan), bukan kata kerja transitif. Bagian tubuh yang sakit ditandai partikel が, bukan を.",
+          en: "痛い is an i-adjective; mark the painful body part with が, never を.",
+        },
+      },
+      {
+        wrong: "私のお父さんは頭が痛いです。（berbicara ke orang luar）",
+        right: "父は頭が痛いです。",
+        explanation: {
+          id: "Aturan uchi/soto: saat menceritakan keluarga sendiri kepada orang luar, gunakan 父・母・兄・姉・弟・妹. Gunakan お父さん・お母さん・お兄さん・お姉さん saat menyebut keluarga lawan bicara.",
+          en: "Uchi/soto rule: use 父・母・兄・姉・弟・妹 for your own family to outsiders, and お父さん・お母さん for someone else's family.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-ageru-morau-kureru"],
+    relatedIds: ["grammar-n5-te-imasu-state"],
+    examples: [
+      {
+        segments: [
+          s("今朝", "Kesa", "けさ"),
+          s("から", "kara"),
+          s("頭", "atama", "あたま"),
+          s("が", "ga"),
+          s("痛いです。", "itai desu.", "いたいです"),
+        ],
+        translation: {
+          id: "Sejak pagi tadi kepala saya sakit.",
+          en: "My head has been hurting since this morning.",
+        },
+      },
+      {
+        segments: [
+          s("母", "Haha", "はは"),
+          s("は", "wa"),
+          s("お腹", "onaka", "おなか"),
+          s("が", "ga"),
+          s("痛い", "itai", "いたい"),
+          s("ですから、", "desu kara,"),
+          s("病院", "byouin", "びょういん"),
+          s("へ", "e"),
+          s("行きます。", "ikimasu.", "いきます"),
+        ],
+        translation: {
+          id: "Karena perut ibu saya sakit, beliau pergi ke rumah sakit.",
+          en: "Because my mother's stomach hurts, she is going to the hospital.",
+        },
+      },
+      {
+        segments: [
+          s("耳", "Mimi", "みみ"),
+          s("も", "mo"),
+          s("目", "me", "め"),
+          s("も", "mo"),
+          s("少し", "sukoshi", "すこし"),
+          s("痛いです。", "itai desu.", "いたいです"),
+        ],
+        translation: {
+          id: "Baik telinga maupun mata saya agak sakit.",
+          en: "Both my ear and my eye hurt a little.",
+        },
+      },
+    ],
+  },
+  "grammar-n5-ageru-morau-kureru": {
+    formation: {
+      id: "A は B に N を あげます (saya/A memberi B) ｜ A は B に/から N を もらいます (saya/A menerima dari B) ｜ B は 私(の家族) に N を くれます (orang luar memberi ke saya/keluarga saya)",
+      en: "A は B に N を あげます (give outward) | A は B に/から N を もらいます (receive from) | B は 私に N を くれます (give inward to me/in-group)",
+    },
+    commonMistakes: [
+      {
+        wrong: "友達は私に花をあげました。",
+        right: "友達は私に花をくれました。",
+        explanation: {
+          id: "Jangan pakai あげる bila penerimanya adalah 私 atau keluarga sendiri (uchi). Gunakan くれる untuk pemberian yang mengarah ke pembicara.",
+          en: "Never use あげる when the recipient is 私 (or your in-group). Use くれる for inward giving.",
+        },
+      },
+      {
+        wrong: "ケンジさんのお母さんではなく、私のお母さんに手紙をもらいました。（saat bicara ke teman Jepang）",
+        right: "母に手紙をもらいました。",
+        explanation: {
+          id: "Untuk keluarga sendiri saat bercerita kepada orang luar, gunakan bentuk uchi: 父・母・兄・姉・弟・妹. Untuk keluarga lawan bicara, gunakan お父さん・お母さん・お兄さん・お姉さん.",
+          en: "Use plain uchi terms (父・母・兄・姉・弟・妹) for your own family when talking to outsiders, and polite soto terms for the listener's family.",
+        },
+      },
+    ],
+    confusedWithIds: ["grammar-n5-ga-itai", "grammar-n5-wo-kudasai"],
+    relatedIds: ["grammar-n5-te-kudasai-direction"],
+    examples: [
+      {
+        segments: [
+          s("私", "Watashi", "わたし"),
+          s("は", "wa"),
+          s("妹", "imouto", "いもうと"),
+          s("に", "ni"),
+          s("花", "hana", "はな"),
+          s("を", "o"),
+          s("あげました。", "agemashita."),
+        ],
+        translation: {
+          id: "Saya memberi adik perempuan saya bunga.",
+          en: "I gave flowers to my younger sister.",
+        },
+      },
+      {
+        segments: [
+          s("私", "Watashi", "わたし"),
+          s("は", "wa"),
+          s("兄", "ani", "あに"),
+          s("から", "kara"),
+          s("手紙", "tegami", "てがみ"),
+          s("を", "o"),
+          s("もらいました。", "moraimashita."),
+        ],
+        translation: {
+          id: "Saya menerima surat dari kakak laki-laki saya.",
+          en: "I received a letter from my older brother.",
+        },
+      },
+      {
+        segments: [
+          s("ケンジさん", "Kenji-san"),
+          s("の", "no"),
+          s("お母さん", "okaasan", "おかあさん"),
+          s("は", "wa"),
+          s("私", "watashi", "わたし"),
+          s("に", "ni"),
+          s("薬", "kusuri", "くすり"),
+          s("を", "o"),
+          s("くれました。", "kuremashita."),
+        ],
+        translation: {
+          id: "Ibu Kenji memberi saya obat.",
+          en: "Kenji's mother gave me medicine.",
+        },
+      },
+    ],
+  },
 };

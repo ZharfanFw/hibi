@@ -134,4 +134,88 @@ export const DOKKAI_N5_S4: readonly DokkaiEntry[] = [
       },
     ],
   },
+  {
+    id: "dokkai-n5-s4-u04-rules-sign",
+    title: {
+      id: "Papan Aturan Ruang Pameran & Chat Izin",
+      en: "Exhibition Hall Rules Sign & Permission Chat",
+    },
+    jlptLevel: "N5",
+    tier: "free",
+    sourceType: "original",
+    segments: [
+      s("ここ", "Koko"), s("は", "wa"), s("工場", "koujou", "こうじょう"), s("の", "no"), s("中", "naka", "なか"), s("です。", "desu."),
+      s("危険", "Kiken", "きけん"), s("ですから、", "desu kara,"), s("線", "sen", "せん"), s("の", "no"), s("中", "naka", "なか"), s("に", "ni"), s("入って", "haitte", "はいって"), s("はいけません。", "wa ikemasen."),
+      s("また", "Mata"), s("、写真", "shashin", "しゃしん"), s("を", "o"), s("撮って", "totte", "とって"), s("はいけません。", "wa ikemasen."),
+      s("電話", "Denwa", "でんわ"), s("は", "wa"), s("ここ", "koko"), s("で", "de"), s("使わないで", "tsukawanaide", "つかわないで"), s("ください。", "kudasai."),
+      s("外", "Soto", "そと"), s("の", "no"), s("食堂", "shokudou", "しょくどう"), s("の", "no"), s("前", "mae", "まえ"), s("で", "de"), s("使って", "tsukatte", "つかって"), s("もいいです。", "mo ii desu."),
+    ],
+    translation: {
+      id: "Di sini adalah bagian dalam pabrik. Karena berbahaya, dilarang masuk melewati garis. Selain itu, dilarang mengambil foto. Tolong jangan menggunakan telepon di sini. Anda boleh menggunakannya di depan kantin di luar.",
+      en: "This is inside the factory. Because it is dangerous, you must not step inside the line. Also, you must not take photos. Please do not use your phone here. You may use it outside in front of the cafeteria.",
+    },
+    questions: [
+      {
+        id: "dokkai-n5-s4-u04-q1",
+        type: "reading",
+        prompt: {
+          id: "Di mana pengunjung boleh menggunakan telepon?",
+          en: "Where are visitors allowed to use their phones?",
+        },
+        options: [
+          { id: "a", label: { id: "Di dalam garis pabrik", en: "Inside the factory line" } },
+          { id: "b", label: { id: "Di depan kantin di luar", en: "Outside in front of the cafeteria" } },
+          { id: "c", label: { id: "Di dekat mesin", en: "Near the machines" } },
+          { id: "d", label: { id: "Tidak boleh di mana pun", en: "Nowhere at all" } },
+        ],
+        answerOptionId: "b",
+        explanation: {
+          id: "Rambu menyatakan 「外の食堂の前で使ってもいいです」 (boleh digunakan di depan kantin di luar).",
+          en: "The sign states 「外の食堂の前で使ってもいいです」 (outside in front of the cafeteria).",
+        },
+      },
+    ],
+  },
+  {
+    id: "dokkai-n5-s4-u05-family-update",
+    title: {
+      id: "Kabar Singkat Keluarga & Kesehatan dari Raka",
+      en: "Short Family & Health Update from Raka",
+    },
+    jlptLevel: "N5",
+    tier: "free",
+    sourceType: "original",
+    segments: [
+      s("ケンジ", "Kenji"), s("さん", "san"), s("へ", "e"),
+      s("、昨日", "Kinou", "きのう"), s("から", "kara"), s("妹", "imouto", "いもうと"), s("が", "ga"), s("風邪", "kaze", "かぜ"), s("を", "o"), s("引いて", "hiite", "ひいて"), s("います。", "imasu."),
+      s("熱", "Netsu", "ねつ"), s("が", "ga"), s("あって", "atte"), s("、頭", "atama", "あたま"), s("が", "ga"), s("痛い", "itai", "いたい"), s("と", "to"), s("言いました。", "iimashita.", "いいました"),
+      s("今朝", "Kesa", "けさ"), s("、母", "haha", "はは"), s("と", "to"), s("病院", "byouin", "びょういん"), s("へ", "e"), s("行って", "itte", "いって"), s("、医者", "isha", "いしゃ"), s("に", "ni"), s("薬", "kusuri", "くすり"), s("を", "o"), s("もらいました。", "moraimashita."),
+      s("ケンジ", "Kenji"), s("さん", "san"), s("の", "no"), s("お母さん", "okaasan", "おかあさん"), s("は", "wa"), s("お元気", "ogenki", "おげんき"), s("ですか。", "desu ka."),
+    ],
+    translation: {
+      id: "Untuk Kenji, sejak kemarin adik perempuan saya terkena flu. Dia bilang demam dan kepalanya sakit. Tadi pagi dia pergi ke rumah sakit bersama ibu saya dan menerima obat dari dokter. Apakah ibu Kenji sehat?",
+      en: "To Kenji, my younger sister has had a cold since yesterday. She said she has a fever and a headache. This morning she went to the hospital with my mother and got medicine from the doctor. Is your mother doing well?",
+    },
+    questions: [
+      {
+        id: "dokkai-n5-s4-u05-q1",
+        type: "reading",
+        prompt: {
+          id: "Mengapa Raka memakai 「母」 untuk ibunya sendiri tetapi 「お母さん」 untuk ibu Kenji?",
+          en: "Why does Raka use 「母」 for his own mother but 「お母さん」 for Kenji's mother?",
+        },
+        options: [
+          { id: "a", label: { id: "Karena 「母」 hanya dipakai di akhir kalimat", en: "Because 「母」 is only used at the end of sentences" } },
+          { id: "b", label: { id: "Aturan uchi/soto: menyebut keluarga sendiri memakai 母, keluarga orang lain memakai お母さん", en: "Uchi/soto rule: plain 母 for one's own mother, polite お母さん for someone else's" } },
+          { id: "c", label: { id: "Karena ibu Raka lebih muda", en: "Because Raka's mother is younger" } },
+          { id: "d", label: { id: "Tidak ada perbedaan arti maupun kesopanan", en: "There is no difference" } },
+        ],
+        answerOptionId: "b",
+        explanation: {
+          id: "Dalam bahasa Jepang (uchi/soto), gunakan 父・母・兄・姉 untuk keluarga sendiri saat berbicara kepada orang luar, dan お父さん・お母さん・お兄さん・お姉さん untuk keluarga lawan bicara.",
+          en: "In Japanese uchi/soto politeness, use plain forms for your own family to outsiders and polite forms for someone else's family.",
+        },
+      },
+    ],
+  },
 ];
