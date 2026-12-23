@@ -101,4 +101,28 @@ export const N5_STAGES: readonly LearningStage[] = [
     ],
     reviewUnitId: "n5-s3-r01-description-check",
   },
+  {
+    id: "n5-s4",
+    track: "jlpt-n5",
+    level: "N5",
+    order: 4,
+    title: {
+      id: "Keluarga, Tubuh & Sambungan 〜て",
+      en: "Family, Body & Te-Form Connections",
+    },
+    description: {
+      id: "Kuasai konjugasi 〜て (Grup 1/2/3, 行く → 行って), petunjuk arah kota, serta perbedaan 〜ています (progres vs status) dan 知っています/知りません vs 分かります. Review Unit ditutup pada Stage 4B.",
+      en: "Master 〜て conjugation (Groups 1/2/3, 行く → 行って), town directions, and 〜ています (progressive vs state) plus 知っています/知りません vs 分かります.",
+    },
+    defaultRomaji: false,
+    defaultFuriganaMode: "all",
+    optionalSkip: false,
+    unitIds: [
+      "n5-s4-u01-te-form-engine",
+      "n5-s4-u02-directions-town",
+      "n5-s4-u03-ongoing-and-states",
+    ],
+    // Ticket 07 updates this to n5-s4-r01-te-form-check when Stage 4B closes.
+    reviewUnitId: "n5-s4-u03-ongoing-and-states",
+  },
 ];
