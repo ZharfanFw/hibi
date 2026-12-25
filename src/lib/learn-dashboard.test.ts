@@ -4,6 +4,7 @@ import { createDefaultSnapshot, type ProgressSnapshot } from "@/lib/storage";
 import { N5_STAGES } from "@/data/stages-n5";
 import { N5_UNITS } from "@/data/units-n5";
 import {
+  buildUnitMap,
   computeKanaStageSummary,
   computeRecommendedAction,
   computeStageProgressSummaries,
@@ -13,6 +14,7 @@ import {
   isNewLearner,
   resolveActiveStage,
   resolveActiveTrackScope,
+  resolveOptionalSkipStages,
   resolveUnitPrerequisites,
 } from "./learn-dashboard";
 
@@ -556,5 +558,36 @@ describe("learn-dashboard", () => {
     });
     expect(fallbackAction.kind).toBe("kana");
     expect(fallbackAction.href).toBe("/id/kana");
+  });
+
+  it("builds a unit lookup map keyed by unit id", () => {
+    const unitMap = buildUnitMap(N5_UNITS);
+    expect(unitMap.size).toBe(N5_UNITS.length);
+    expect(unitMap.get(N5_UNITS[0].id)).toBe(N5_UNITS[0]);
+    expect(unitMap.get("missing-unit")).toBeUndefined();
+    expect(buildUnitMap([]).size).toBe(0);
+  });
+
+  it("resolves the optional-skip stage and immediately following stage regardless of input order", () => {
+    const resolved = resolveOptionalSkipStages([...N5_STAGES].reverse());
+    expect(resolved.optionalSkipStage?.id).toBe(N5_STAGES[0].id);
+    expect(resolved.stageAfterSkip?.id).toBe(N5_STAGES[1].id);
+
+    const noSkipStages = N5_STAGES.filter((stage) => !stage.optionalSkip);
+    expect(resolveOptionalSkipStages(noSkipStages)).toEqual({
+      optionalSkipStage: null,
+      stageAfterSkip: null,
+    });
+
+    const onlySkipStage = [N5_STAGES[0]];
+    expect(resolveOptionalSkipStages(onlySkipStage)).toEqual({
+      optionalSkipStage: N5_STAGES[0],
+      stageAfterSkip: null,
+    });
+
+    expect(resolveOptionalSkipStages([])).toEqual({
+      optionalSkipStage: null,
+      stageAfterSkip: null,
+    });
   });
 });

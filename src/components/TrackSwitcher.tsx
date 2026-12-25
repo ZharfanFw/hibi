@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { TRACK_DESCRIPTOR_LIST, getTrackRoute } from "@/lib/content/routes";
 import type { Locale } from "@/lib/i18n";
-import { getMessages } from "@/lib/messages";
+import { getMessages, getTrackCopy } from "@/lib/messages";
 import type { ActiveTrack } from "@/lib/storage";
-import { useAppPreferences } from "./AppPreferencesProvider";
+import { useActiveTrack } from "./AppPreferencesProvider";
 
 interface TrackSwitcherProps {
   locale: Locale;
@@ -13,14 +14,6 @@ interface TrackSwitcherProps {
   onSelectTrack?: (track: ActiveTrack) => void;
 }
 
-const TRACK_OPTIONS: readonly {
-  id: ActiveTrack;
-  segment: "n5" | "n4";
-}[] = [
-  { id: "jlpt-n5", segment: "n5" },
-  { id: "jlpt-n4", segment: "n4" },
-];
-
 export function TrackSwitcher({
   locale,
   currentTrack,
@@ -28,7 +21,7 @@ export function TrackSwitcher({
   onSelectTrack,
 }: TrackSwitcherProps) {
   const messages = getMessages(locale);
-  const { setActiveTrack } = useAppPreferences();
+  const { setActiveTrack } = useActiveTrack();
 
   function handleSelect(track: ActiveTrack) {
     setActiveTrack(track);
@@ -41,12 +34,9 @@ export function TrackSwitcher({
       aria-label={messages.track.switcherLabel}
       className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-border bg-surface p-1"
     >
-      {TRACK_OPTIONS.map((option) => {
-        const isActive = currentTrack === option.id;
-        const label =
-          option.id === "jlpt-n4"
-            ? messages.track.n4Label
-            : messages.track.n5Label;
+      {TRACK_DESCRIPTOR_LIST.map((descriptor) => {
+        const isActive = currentTrack === descriptor.track;
+        const label = getTrackCopy(descriptor.track, messages).label;
         const baseClass =
           "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:text-sm lg:min-h-9";
         const stateClass = isActive
@@ -56,10 +46,10 @@ export function TrackSwitcher({
         if (mode === "link") {
           return (
             <Link
-              key={option.id}
-              href={`/${locale}/${option.segment}`}
+              key={descriptor.track}
+              href={getTrackRoute(descriptor.track, locale)}
               aria-current={isActive ? "page" : undefined}
-              onClick={() => handleSelect(option.id)}
+              onClick={() => handleSelect(descriptor.track)}
               className={`${baseClass} ${stateClass}`}
             >
               {label}
@@ -69,10 +59,10 @@ export function TrackSwitcher({
 
         return (
           <button
-            key={option.id}
+            key={descriptor.track}
             type="button"
             aria-pressed={isActive}
-            onClick={() => handleSelect(option.id)}
+            onClick={() => handleSelect(descriptor.track)}
             className={`${baseClass} ${stateClass}`}
           >
             {label}

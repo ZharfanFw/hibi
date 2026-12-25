@@ -14,14 +14,20 @@ import {
 import type { LearningStage, LearningUnit } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 import {
+  buildUnitMap,
   computeRecommendedAction,
   computeStageProgressSummaries,
   isNewLearner,
   resolveActiveStage,
   resolveActiveTrackScope,
+  resolveOptionalSkipStages,
 } from "@/lib/learn-dashboard";
-import { getTrackRoute } from "@/lib/content/routes";
-import { getMessages } from "@/lib/messages";
+import {
+  TRACK_DESCRIPTORS,
+  getTrackRoute,
+  getUnitTrack,
+} from "@/lib/content/routes";
+import { getMessages, getTrackCopy } from "@/lib/messages";
 import { getLocalTimezone } from "@/lib/streak";
 import { recommendNextUnit } from "@/lib/unit-progress";
 import { getActiveWrongAnswers } from "@/lib/wrong-answer-bank";
@@ -74,10 +80,7 @@ export function LearnDashboard({
   const scopedUnits = trackScope.units;
   const effectiveTrack = trackScope.effectiveTrack;
   const effectiveTrackRoute = getTrackRoute(effectiveTrack, locale);
-  const effectiveCurriculumCta =
-    effectiveTrack === "jlpt-n4"
-      ? t.openCurriculumN4Cta
-      : t.openCurriculumCta;
+  const effectiveTrackCopy = getTrackCopy(effectiveTrack, messages);
 
   const stageSummaries = useMemo(
     () =>
@@ -132,11 +135,7 @@ export function LearnDashboard({
     [snapshot, scopedUnits, scopedStages, effectiveTrack, now, locale],
   );
 
-  const unitById = useMemo(() => {
-    const map = new Map<string, LearningUnit>();
-    for (const unit of scopedUnits) map.set(unit.id, unit);
-    return map;
-  }, [scopedUnits]);
+  const unitById = useMemo(() => buildUnitMap(scopedUnits), [scopedUnits]);
 
   const stageByUnitId = useMemo(() => {
     const map = new Map<string, LearningStage>();
@@ -148,13 +147,10 @@ export function LearnDashboard({
     return map;
   }, [stageSummaries]);
 
-  const optionalSkipStage =
-    stageSummaries.find((item) => item.stage.optionalSkip)?.stage ?? null;
-  const stageAfterSkip = optionalSkipStage
-    ? (stageSummaries.find(
-        (item) => item.stage.order > optionalSkipStage.order,
-      )?.stage ?? null)
-    : null;
+  const { optionalSkipStage, stageAfterSkip } = useMemo(
+    () => resolveOptionalSkipStages(scopedStages),
+    [scopedStages],
+  );
   const skipSourceFirstUnit =
     (optionalSkipStage?.unitIds[0]
       ? unitById.get(optionalSkipStage.unitIds[0])
@@ -225,13 +221,15 @@ export function LearnDashboard({
     ? stageByUnitId.get(recommendation.unit.id)
     : undefined;
   const recommendedUnitLabel = recommendation.unit
-    ? recommendation.unit.unitKind === "review"
-      ? recommendation.unit.level === "N4"
-        ? `N4 · ${recommendedUnitStage ? `Stage ${recommendedUnitStage.order} · ` : ""}${t.reviewUnitLabel}`
-        : t.reviewUnitLabel
-      : recommendation.unit.level === "N4"
-        ? `N4 · ${recommendedUnitStage ? `Stage ${recommendedUnitStage.order} · ` : ""}${messages.unit.orderLabel} ${recommendation.unit.order}`
-        : `${messages.unit.orderLabel} ${String(recommendation.unit.order).padStart(2, "0")}`
+    ? TRACK_DESCRIPTORS[getUnitTrack(recommendation.unit)].formatUnitLabel(
+        recommendation.unit,
+        {
+          stageOrder: recommendedUnitStage?.order,
+          includeStage: true,
+          orderLabel: messages.unit.orderLabel,
+          reviewLabel: t.reviewUnitLabel,
+        },
+      )
     : null;
 
   return (
@@ -270,7 +268,7 @@ export function LearnDashboard({
           >
             <span>{messages.track.n4FallbackNotice}</span>
             <Link
-              href={`/${locale}/n4`}
+              href={getTrackRoute(trackScope.requestedTrack, locale)}
               className="inline-flex min-h-11 items-center gap-1 font-semibold text-accent hover:underline sm:min-h-0"
             >
               <span>{messages.track.n4FallbackLink}</span>
@@ -290,11 +288,7 @@ export function LearnDashboard({
               {isEmpty
                 ? t.continueLabel
                 : recommendation.kind === "unit" && recommendedUnitLabel
-                  ? `${t.continueLabel}${
-                      recommendedUnitStage && recommendation.unit?.level !== "N4"
-                        ? ` · Stage ${recommendedUnitStage.order}`
-                        : ""
-                    } · ${recommendedUnitLabel}`
+                  ? `${t.continueLabel} · ${recommendedUnitLabel}`
                   : t.continueLabel}
             </p>
 
@@ -334,9 +328,7 @@ export function LearnDashboard({
             ) : (
               <>
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  {effectiveTrack === "jlpt-n4"
-                    ? t.examsNextN4Title
-                    : t.examsNextTitle}
+                  {effectiveTrackCopy.allUnitsCompletedTitle}
                 </h2>
                 <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
                   {t.examsNextBody}
@@ -465,7 +457,7 @@ export function LearnDashboard({
               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>{effectiveCurriculumCta}</span>
+              <span>{effectiveTrackCopy.openCurriculumCta}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -503,12 +495,18 @@ export function LearnDashboard({
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {activeStageSummary.items.map((item) => {
               const { unit } = item;
-              const isReview = unit.unitKind === "review";
               const isInProgress =
                 !item.isCompleted &&
                 (item.completedItems > 0 || item.miniCheckAttempts > 0);
               const isNextUp =
                 !item.isCompleted && nextUnit?.id === unit.id;
+              const unitLabel = TRACK_DESCRIPTORS[
+                getUnitTrack(unit)
+              ].formatUnitLabel(unit, {
+                stageOrder: activeStageSummary.stage.order,
+                orderLabel: messages.unit.orderLabel,
+                reviewLabel: t.reviewUnitLabel,
+              });
 
               return (
                 <article
@@ -520,13 +518,7 @@ export function LearnDashboard({
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-accent">
-                        {isReview
-                          ? unit.level === "N4"
-                            ? `N4 · Stage ${activeStageSummary.stage.order} · ${t.reviewUnitLabel}`
-                            : t.reviewUnitLabel
-                          : unit.level === "N4"
-                            ? `N4 · Stage ${activeStageSummary.stage.order} · ${messages.unit.orderLabel} ${unit.order}`
-                            : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
+                        {unitLabel}
                       </span>
                       {item.isCompleted ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-success">

@@ -14,7 +14,7 @@ import {
   shouldShowSegmentFurigana,
   splitTrailingPunctuation,
 } from "@/lib/scaffolding";
-import { useAppPreferences } from "./AppPreferencesProvider";
+import { useReadingPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 
 interface AnnotatedTextProps {
@@ -175,7 +175,7 @@ export function AnnotatedText({
   showFurigana: showFuriganaOverride,
   showRomaji: showRomajiOverride,
 }: AnnotatedTextProps) {
-  const { preferences } = useAppPreferences();
+  const preferences = useReadingPreferences();
   const baseId = useId();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const triggerRefs = useRef<Map<number, HTMLButtonElement>>(new Map());

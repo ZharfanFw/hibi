@@ -11,16 +11,23 @@ import {
   ClipboardCheck,
   RotateCcw,
 } from "lucide-react";
+import {
+  TRACK_DESCRIPTORS,
+  getTrackRoute,
+  getUnitTrack,
+} from "@/lib/content/routes";
 import type { LearningStage, LearningUnit } from "@/lib/content/schema";
 import { resolveBilingual, type Locale } from "@/lib/i18n";
 import {
+  buildUnitMap,
   computeStageProgressSummaries,
   filterStagesByTrack,
   filterUnitsByTrack,
   resolveActiveStage,
+  resolveOptionalSkipStages,
   resolveUnitPrerequisites,
 } from "@/lib/learn-dashboard";
-import { getMessages } from "@/lib/messages";
+import { getMessages, getTrackCopy } from "@/lib/messages";
 import type { ActiveTrack } from "@/lib/storage";
 import { recommendNextUnit } from "@/lib/unit-progress";
 import { useAppPreferences } from "./AppPreferencesProvider";
@@ -41,6 +48,7 @@ export function CurriculumAccordion({
 }: CurriculumAccordionProps) {
   const messages = getMessages(locale);
   const t = messages.n5;
+  const trackCopy = getTrackCopy(track, messages);
   const { status, snapshot, retryLoad } = useAppPreferences();
 
   const trackStages = useMemo(
@@ -88,21 +96,12 @@ export function CurriculumAccordion({
     [status, trackUnits, snapshot.unitProgress],
   );
 
-  const unitById = useMemo(() => {
-    const map = new Map<string, LearningUnit>();
-    for (const unit of trackUnits) {
-      map.set(unit.id, unit);
-    }
-    return map;
-  }, [trackUnits]);
+  const unitById = useMemo(() => buildUnitMap(trackUnits), [trackUnits]);
 
-  const optionalSkipStage =
-    stageSummaries.find((item) => item.stage.optionalSkip)?.stage ?? null;
-  const stageAfterSkip = optionalSkipStage
-    ? (stageSummaries.find(
-        (item) => item.stage.order > optionalSkipStage.order,
-      )?.stage ?? null)
-    : null;
+  const { stageAfterSkip } = useMemo(
+    () => resolveOptionalSkipStages(trackStages),
+    [trackStages],
+  );
 
   const effectiveExpandedIds = useMemo(() => {
     if (expandedStageIds !== null) return expandedStageIds;
@@ -210,23 +209,7 @@ export function CurriculumAccordion({
   }
 
   if (stageSummaries.length === 0) {
-    const isN4Empty = track === "jlpt-n4";
-    const fallbackHref = isN4Empty ? `/${locale}/n5` : `/${locale}/n4`;
-    const emptyTitle = isN4Empty
-      ? messages.track.n4EmptyTitle
-      : locale === "id"
-        ? "Belum ada stage JLPT N5 yang dipublikasikan."
-        : "No JLPT N5 stages published yet.";
-    const emptyBody = isN4Empty
-      ? messages.track.n4EmptyBody
-      : locale === "id"
-        ? "Silakan kembali ke beranda belajar atau jelajahi kurikulum lain."
-        : "Return to learning home or explore the other curriculum.";
-    const emptyCta = isN4Empty
-      ? messages.track.n4EmptyCtaN5
-      : locale === "id"
-        ? "Buka Kurikulum N4"
-        : "Open N4 Curriculum";
+    const fallbackHref = getTrackRoute(trackCopy.emptyFallbackTrack, locale);
     return (
       <section className="rounded-xl border border-dashed border-border-strong bg-surface p-6 sm:p-8">
         <div className="max-w-xl space-y-3">
@@ -234,24 +217,24 @@ export function CurriculumAccordion({
             <BookOpen className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 className="text-xl font-bold tracking-tight text-ink">
-            {emptyTitle}
+            {trackCopy.emptyTitle}
           </h2>
           <p className="text-sm leading-relaxed text-ink-secondary">
-            {emptyBody}
+            {trackCopy.emptyBody}
           </p>
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             <Link
               href={fallbackHref}
               className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             >
-              {emptyCta}
+              {trackCopy.emptyFallbackCta}
               <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
             </Link>
             <Link
               href={`/${locale}/learn`}
               className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             >
-              {messages.track.n4EmptyCtaHome}
+              {trackCopy.emptyCtaHome}
             </Link>
           </div>
         </div>
@@ -410,7 +393,7 @@ export function CurriculumAccordion({
                             <span className="tabular-nums font-semibold text-ink">
                               {summary.totalUnits}
                             </span>{" "}
-                            {t.unitsCountLabel} · {t.errorProgressPaused}
+                            {trackCopy.unitsCountLabel} · {t.errorProgressPaused}
                           </span>
                         )}
                       </div>
@@ -458,7 +441,13 @@ export function CurriculumAccordion({
                   {summary.items.map((item) => {
                     const { unit } = item;
                     const isReview = unit.unitKind === "review";
-                    const isN4Unit = unit.level === "N4";
+                    const unitLabel = TRACK_DESCRIPTORS[
+                      getUnitTrack(unit)
+                    ].formatUnitLabel(unit, {
+                      stageOrder: stage.order,
+                      orderLabel: messages.unit.orderLabel,
+                      reviewLabel: t.reviewUnitLabel,
+                    });
                     const isInProgress =
                       status === "ready" &&
                       !item.isCompleted &&
@@ -493,15 +482,11 @@ export function CurriculumAccordion({
                                   className="h-3.5 w-3.5 shrink-0"
                                   aria-hidden="true"
                                 />
-                                {isN4Unit
-                                  ? `N4 · Stage ${stage.order} · ${t.reviewUnitLabel}`
-                                  : t.reviewUnitLabel}
+                                {unitLabel}
                               </span>
                             ) : (
                               <span className="tabular-nums font-semibold text-accent">
-                                {isN4Unit
-                                  ? `N4 · Stage ${stage.order} · ${messages.unit.orderLabel} ${unit.order}`
-                                  : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
+                                {unitLabel}
                               </span>
                             )}
 

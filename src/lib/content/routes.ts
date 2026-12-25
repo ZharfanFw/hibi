@@ -88,12 +88,80 @@ export function findUnitBySlug(
   return bundle.units.find((unit) => unit.slug === slug);
 }
 
+export interface FormatUnitLabelOptions {
+  stageOrder?: number;
+  includeStage?: boolean;
+  orderLabel?: string;
+  reviewLabel?: string;
+}
+
+export interface TrackDescriptor {
+  readonly track: ActiveTrack;
+  readonly level: "N5" | "N4";
+  readonly segment: "n5" | "n4";
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly formatUnitLabel: (
+    unit: Pick<LearningUnit, "order" | "unitKind">,
+    options?: FormatUnitLabelOptions,
+  ) => string;
+}
+
+export const TRACK_DESCRIPTORS: Readonly<Record<ActiveTrack, TrackDescriptor>> = {
+  "jlpt-n5": {
+    track: "jlpt-n5",
+    level: "N5",
+    segment: "n5",
+    label: "JLPT N5",
+    shortLabel: "N5",
+    formatUnitLabel: (unit, options) => {
+      const orderLabel = options?.orderLabel ?? "Unit";
+      const reviewLabel = options?.reviewLabel ?? "Review Unit";
+      const unitTag =
+        unit.unitKind === "review"
+          ? reviewLabel
+          : `${orderLabel} ${String(unit.order).padStart(2, "0")}`;
+      if (options?.includeStage && options.stageOrder !== undefined) {
+        return `Stage ${options.stageOrder} · ${unitTag}`;
+      }
+      return unitTag;
+    },
+  },
+  "jlpt-n4": {
+    track: "jlpt-n4",
+    level: "N4",
+    segment: "n4",
+    label: "JLPT N4",
+    shortLabel: "N4",
+    formatUnitLabel: (unit, options) => {
+      const orderLabel = options?.orderLabel ?? "Unit";
+      const reviewLabel = options?.reviewLabel ?? "Review Unit";
+      const unitTag =
+        unit.unitKind === "review"
+          ? reviewLabel
+          : `${orderLabel} ${unit.order}`;
+      const stagePart =
+        options?.stageOrder !== undefined ? `Stage ${options.stageOrder} · ` : "";
+      return `N4 · ${stagePart}${unitTag}`;
+    },
+  },
+};
+
+export const TRACK_DESCRIPTOR_LIST: readonly TrackDescriptor[] = [
+  TRACK_DESCRIPTORS["jlpt-n5"],
+  TRACK_DESCRIPTORS["jlpt-n4"],
+];
+
+const TRACK_BY_LEVEL = new Map<string, ActiveTrack>(
+  TRACK_DESCRIPTOR_LIST.map((descriptor) => [descriptor.level, descriptor.track]),
+);
+
 export function getTrackLevel(track: ActiveTrack): "N5" | "N4" {
-  return track === "jlpt-n4" ? "N4" : "N5";
+  return TRACK_DESCRIPTORS[track].level;
 }
 
 export function getUnitTrack(unit: Pick<LearningUnit, "level">): ActiveTrack {
-  return unit.level === "N4" ? "jlpt-n4" : "jlpt-n5";
+  return TRACK_BY_LEVEL.get(unit.level) ?? "jlpt-n5";
 }
 
 export function getTrackRoute(
@@ -101,7 +169,7 @@ export function getTrackRoute(
   locale: Locale,
   stageOrder?: number,
 ): string {
-  const segment = track === "jlpt-n4" ? "n4" : "n5";
+  const { segment } = TRACK_DESCRIPTORS[track];
   const hash = stageOrder !== undefined ? `#stage-${stageOrder}` : "";
   return `/${locale}/${segment}${hash}`;
 }

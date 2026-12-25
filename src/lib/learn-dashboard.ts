@@ -160,15 +160,39 @@ export function computeUnitsStageSummary(
   };
 }
 
+export function buildUnitMap(
+  units: readonly LearningUnit[],
+): ReadonlyMap<string, LearningUnit> {
+  const map = new Map<string, LearningUnit>();
+  for (const unit of units) {
+    map.set(unit.id, unit);
+  }
+  return map;
+}
+
+export interface OptionalSkipStages {
+  optionalSkipStage: LearningStage | null;
+  stageAfterSkip: LearningStage | null;
+}
+
+export function resolveOptionalSkipStages(
+  stages: readonly LearningStage[],
+): OptionalSkipStages {
+  const sorted = [...stages].sort((a, b) => a.order - b.order);
+  const optionalSkipStage =
+    sorted.find((stage) => stage.optionalSkip) ?? null;
+  const stageAfterSkip = optionalSkipStage
+    ? (sorted.find((stage) => stage.order > optionalSkipStage.order) ?? null)
+    : null;
+  return { optionalSkipStage, stageAfterSkip };
+}
+
 export function computeStageProgressSummaries(
   stages: readonly LearningStage[],
   units: readonly LearningUnit[],
   unitProgress: Readonly<Record<string, UnitProgressEntry>>,
 ): StageProgressSummary[] {
-  const unitById = new Map<string, LearningUnit>();
-  for (const unit of units) {
-    unitById.set(unit.id, unit);
-  }
+  const unitById = buildUnitMap(units);
 
   return [...stages]
     .sort((a, b) => a.order - b.order)

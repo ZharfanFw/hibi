@@ -6,20 +6,23 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
-import {
-  mergeProgressSnapshots,
-  type ImportMode,
-} from "@/lib/backup";
+import { mergeProgressSnapshots, type ImportMode } from "@/lib/backup";
+import type { LearningUnit } from "@/lib/content/schema";
 import { applyExamAttempt } from "@/lib/exam-engine";
+import type { Locale } from "@/lib/i18n";
+import { markOnboardingStarted as applyMarkOnboardingStarted } from "@/lib/landing";
 import {
-  removeWrongAnswer as removeWrongAnswerEntry,
-  resolveWrongAnswer as resolveWrongAnswerEntry,
-  restoreWrongAnswer as restoreWrongAnswerEntry,
-} from "@/lib/wrong-answer-bank";
+  createBrowserRuntimeAdapters,
+  createPreferencesRuntime,
+  type AuthState,
+  type PreferencesRuntimeAdapters,
+  type PreferencesRuntimeState,
+  type ProviderStatus,
+  type SyncState,
+} from "@/lib/preferences-runtime";
 import {
   applyLearningStatus,
   applySrsReview,
@@ -28,19 +31,8 @@ import {
   type SrsRating,
   type SrsUndoEntry,
 } from "@/lib/srs";
-import { applyMeaningfulActivity, getLocalTimezone } from "@/lib/streak";
-import { markOnboardingStarted as applyMarkOnboardingStarted } from "@/lib/landing";
-import type { LearningUnit } from "@/lib/content/schema";
-import {
-  applyUnitItemCompletion,
-  applyUnitItemsCompletion,
-  applyUnitMiniCheckSubmission,
-  type MiniCheckResult,
-} from "@/lib/unit-progress";
 import {
   applyWrongAnswer,
-  createBrowserStorageRepository,
-  createDefaultSnapshot,
   resolveActiveTrack,
   type ActiveTrack,
   type DailyGoalOption,
@@ -53,27 +45,44 @@ import {
   type WrongAnswerEntry,
   type WrongAnswerSource,
 } from "@/lib/storage";
-import type { Locale } from "@/lib/i18n";
 import {
-  createApiCloudAdapter,
-  createSyncCoordinator,
-  type SyncCoordinator,
-  type SyncStatus,
-} from "@/lib/supabase/sync-engine";
-import type { AuthUserInfo } from "@/lib/supabase/auth-cookies";
+  applyUnitItemCompletion,
+  applyUnitItemsCompletion,
+  applyUnitMiniCheckSubmission,
+  type MiniCheckResult,
+} from "@/lib/unit-progress";
+import {
+  removeWrongAnswer as removeWrongAnswerEntry,
+  resolveWrongAnswer as resolveWrongAnswerEntry,
+  restoreWrongAnswer as restoreWrongAnswerEntry,
+} from "@/lib/wrong-answer-bank";
 
-export type ProviderStatus = "loading" | "ready" | "error";
+export type { AuthState, ProviderStatus, SyncState };
 
-export interface AuthState {
-  configured: boolean;
-  status: "loading" | "guest" | "authenticated";
-  user: AuthUserInfo | null;
+export interface PreferencesSliceContextValue {
+  preferences: UserPreferences;
+  activeTrack: ActiveTrack;
+  theme: ThemePreference;
+  setPreferences: (
+    updater: (prev: UserPreferences) => Partial<UserPreferences>,
+  ) => boolean;
+  setActiveTrack: (track: ActiveTrack) => void;
+  setTheme: (theme: ThemePreference) => void;
+  toggleFurigana: () => void;
+  toggleRomaji: () => void;
+  cycleTheme: () => void;
 }
 
-export interface SyncState {
-  status: SyncStatus;
-  lastSyncedAt: string | null;
-  error: string | null;
+export interface ReadingPreferencesValue {
+  showFurigana: boolean;
+  showRomaji: boolean;
+  toggleFurigana: () => void;
+  toggleRomaji: () => void;
+}
+
+export interface ActiveTrackValue {
+  activeTrack: ActiveTrack;
+  setActiveTrack: (track: ActiveTrack) => void;
 }
 
 interface AppPreferencesContextValue {
@@ -123,6 +132,8 @@ interface AppPreferencesContextValue {
   resetLocalData: () => void;
 }
 
+const PreferencesSliceContext =
+  createContext<PreferencesSliceContextValue | null>(null);
 const AppPreferencesContext = createContext<AppPreferencesContextValue | null>(
   null,
 );
@@ -136,454 +147,230 @@ function applyThemeClass(theme: ThemePreference) {
   document.documentElement.classList.toggle("dark", shouldBeDark);
 }
 
-export function AppPreferencesProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<ProviderStatus>("loading");
-  const [snapshot, setSnapshot] = useState<ProgressSnapshot>(() =>
-    createDefaultSnapshot(),
+export function AppPreferencesProvider({
+  children,
+  runtimeAdapters,
+}: {
+  children: ReactNode;
+  runtimeAdapters?: PreferencesRuntimeAdapters;
+}) {
+  const [runtime] = useState(() =>
+    createPreferencesRuntime(runtimeAdapters ?? createBrowserRuntimeAdapters()),
   );
-  const [error, setError] = useState<StorageError | null>(null);
-  const [auth, setAuth] = useState<AuthState>({
-    configured: false,
-    status: "loading",
-    user: null,
-  });
-  const [sync, setSync] = useState<SyncState>({
-    status: "local-only",
-    lastSyncedAt: null,
-    error: null,
-  });
-  const snapshotRef = useRef<ProgressSnapshot>(snapshot);
-  const statusRef = useRef<ProviderStatus>("loading");
-  const coordinatorRef = useRef<SyncCoordinator | null>(null);
+  const [state, setState] = useState<PreferencesRuntimeState>(() =>
+    runtime.getState(),
+  );
+
+  const { status, snapshot, error, auth, sync } = state;
+  const preferences = snapshot.preferences;
+  const activeTrack = resolveActiveTrack(preferences.activeTrack);
+  const theme = preferences.theme;
 
   useEffect(() => {
-    snapshotRef.current = snapshot;
-  }, [snapshot]);
-
-  useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
-
-  const loadFromStorage = useCallback(() => {
-    const repo = createBrowserStorageRepository();
-    if (!repo) {
-      statusRef.current = "ready";
-      setStatus("ready");
-      return;
-    }
-
-    const result = repo.load();
-    if (result.ok) {
-      const localTimezone = getLocalTimezone();
-      const normalized =
-        result.data.streak.activeDates.length === 0 &&
-        result.data.streak.frozenDates.length === 0 &&
-        result.data.streak.lastFreezeReplenishedWeek === "" &&
-        result.data.streak.timezone !== localTimezone
-          ? {
-              ...result.data,
-              streak: {
-                ...result.data.streak,
-                timezone: localTimezone,
-              },
-            }
-          : result.data;
-      if (normalized !== result.data) {
-        repo.save(normalized);
-      }
-      snapshotRef.current = normalized;
-      statusRef.current = "ready";
-      setSnapshot(normalized);
-      setError(null);
-      setStatus("ready");
-      applyThemeClass(normalized.preferences.theme);
-      return;
-    }
-
-    statusRef.current = "error";
-    setError(result.error);
-    setStatus("error");
-    applyThemeClass("system");
-  }, []);
-
-  useEffect(() => {
-    loadFromStorage();
-  }, [loadFromStorage]);
-
-  const refreshAuthSession = useCallback(async () => {
-    if (typeof window === "undefined") return;
-    try {
-      const res = await fetch("/api/auth/session", {
-        method: "GET",
-        credentials: "same-origin",
-        cache: "no-store",
-      });
-      if (!res.ok) {
-        coordinatorRef.current?.dispose();
-        coordinatorRef.current = null;
-        setAuth({ configured: false, status: "guest", user: null });
-        setSync({ status: "local-only", lastSyncedAt: null, error: null });
-        return;
-      }
-
-      const data = (await res.json()) as {
-        configured?: boolean;
-        authenticated?: boolean;
-        user?: AuthUserInfo | null;
-      };
-
-      if (!data.configured) {
-        coordinatorRef.current?.dispose();
-        coordinatorRef.current = null;
-        setAuth({ configured: false, status: "guest", user: null });
-        setSync({ status: "local-only", lastSyncedAt: null, error: null });
-        return;
-      }
-
-      if (!data.authenticated || !data.user) {
-        coordinatorRef.current?.dispose();
-        coordinatorRef.current = null;
-        setAuth({ configured: true, status: "guest", user: null });
-        setSync({ status: "local-only", lastSyncedAt: null, error: null });
-        return;
-      }
-
-      setAuth({ configured: true, status: "authenticated", user: data.user });
-
-      coordinatorRef.current?.dispose();
-      const coordinator = createSyncCoordinator({
-        adapter: createApiCloudAdapter(),
-        debounceMs: 1200,
-        onStatusChange: (nextStatus, meta) => {
-          setSync({
-            status: nextStatus,
-            lastSyncedAt: meta.lastSyncedAt,
-            error: meta.error,
-          });
-        },
-      });
-      coordinatorRef.current = coordinator;
-
-      const merged = await coordinator.mergeOnLogin(snapshotRef.current);
-      if (merged.snapshot !== snapshotRef.current) {
-        const repo = createBrowserStorageRepository();
-        if (repo) {
-          const saved = repo.save(merged.snapshot);
-          if (saved.ok) {
-            snapshotRef.current = saved.data;
-            setSnapshot(saved.data);
-            applyThemeClass(saved.data.preferences.theme);
-          }
-        } else {
-          snapshotRef.current = merged.snapshot;
-          setSnapshot(merged.snapshot);
-          applyThemeClass(merged.snapshot.preferences.theme);
-        }
-      }
-    } catch {
-      coordinatorRef.current?.dispose();
-      coordinatorRef.current = null;
-      setAuth({ configured: false, status: "guest", user: null });
-      setSync({ status: "local-only", lastSyncedAt: null, error: null });
-    }
-  }, []);
+    const unsubscribe = runtime.subscribe(setState);
+    runtime.load();
+    return () => {
+      unsubscribe();
+      runtime.dispose();
+    };
+  }, [runtime]);
 
   useEffect(() => {
     if (status !== "ready") return;
-    void refreshAuthSession();
-  }, [status, refreshAuthSession]);
+    void runtime.refreshSession();
+  }, [runtime, status]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleOnline = () => {
-      if (coordinatorRef.current) {
-        void coordinatorRef.current.retry();
-      }
+      void runtime.retrySync();
     };
     window.addEventListener("online", handleOnline);
     return () => {
       window.removeEventListener("online", handleOnline);
     };
-  }, []);
+  }, [runtime]);
 
   useEffect(() => {
-    return () => {
-      coordinatorRef.current?.dispose();
-    };
-  }, []);
-
-  useEffect(() => {
+    if (status === "error") {
+      applyThemeClass("system");
+      return;
+    }
     if (status !== "ready") return;
-    applyThemeClass(snapshot.preferences.theme);
+    applyThemeClass(theme);
 
-    if (snapshot.preferences.theme !== "system") return;
+    if (theme !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const listener = () => applyThemeClass("system");
     media.addEventListener("change", listener);
     return () => media.removeEventListener("change", listener);
-  }, [snapshot.preferences.theme, status]);
+  }, [status, theme]);
 
-  const updatePreferences = useCallback(
-    (updater: (prev: UserPreferences) => Partial<UserPreferences>) => {
-      if (statusRef.current !== "ready") return;
-      const current = snapshotRef.current;
-      const next: ProgressSnapshot = {
-        ...current,
-        preferences: {
-          ...current.preferences,
-          ...updater(current.preferences),
-        },
-      };
-      snapshotRef.current = next;
-      setSnapshot(next);
-
-      const repo = createBrowserStorageRepository();
-      if (!repo) return;
-
-      const result = repo.save(next);
-      if (!result.ok) {
-        statusRef.current = "error";
-        setError(result.error);
-        setStatus("error");
-        return;
-      }
-      coordinatorRef.current?.schedulePush(result.data);
-    },
-    [],
+  const setPreferences = useCallback(
+    (updater: (prev: UserPreferences) => Partial<UserPreferences>): boolean =>
+      runtime.runReadyMutation((current) => {
+        const patch = updater(current.preferences);
+        const entries = Object.entries(patch) as [
+          keyof UserPreferences,
+          UserPreferences[keyof UserPreferences],
+        ][];
+        if (
+          entries.length === 0 ||
+          entries.every(([key, val]) => Object.is(current.preferences[key], val))
+        ) {
+          return null;
+        }
+        return {
+          ...current,
+          preferences: {
+            ...current.preferences,
+            ...patch,
+          },
+        };
+      }),
+    [runtime],
   );
 
   const toggleFurigana = useCallback(() => {
-    updatePreferences((prev) => ({ showFurigana: !prev.showFurigana }));
-  }, [updatePreferences]);
+    setPreferences((prev) => ({ showFurigana: !prev.showFurigana }));
+  }, [setPreferences]);
 
   const toggleRomaji = useCallback(() => {
-    updatePreferences((prev) => ({ showRomaji: !prev.showRomaji }));
-  }, [updatePreferences]);
+    setPreferences((prev) => ({ showRomaji: !prev.showRomaji }));
+  }, [setPreferences]);
 
   const setActiveTrack = useCallback(
     (track: ActiveTrack) => {
-      updatePreferences(() => ({ activeTrack: track }));
+      setPreferences(() => ({ activeTrack: track }));
     },
-    [updatePreferences],
+    [setPreferences],
   );
 
   const setTheme = useCallback(
-    (theme: ThemePreference) => {
-      updatePreferences(() => ({ theme }));
-      applyThemeClass(theme);
+    (nextTheme: ThemePreference) => {
+      if (setPreferences(() => ({ theme: nextTheme }))) {
+        applyThemeClass(nextTheme);
+      }
     },
-    [updatePreferences],
+    [setPreferences],
   );
 
   const cycleTheme = useCallback(() => {
-    const current = snapshotRef.current.preferences.theme;
+    const current = runtime.getState().snapshot.preferences.theme;
     const next: ThemePreference =
       current === "light" ? "dark" : current === "dark" ? "system" : "light";
     setTheme(next);
-  }, [setTheme]);
+  }, [runtime, setTheme]);
 
   const syncLocale = useCallback(
     (locale: Locale) => {
-      if (status !== "ready") return;
-      if (snapshotRef.current.preferences.locale === locale) return;
-      updatePreferences(() => ({ locale }));
+      setPreferences(() => ({ locale }));
     },
-    [status, updatePreferences],
-  );
-
-  const persistSnapshot = useCallback(
-    (
-      next: ProgressSnapshot,
-      syncMode: "debounced" | "immediate" = "debounced",
-    ): boolean => {
-      const repo = createBrowserStorageRepository();
-      if (!repo) {
-        snapshotRef.current = next;
-        setSnapshot(next);
-        if (coordinatorRef.current) {
-          if (syncMode === "immediate") {
-            void coordinatorRef.current.flushPush(next);
-          } else {
-            coordinatorRef.current.schedulePush(next);
-          }
-        }
-        return true;
-      }
-
-      const result = repo.save(next);
-      if (!result.ok) {
-        statusRef.current = "error";
-        setError(result.error);
-        setStatus("error");
-        return false;
-      }
-      snapshotRef.current = result.data;
-      setSnapshot(result.data);
-      if (coordinatorRef.current) {
-        if (syncMode === "immediate") {
-          void coordinatorRef.current.flushPush(result.data);
-        } else {
-          coordinatorRef.current.schedulePush(result.data);
-        }
-      }
-      return true;
-    },
-    [],
-  );
-
-  const persistWithActivity = useCallback(
-    (
-      updated: ProgressSnapshot,
-      event: { minutesEstimate?: number; cardsReviewed?: number },
-      now: Date = new Date(),
-      syncMode: "debounced" | "immediate" = "debounced",
-    ): boolean => {
-      const next = applyMeaningfulActivity(
-        updated,
-        event,
-        now,
-        getLocalTimezone(),
-      );
-      return persistSnapshot(next, syncMode);
-    },
-    [persistSnapshot],
+    [setPreferences],
   );
 
   const setDailyGoal = useCallback(
-    (dailyGoal: DailyGoalOption): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const current = snapshotRef.current;
-      const next: ProgressSnapshot = {
+    (dailyGoal: DailyGoalOption): boolean =>
+      runtime.runReadyMutation((current) => ({
         ...current,
         preferences: {
           ...current.preferences,
           dailyGoal: { ...dailyGoal },
         },
-      };
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+      })),
+    [runtime],
   );
 
   const setLearningStatus = useCallback(
-    (itemId: string, nextStatus: LearningStatus): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const now = new Date();
-      const updated = applyLearningStatus(
-        snapshotRef.current,
-        itemId,
-        nextStatus,
-        now,
-      );
-      const next =
-        nextStatus !== "new"
-          ? persistWithActivity(updated, { minutesEstimate: 1 }, now)
-          : persistSnapshot(updated);
-      return next;
-    },
-    [persistSnapshot, persistWithActivity],
+    (itemId: string, nextStatus: LearningStatus): boolean =>
+      runtime.runReadyMutation(
+        (current, { now }) => applyLearningStatus(current, itemId, nextStatus, now),
+        nextStatus !== "new" ? { activity: { minutesEstimate: 1 } } : undefined,
+      ),
+    [runtime],
   );
 
   const toggleBookmark = useCallback(
-    (itemId: string): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next = toggleBookmarkItem(snapshotRef.current, itemId);
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+    (itemId: string): boolean =>
+      runtime.runReadyMutation((current) => toggleBookmarkItem(current, itemId)),
+    [runtime],
   );
 
   const submitSrsReview = useCallback(
-    (itemId: string, rating: SrsRating): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const now = new Date();
-      const updated = applySrsReview(snapshotRef.current, itemId, rating, now);
-      return persistWithActivity(
-        updated,
-        { minutesEstimate: 1, cardsReviewed: 1 },
-        now,
-        "immediate",
-      );
-    },
-    [persistWithActivity],
+    (itemId: string, rating: SrsRating): boolean =>
+      runtime.runReadyMutation(
+        (current, { now }) => applySrsReview(current, itemId, rating, now),
+        { activity: { minutesEstimate: 1, cardsReviewed: 1 }, sync: "immediate" },
+      ),
+    [runtime],
   );
 
   const undoSrsReview = useCallback(
-    (entry: SrsUndoEntry): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next = applyUndoSrsReview(snapshotRef.current, entry);
-      return persistSnapshot(next, "immediate");
-    },
-    [persistSnapshot],
+    (entry: SrsUndoEntry): boolean =>
+      runtime.runReadyMutation(
+        (current) => applyUndoSrsReview(current, entry),
+        { sync: "immediate" },
+      ),
+    [runtime],
   );
 
-  const recordCramReview = useCallback((): boolean => {
-    if (statusRef.current !== "ready") return false;
-    return persistWithActivity(
-      snapshotRef.current,
-      { minutesEstimate: 0.5, cardsReviewed: 1 },
-      new Date(),
-    );
-  }, [persistWithActivity]);
+  const recordCramReview = useCallback(
+    (): boolean =>
+      runtime.runReadyMutation((current) => current, {
+        activity: { minutesEstimate: 0.5, cardsReviewed: 1 },
+      }),
+    [runtime],
+  );
 
   const importProgressSnapshot = useCallback(
     (incoming: ProgressSnapshot, mode: ImportMode): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next =
-        mode === "merge"
-          ? mergeProgressSnapshots(snapshotRef.current, incoming)
-          : incoming;
-      const ok = persistSnapshot(next);
+      const ok = runtime.runReadyMutation((current) =>
+        mode === "merge" ? mergeProgressSnapshots(current, incoming) : incoming,
+      );
       if (ok) {
-        applyThemeClass(next.preferences.theme);
+        applyThemeClass(runtime.getState().snapshot.preferences.theme);
       }
       return ok;
     },
-    [persistSnapshot],
+    [runtime],
   );
 
   const recordWrongAnswer = useCallback(
-    (questionId: string, source: WrongAnswerSource): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const now = new Date();
-      const updated = applyWrongAnswer(
-        snapshotRef.current,
-        questionId,
-        source,
-        now.toISOString(),
-      );
-      return persistWithActivity(updated, { minutesEstimate: 1 }, now);
-    },
-    [persistWithActivity],
+    (questionId: string, source: WrongAnswerSource): boolean =>
+      runtime.runReadyMutation(
+        (current, { now }) =>
+          applyWrongAnswer(current, questionId, source, now.toISOString()),
+        { activity: { minutesEstimate: 1 } },
+      ),
+    [runtime],
   );
 
   const resolveWrongAnswer = useCallback(
-    (questionId: string): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next = resolveWrongAnswerEntry(snapshotRef.current, questionId);
-      if (next === snapshotRef.current) return true;
-      return persistWithActivity(next, { minutesEstimate: 1 }, new Date());
-    },
-    [persistWithActivity],
+    (questionId: string): boolean =>
+      runtime.runReadyMutation(
+        (current) => {
+          const next = resolveWrongAnswerEntry(current, questionId);
+          return next === current ? null : next;
+        },
+        { activity: { minutesEstimate: 1 } },
+      ),
+    [runtime],
   );
 
   const removeWrongAnswer = useCallback(
-    (questionId: string): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next = removeWrongAnswerEntry(snapshotRef.current, questionId);
-      if (next === snapshotRef.current) return true;
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+    (questionId: string): boolean =>
+      runtime.runReadyMutation((current) =>
+        removeWrongAnswerEntry(current, questionId),
+      ),
+    [runtime],
   );
 
   const restoreWrongAnswer = useCallback(
-    (entry: WrongAnswerEntry): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const next = restoreWrongAnswerEntry(snapshotRef.current, entry);
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+    (entry: WrongAnswerEntry): boolean =>
+      runtime.runReadyMutation((current) =>
+        restoreWrongAnswerEntry(current, entry),
+      ),
+    [runtime],
   );
 
   const recordExamAttempt = useCallback(
@@ -591,56 +378,29 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       summary: ExamAttemptSummary,
       wrongQuestionIds: readonly string[],
       source: WrongAnswerSource,
-    ): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const updated = applyExamAttempt(
-        snapshotRef.current,
-        summary,
-        wrongQuestionIds,
-        source,
-      );
-      return persistWithActivity(
-        updated,
-        { minutesEstimate: 5 },
-        new Date(),
-        "immediate",
-      );
-    },
-    [persistWithActivity],
+    ): boolean =>
+      runtime.runReadyMutation(
+        (current) =>
+          applyExamAttempt(current, summary, wrongQuestionIds, source),
+        { activity: { minutesEstimate: 5 }, sync: "immediate" },
+      ),
+    [runtime],
   );
 
   const completeUnitItem = useCallback(
-    (unit: LearningUnit, itemId: string): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const now = new Date();
-      const next = applyUnitItemCompletion(
-        snapshotRef.current,
-        unit,
-        itemId,
-        now,
-        getLocalTimezone(),
-      );
-      if (next === snapshotRef.current) return true;
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+    (unit: LearningUnit, itemId: string): boolean =>
+      runtime.runReadyMutation((current, { now, timezone }) =>
+        applyUnitItemCompletion(current, unit, itemId, now, timezone),
+      ),
+    [runtime],
   );
 
   const completeUnitItems = useCallback(
-    (unit: LearningUnit, itemIds: readonly string[]): boolean => {
-      if (statusRef.current !== "ready") return false;
-      const now = new Date();
-      const next = applyUnitItemsCompletion(
-        snapshotRef.current,
-        unit,
-        itemIds,
-        now,
-        getLocalTimezone(),
-      );
-      if (next === snapshotRef.current) return true;
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+    (unit: LearningUnit, itemIds: readonly string[]): boolean =>
+      runtime.runReadyMutation((current, { now, timezone }) =>
+        applyUnitItemsCompletion(current, unit, itemIds, now, timezone),
+      ),
+    [runtime],
   );
 
   const submitUnitMiniCheck = useCallback(
@@ -648,113 +408,85 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       unit: LearningUnit,
       answers: Readonly<Record<string, string | undefined>>,
     ): { ok: boolean; result: MiniCheckResult } | null => {
-      if (statusRef.current !== "ready") return null;
-      const now = new Date();
-      const { snapshot: next, result } = applyUnitMiniCheckSubmission(
-        snapshotRef.current,
-        unit,
-        answers,
-        now,
-        getLocalTimezone(),
+      let miniCheckResult: MiniCheckResult | null = null;
+      const ok = runtime.runReadyMutation(
+        (current, { now, timezone }) => {
+          const outcome = applyUnitMiniCheckSubmission(
+            current,
+            unit,
+            answers,
+            now,
+            timezone,
+          );
+          miniCheckResult = outcome.result;
+          return outcome.snapshot;
+        },
+        { sync: "immediate" },
       );
-      return { ok: persistSnapshot(next, "immediate"), result };
+      if (miniCheckResult === null) return null;
+      return { ok, result: miniCheckResult };
     },
-    [persistSnapshot],
+    [runtime],
   );
 
   const markOnboardingStarted = useCallback(
-    (lastRoute?: string): boolean => {
-      if (statusRef.current === "error") return false;
-      if (statusRef.current === "loading") {
-        const repo = createBrowserStorageRepository();
-        if (!repo) return false;
-        const loaded = repo.load();
-        if (!loaded.ok) return false;
-        const next = applyMarkOnboardingStarted(
-          loaded.data,
-          new Date(),
-          lastRoute,
-        );
-        const saved = repo.save(next);
-        if (!saved.ok) return false;
-        snapshotRef.current = saved.data;
-        setSnapshot(saved.data);
-        return true;
-      }
-      const next = applyMarkOnboardingStarted(
-        snapshotRef.current,
-        new Date(),
-        lastRoute,
-      );
-      if (next === snapshotRef.current) return true;
-      return persistSnapshot(next);
-    },
-    [persistSnapshot],
+    (lastRoute?: string): boolean =>
+      runtime.runOnboardingStarted((current, { now }) =>
+        applyMarkOnboardingStarted(current, now, lastRoute),
+      ),
+    [runtime],
   );
 
-  const retrySync = useCallback(async () => {
-    if (!coordinatorRef.current) return;
-    await coordinatorRef.current.retry();
-  }, []);
+  const retrySync = useCallback(() => runtime.retrySync(), [runtime]);
 
-  const logout = useCallback(async (options: { clearLocalData: boolean }) => {
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-    } catch {
-      // Proceed to clear client session state even if network fails.
-    }
-    coordinatorRef.current?.dispose();
-    coordinatorRef.current = null;
-    setAuth((prev) => ({ configured: prev.configured, status: "guest", user: null }));
-    setSync({ status: "local-only", lastSyncedAt: null, error: null });
+  const refreshAuthSession = useCallback(
+    () => runtime.refreshSession(),
+    [runtime],
+  );
 
-    if (options.clearLocalData) {
-      const repo = createBrowserStorageRepository();
-      if (repo) {
-        const result = repo.reset();
-        if (result.ok) {
-          snapshotRef.current = result.data;
-          setSnapshot(result.data);
-          setError(null);
-          setStatus("ready");
-          applyThemeClass(result.data.preferences.theme);
-        }
-      }
-    }
-  }, []);
+  const logout = useCallback(
+    (options: { clearLocalData: boolean }) => runtime.logout(options),
+    [runtime],
+  );
 
   const retryLoad = useCallback(() => {
-    setStatus("loading");
-    loadFromStorage();
-  }, [loadFromStorage]);
+    runtime.load();
+  }, [runtime]);
 
   const resetLocalData = useCallback(() => {
-    const repo = createBrowserStorageRepository();
-    if (!repo) return;
-    const result = repo.reset();
-    if (result.ok) {
-      snapshotRef.current = result.data;
-      setSnapshot(result.data);
-      setError(null);
-      setStatus("ready");
-      applyThemeClass(result.data.preferences.theme);
-      coordinatorRef.current?.schedulePush(result.data);
-      return;
-    }
-    setError(result.error);
-    setStatus("error");
-  }, []);
+    runtime.resetLocalData();
+  }, [runtime]);
 
-  const activeTrack = resolveActiveTrack(snapshot.preferences.activeTrack);
+  const preferencesSliceValue = useMemo<PreferencesSliceContextValue>(
+    () => ({
+      preferences,
+      activeTrack,
+      theme,
+      setPreferences,
+      setActiveTrack,
+      setTheme,
+      toggleFurigana,
+      toggleRomaji,
+      cycleTheme,
+    }),
+    [
+      activeTrack,
+      cycleTheme,
+      preferences,
+      setActiveTrack,
+      setPreferences,
+      setTheme,
+      theme,
+      toggleFurigana,
+      toggleRomaji,
+    ],
+  );
 
   const value = useMemo<AppPreferencesContextValue>(
     () => ({
       status,
       snapshot,
-      preferences: snapshot.preferences,
+      preferences,
       activeTrack,
       error,
       auth,
@@ -797,14 +529,15 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       importProgressSnapshot,
       logout,
       markOnboardingStarted,
-      recordExamAttempt,
+      preferences,
       recordCramReview,
+      recordExamAttempt,
       recordWrongAnswer,
       refreshAuthSession,
       removeWrongAnswer,
-      restoreWrongAnswer,
-      resolveWrongAnswer,
       resetLocalData,
+      resolveWrongAnswer,
+      restoreWrongAnswer,
       retryLoad,
       retrySync,
       setActiveTrack,
@@ -815,19 +548,52 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       status,
       submitSrsReview,
       submitUnitMiniCheck,
-      undoSrsReview,
       sync,
       syncLocale,
       toggleBookmark,
       toggleFurigana,
       toggleRomaji,
+      undoSrsReview,
     ],
   );
 
   return (
-    <AppPreferencesContext.Provider value={value}>
-      {children}
-    </AppPreferencesContext.Provider>
+    <PreferencesSliceContext.Provider value={preferencesSliceValue}>
+      <AppPreferencesContext.Provider value={value}>
+        {children}
+      </AppPreferencesContext.Provider>
+    </PreferencesSliceContext.Provider>
+  );
+}
+
+function usePreferencesSlice(): PreferencesSliceContextValue {
+  const ctx = useContext(PreferencesSliceContext);
+  if (!ctx) {
+    throw new Error(
+      "Preferences hooks must be used within AppPreferencesProvider",
+    );
+  }
+  return ctx;
+}
+
+export function useReadingPreferences(): ReadingPreferencesValue {
+  const { preferences, toggleFurigana, toggleRomaji } = usePreferencesSlice();
+  return useMemo(
+    () => ({
+      showFurigana: preferences.showFurigana,
+      showRomaji: preferences.showRomaji,
+      toggleFurigana,
+      toggleRomaji,
+    }),
+    [preferences.showFurigana, preferences.showRomaji, toggleFurigana, toggleRomaji],
+  );
+}
+
+export function useActiveTrack(): ActiveTrackValue {
+  const { activeTrack, setActiveTrack } = usePreferencesSlice();
+  return useMemo(
+    () => ({ activeTrack, setActiveTrack }),
+    [activeTrack, setActiveTrack],
   );
 }
 

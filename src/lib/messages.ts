@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n";
+import type { ActiveTrack } from "./storage";
 
 export interface UiMessages {
   nav: {
@@ -956,6 +957,8 @@ export interface UiMessages {
     eyebrow: string;
     title: string;
     subtitle: string;
+    stagesCountLabel: string;
+    unitsCountLabel: string;
   };
   track: {
     switcherLabel: string;
@@ -964,6 +967,9 @@ export interface UiMessages {
     n5Short: string;
     n4Short: string;
     openFullSyllabus: string;
+    n5EmptyTitle: string;
+    n5EmptyBody: string;
+    n5EmptyCtaN4: string;
     n4EmptyTitle: string;
     n4EmptyBody: string;
     n4EmptyCtaN5: string;
@@ -2021,6 +2027,8 @@ const ID_MESSAGES: UiMessages = {
     title: "Kurikulum JLPT N4",
     subtitle:
       "Silabus JLPT N4 gratis dengan Soft-Guided Progression dan mode Scaffolding Decay beyond-n5: furigana kanji N5 otomatis disembunyikan agar kebiasaan membaca kanji asli terlatih.",
+    stagesCountLabel: "Stage",
+    unitsCountLabel: "Unit",
   },
   track: {
     switcherLabel: "Pilih Track JLPT",
@@ -2029,6 +2037,10 @@ const ID_MESSAGES: UiMessages = {
     n5Short: "N5",
     n4Short: "N4",
     openFullSyllabus: "Buka silabus",
+    n5EmptyTitle: "Belum ada stage JLPT N5 yang dipublikasikan.",
+    n5EmptyBody:
+      "Silakan kembali ke beranda belajar atau jelajahi kurikulum lain.",
+    n5EmptyCtaN4: "Buka Kurikulum N4",
     n4EmptyTitle: "Stage 1 JLPT N4 sedang disiapkan",
     n4EmptyBody:
       "Rute JLPT N4 sudah aktif dan gratis, namun belum ada Stage N4 terpublikasi di bundle saat ini. Sementara itu, kamu dapat mengulas kembali materi atau Bridge Pattern N5.",
@@ -3086,6 +3098,8 @@ const EN_MESSAGES: UiMessages = {
     title: "JLPT N4 Curriculum",
     subtitle:
       "Free JLPT N4 syllabus using Soft-Guided Progression and beyond-n5 Scaffolding Decay: furigana on N5 kanji hides automatically to build real kanji reading fluency.",
+    stagesCountLabel: "Stages",
+    unitsCountLabel: "Units",
   },
   track: {
     switcherLabel: "Select JLPT Track",
@@ -3094,6 +3108,10 @@ const EN_MESSAGES: UiMessages = {
     n5Short: "N5",
     n4Short: "N4",
     openFullSyllabus: "Open syllabus",
+    n5EmptyTitle: "No JLPT N5 stages published yet.",
+    n5EmptyBody:
+      "Return to learning home or explore the other curriculum.",
+    n5EmptyCtaN4: "Open N4 Curriculum",
     n4EmptyTitle: "JLPT N4 Stage 1 is being prepared",
     n4EmptyBody:
       "The JLPT N4 track route is live and free, with Stage 1 content not yet published in this bundle. Meanwhile, you can review N5 foundations and Bridge Patterns.",
@@ -3117,6 +3135,67 @@ export function getMessages(locale: Locale): UiMessages {
 
 export function getBeyondN5Labels(locale: Locale): UiMessages["unit"]["beyondN5"] {
   return getMessages(locale).unit.beyondN5;
+}
+
+export interface TrackCopy {
+  label: string;
+  shortLabel: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  stagesCountLabel: string;
+  unitsCountLabel: string;
+  openCurriculumCta: string;
+  allUnitsCompletedTitle: string;
+  emptyTitle: string;
+  emptyBody: string;
+  emptyFallbackCta: string;
+  emptyFallbackTrack: ActiveTrack;
+  emptyCtaHome: string;
+}
+
+const TRACK_COPY_GETTERS: Readonly<
+  Record<ActiveTrack, (messages: UiMessages) => TrackCopy>
+> = {
+  "jlpt-n5": (messages) => ({
+    label: messages.track.n5Label,
+    shortLabel: messages.track.n5Short,
+    eyebrow: messages.n5.eyebrow,
+    title: messages.n5.title,
+    subtitle: messages.n5.subtitle,
+    stagesCountLabel: messages.n5.stagesCountLabel,
+    unitsCountLabel: messages.n5.unitsCountLabel,
+    openCurriculumCta: messages.dashboard.openCurriculumCta,
+    allUnitsCompletedTitle: messages.dashboard.examsNextTitle,
+    emptyTitle: messages.track.n5EmptyTitle,
+    emptyBody: messages.track.n5EmptyBody,
+    emptyFallbackCta: messages.track.n5EmptyCtaN4,
+    emptyFallbackTrack: "jlpt-n4",
+    emptyCtaHome: messages.track.n4EmptyCtaHome,
+  }),
+  "jlpt-n4": (messages) => ({
+    label: messages.track.n4Label,
+    shortLabel: messages.track.n4Short,
+    eyebrow: messages.n4.eyebrow,
+    title: messages.n4.title,
+    subtitle: messages.n4.subtitle,
+    stagesCountLabel: messages.n4.stagesCountLabel,
+    unitsCountLabel: messages.n4.unitsCountLabel,
+    openCurriculumCta: messages.dashboard.openCurriculumN4Cta,
+    allUnitsCompletedTitle: messages.dashboard.examsNextN4Title,
+    emptyTitle: messages.track.n4EmptyTitle,
+    emptyBody: messages.track.n4EmptyBody,
+    emptyFallbackCta: messages.track.n4EmptyCtaN5,
+    emptyFallbackTrack: "jlpt-n5",
+    emptyCtaHome: messages.track.n4EmptyCtaHome,
+  }),
+};
+
+export function getTrackCopy(
+  track: ActiveTrack,
+  messages: UiMessages,
+): TrackCopy {
+  return TRACK_COPY_GETTERS[track](messages);
 }
 
 export function getUnitTrackLabels(

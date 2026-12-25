@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ContentBundle } from "./schema";
 import {
+  TRACK_DESCRIPTORS,
+  TRACK_DESCRIPTOR_LIST,
   findDokkaiBySlug,
   findGrammarBySlug,
   findKanjiBySlug,
@@ -9,6 +11,7 @@ import {
   getDokkaiSlug,
   getGrammarSlug,
   getKanjiSlug,
+  getTrackLevel,
   getTrackRoute,
   getUnitTrack,
   getVocabSlug,
@@ -88,7 +91,81 @@ describe("cross-level Reference Bank slug and track helpers", () => {
     expect(getTrackRoute("jlpt-n4", "en")).toBe("/en/n4");
     expect(getTrackRoute("jlpt-n4", "id", 1)).toBe("/id/n4#stage-1");
     expect(getTrackRoute("jlpt-n5", "en", 3)).toBe("/en/n5#stage-3");
+    expect(getTrackLevel("jlpt-n5")).toBe("N5");
+    expect(getTrackLevel("jlpt-n4")).toBe("N4");
     expect(getUnitTrack({ level: "N5" })).toBe("jlpt-n5");
     expect(getUnitTrack({ level: "N4" })).toBe("jlpt-n4");
+  });
+
+  it("exposes authoritative TRACK_DESCRIPTORS and formats unit labels per track", () => {
+    expect(TRACK_DESCRIPTOR_LIST.map((d) => d.track)).toEqual([
+      "jlpt-n5",
+      "jlpt-n4",
+    ]);
+    expect(TRACK_DESCRIPTORS["jlpt-n5"]).toMatchObject({
+      track: "jlpt-n5",
+      level: "N5",
+      segment: "n5",
+      label: "JLPT N5",
+      shortLabel: "N5",
+    });
+    expect(TRACK_DESCRIPTORS["jlpt-n4"]).toMatchObject({
+      track: "jlpt-n4",
+      level: "N4",
+      segment: "n4",
+      label: "JLPT N4",
+      shortLabel: "N4",
+    });
+
+    const n5 = TRACK_DESCRIPTORS["jlpt-n5"];
+    expect(n5.formatUnitLabel({ order: 1, unitKind: "study" })).toBe("Unit 01");
+    expect(n5.formatUnitLabel({ order: 12, unitKind: "study" })).toBe("Unit 12");
+    expect(
+      n5.formatUnitLabel(
+        { order: 1, unitKind: "study" },
+        { stageOrder: 1, includeStage: true, orderLabel: "Unit" },
+      ),
+    ).toBe("Stage 1 · Unit 01");
+    expect(
+      n5.formatUnitLabel(
+        { order: 1, unitKind: "study" },
+        { stageOrder: 1, orderLabel: "Unit" },
+      ),
+    ).toBe("Unit 01");
+    expect(
+      n5.formatUnitLabel(
+        { order: 5, unitKind: "review" },
+        { stageOrder: 0, reviewLabel: "Review Unit" },
+      ),
+    ).toBe("Review Unit");
+    expect(
+      n5.formatUnitLabel(
+        { order: 5, unitKind: "review" },
+        { stageOrder: 0, includeStage: true, reviewLabel: "Review Unit" },
+      ),
+    ).toBe("Stage 0 · Review Unit");
+
+    const n4 = TRACK_DESCRIPTORS["jlpt-n4"];
+    expect(n4.formatUnitLabel({ order: 1, unitKind: "study" })).toBe(
+      "N4 · Unit 1",
+    );
+    expect(
+      n4.formatUnitLabel(
+        { order: 1, unitKind: "study" },
+        { stageOrder: 1, orderLabel: "Unit" },
+      ),
+    ).toBe("N4 · Stage 1 · Unit 1");
+    expect(
+      n4.formatUnitLabel(
+        { order: 4, unitKind: "review" },
+        { stageOrder: 1, reviewLabel: "Review Unit" },
+      ),
+    ).toBe("N4 · Stage 1 · Review Unit");
+    expect(
+      n4.formatUnitLabel(
+        { order: 4, unitKind: "review" },
+        { reviewLabel: "Review Unit" },
+      ),
+    ).toBe("N4 · Review Unit");
   });
 });

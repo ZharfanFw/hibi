@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CurriculumAccordion } from "@/components/CurriculumAccordion";
-import { TrackSwitcher } from "@/components/TrackSwitcher";
+import { CurriculumHubView } from "@/components/CurriculumHubView";
 import { APP_CONFIG } from "@/config/app";
-import { CONTENT_BUNDLE } from "@/data/bundle";
+import { TRACK_DESCRIPTORS } from "@/lib/content/routes";
 import { isLocale } from "@/lib/i18n";
-import {
-  filterStagesByTrack,
-  filterUnitsByTrack,
-} from "@/lib/learn-dashboard";
-import { getMessages } from "@/lib/messages";
+import { getMessages, getTrackCopy } from "@/lib/messages";
+
+const TRACK = "jlpt-n5" as const;
 
 export async function generateMetadata({
   params,
@@ -18,15 +15,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const messages = getMessages(locale);
+  const trackCopy = getTrackCopy(TRACK, getMessages(locale));
+  const { segment } = TRACK_DESCRIPTORS[TRACK];
 
   return {
-    title: `${messages.n5.title} — ${APP_CONFIG.name}`,
-    description: messages.n5.subtitle,
+    title: `${trackCopy.title} — ${APP_CONFIG.name}`,
+    description: trackCopy.subtitle,
     alternates: {
       languages: {
-        id: "/id/n5",
-        en: "/en/n5",
+        id: `/id/${segment}`,
+        en: `/en/${segment}`,
       },
     },
   };
@@ -41,47 +39,6 @@ export default async function N5HubPage({
   if (!isLocale(locale)) {
     notFound();
   }
-  const messages = getMessages(locale);
 
-  const stages = filterStagesByTrack(CONTENT_BUNDLE.stages ?? [], "jlpt-n5");
-  const units = filterUnitsByTrack(CONTENT_BUNDLE.units, "jlpt-n5");
-
-  return (
-    <div className="space-y-6">
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-medium text-accent">
-            {messages.n5.eyebrow}
-          </p>
-          <TrackSwitcher
-            locale={locale}
-            currentTrack="jlpt-n5"
-            mode="link"
-          />
-        </div>
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            {messages.n5.title}
-          </h1>
-          <p className="tabular-nums text-xs font-medium text-ink-secondary">
-            {stages.length} {messages.n5.stagesCountLabel}
-            <span className="mx-1.5 text-ink-muted" aria-hidden="true">
-              ·
-            </span>
-            {units.length} {messages.n5.unitsCountLabel}
-          </p>
-        </div>
-        <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
-          {messages.n5.subtitle}
-        </p>
-      </header>
-
-      <CurriculumAccordion
-        locale={locale}
-        track="jlpt-n5"
-        stages={stages}
-        units={units}
-      />
-    </div>
-  );
+  return <CurriculumHubView locale={locale} track={TRACK} />;
 }
