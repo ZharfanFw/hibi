@@ -13,44 +13,42 @@ export function AppFooter({ locale }: AppFooterProps) {
 
   return (
     <FooterShell locale={locale}>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-8 text-sm text-ink-secondary sm:flex-row sm:items-start sm:justify-between sm:px-6">
-        <div className="max-w-xl space-y-2">
-          <p className="font-semibold text-ink">
-            {APP_CONFIG.name}{" "}
-            <span className="jp-text font-normal text-ink-muted">
-              {APP_CONFIG.kanjiName}
-            </span>
-          </p>
-          <p className="leading-relaxed">{messages.footer.disclaimer}</p>
-          <p className="text-xs text-ink-muted">
-            {messages.footer.localFirstNote}
-          </p>
-        </div>
-
-        <nav
-          aria-label="Footer"
-          className="flex shrink-0 flex-wrap items-center gap-1 sm:flex-col sm:items-end"
-        >
-          <Link
-            href={`/${locale}/progress`}
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-          >
-            {messages.footer.progressLink}
-          </Link>
-          <Link
-            href={`/${locale}/licenses`}
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-          >
-            {messages.footer.licenseLink}
-          </Link>
-          <Link
-            href={`/${locale}?intro=1`}
-            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
-          >
-            {messages.footer.introLink}
-          </Link>
-        </nav>
+      <div className="max-w-xl space-y-2">
+        <p className="font-semibold text-ink">
+          {APP_CONFIG.name}{" "}
+          <span className="jp-text font-normal text-ink-muted">
+            {APP_CONFIG.kanjiName}
+          </span>
+        </p>
+        <p className="leading-relaxed">{messages.footer.disclaimer}</p>
+        <p className="text-xs text-ink-muted">
+          {messages.footer.localFirstNote}
+        </p>
       </div>
+
+      <nav
+        aria-label="Footer"
+        className="flex shrink-0 flex-wrap items-center gap-1 sm:flex-col sm:items-end"
+      >
+        <Link
+          href={`/${locale}/progress`}
+          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+        >
+          {messages.footer.progressLink}
+        </Link>
+        <Link
+          href={`/${locale}/licenses`}
+          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+        >
+          {messages.footer.licenseLink}
+        </Link>
+        <Link
+          href={`/${locale}?intro=1`}
+          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+        >
+          {messages.footer.introLink}
+        </Link>
+      </nav>
     </FooterShell>
   );
 }

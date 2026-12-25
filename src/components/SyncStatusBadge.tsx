@@ -95,7 +95,7 @@ export function SyncStatusBadge({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-8 items-center gap-1 rounded-md border border-border-strong bg-canvas px-2 text-[11px] font-semibold text-ink transition-colors hover:bg-elevated"
+          className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border-strong bg-canvas px-2.5 text-[11px] font-semibold text-ink transition-colors hover:bg-elevated"
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
           <span>{c.syncRetry}</span>

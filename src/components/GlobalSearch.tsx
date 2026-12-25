@@ -13,6 +13,7 @@ import {
 import { resolveContentHref } from "@/lib/content/routes";
 import { type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { isEditableElement } from "@/lib/navigation";
 import {
   searchIndex,
   type SearchIndex,
@@ -22,6 +23,9 @@ import { BilingualCopy } from "./BilingualCopy";
 
 interface GlobalSearchProps {
   locale: Locale;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  triggerVariant?: "default" | "compact";
 }
 
 type IndexLoadState = "idle" | "loading" | "ready" | "error";
@@ -61,14 +65,12 @@ async function fetchSearchIndex(): Promise<SearchIndex> {
   return inflightSearchIndex;
 }
 
-function isEditableElement(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  return target.isContentEditable;
-}
-
-export function GlobalSearch({ locale }: GlobalSearchProps) {
+export function GlobalSearch({
+  locale,
+  open: controlledOpen,
+  onOpenChange,
+  triggerVariant = "default",
+}: GlobalSearchProps) {
   const router = useRouter();
   const messages = getMessages(locale);
   const dialogId = useId();
@@ -77,10 +79,22 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
   const listboxId = useId();
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLUListElement | null>(null);
 
-  const [open, setOpen] = useState(false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : uncontrolledOpen;
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (!isControlled) {
+        setUncontrolledOpen(next);
+      }
+      onOpenChange?.(next);
+    },
+    [isControlled, onOpenChange],
+  );
   const [loadState, setLoadState] = useState<IndexLoadState>(
     cachedSearchIndex ? "ready" : "idle",
   );
@@ -108,10 +122,14 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
   }, []);
 
   const openDialog = useCallback(() => {
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     setOpen(true);
     setActiveIndex(0);
     void loadIndex();
-  }, [loadIndex]);
+  }, [loadIndex, setOpen]);
 
   const closeDialog = useCallback(() => {
     setOpen(false);
@@ -119,9 +137,23 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
     setActiveKind("all");
     setActiveIndex(0);
     requestAnimationFrame(() => {
-      triggerRef.current?.focus();
+      const target = previousFocusRef.current ?? triggerRef.current;
+      target?.focus();
     });
-  }, []);
+  }, [setOpen]);
+
+  useEffect(() => {
+    if (!open) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || loadState !== "idle") return;
+    void loadIndex();
+  }, [open, loadState, loadIndex]);
 
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
@@ -186,7 +218,7 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
       setActiveIndex(0);
       router.push(href);
     },
-    [locale, router],
+    [locale, router, setOpen],
   );
 
   const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -263,7 +295,11 @@ export function GlobalSearch({ locale }: GlobalSearchProps) {
         aria-controls={open ? dialogId : undefined}
         aria-label={messages.search.triggerAriaLabel}
         title={`${messages.search.triggerLabel} (Ctrl+K)`}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-elevated hover:text-ink active:scale-[0.98]"
+        className={
+          triggerVariant === "compact"
+            ? "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink active:scale-[0.98] sm:px-3"
+            : "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-elevated hover:text-ink active:scale-[0.98]"
+        }
       >
         <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">{messages.search.triggerLabel}</span>

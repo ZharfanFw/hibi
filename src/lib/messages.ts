@@ -4,11 +4,37 @@ export interface UiMessages {
   nav: {
     home: string;
     learn: string;
+    curriculum: string;
+    curriculumShort: string;
     review: string;
+    reviewShort: string;
+    wrongAnswers: string;
     kana: string;
     n5: string;
     exams: string;
+    examsShort: string;
+    kanji: string;
+    vocab: string;
+    bunpou: string;
+    dokkai: string;
+    choukai: string;
     progress: string;
+    more: string;
+    groupStudy: string;
+    groupPractice: string;
+    groupReference: string;
+    groupUtilities: string;
+    sidebarLabel: string;
+    sidebarCollapse: string;
+    sidebarExpand: string;
+    sidebarShortcutHint: string;
+    breadcrumbLabel: string;
+    moreDrawerTitle: string;
+    moreDrawerClose: string;
+    focusModeLabel: string;
+    focusModeExit: string;
+    badgeDueSuffix: string;
+    badgeWrongSuffix: string;
     roadmap: string;
     licenses: string;
     primaryLabel: string;
@@ -19,7 +45,9 @@ export interface UiMessages {
     groupLabel: string;
     utilitiesLabel: string;
     utilitiesTitle: string;
+    preferencesAndAccount: string;
     readingAidsLabel: string;
+    readingAidsScopeNote: string;
     languageLabel: string;
     syncStatusLabel: string;
     syncLocalOnly: string;
@@ -807,12 +835,38 @@ export interface UiMessages {
 const ID_MESSAGES: UiMessages = {
   nav: {
     home: "Beranda",
-    learn: "Belajar",
-    review: "Review",
+    learn: "Kurikulum JLPT N5",
+    curriculum: "Kurikulum JLPT N5",
+    curriculumShort: "Kurikulum",
+    review: "Review SRS",
+    reviewShort: "Review",
+    wrongAnswers: "Bank Soal Salah",
     kana: "Kana",
     n5: "N5",
-    exams: "Ujian",
-    progress: "Progres",
+    exams: "Simulasi Ujian",
+    examsShort: "Ujian",
+    kanji: "Kanji",
+    vocab: "Kosakata",
+    bunpou: "Tata Bahasa",
+    dokkai: "Bacaan",
+    choukai: "Menyimak",
+    progress: "Progres & Backup",
+    more: "Lainnya",
+    groupStudy: "Belajar",
+    groupPractice: "Latihan & Ujian",
+    groupReference: "Bank Referensi",
+    groupUtilities: "Utilitas",
+    sidebarLabel: "Navigasi ruang belajar",
+    sidebarCollapse: "Ciutkan sidebar",
+    sidebarExpand: "Luaskan sidebar",
+    sidebarShortcutHint: "Pintasan: [ atau Ctrl+\\",
+    breadcrumbLabel: "Lokasi halaman",
+    moreDrawerTitle: "Menu lainnya",
+    moreDrawerClose: "Tutup menu",
+    focusModeLabel: "Mode Fokus",
+    focusModeExit: "Tampilkan navigasi",
+    badgeDueSuffix: "kartu jatuh tempo",
+    badgeWrongSuffix: "soal belum selesai",
     roadmap: "Peta Materi",
     licenses: "Sumber & Lisensi",
     primaryLabel: "Navigasi utama",
@@ -823,7 +877,10 @@ const ID_MESSAGES: UiMessages = {
     groupLabel: "Kontrol tampilan dan utilitas",
     utilitiesLabel: "Pengaturan",
     utilitiesTitle: "Pengaturan tampilan & akun",
+    preferencesAndAccount: "Preferensi & Akun",
     readingAidsLabel: "Bantuan baca",
+    readingAidsScopeNote:
+      "Berlaku untuk lookup Bank Referensi dan latihan bebas. Halaman Unit mengikuti default Scaffolding Decay per Stage.",
     languageLabel: "Bahasa",
     syncStatusLabel: "Status penyimpanan",
     syncLocalOnly: "Tersimpan lokal",
@@ -1688,12 +1745,38 @@ const ID_MESSAGES: UiMessages = {
 const EN_MESSAGES: UiMessages = {
   nav: {
     home: "Home",
-    learn: "Learn",
-    review: "Review",
+    learn: "JLPT N5 Curriculum",
+    curriculum: "JLPT N5 Curriculum",
+    curriculumShort: "Curriculum",
+    review: "SRS Review",
+    reviewShort: "Review",
+    wrongAnswers: "Wrong-Answer Bank",
     kana: "Kana",
     n5: "N5",
-    exams: "Exams",
-    progress: "Progress",
+    exams: "Mock Exams",
+    examsShort: "Exams",
+    kanji: "Kanji",
+    vocab: "Vocabulary",
+    bunpou: "Grammar",
+    dokkai: "Reading",
+    choukai: "Listening",
+    progress: "Progress & Backup",
+    more: "More",
+    groupStudy: "Study",
+    groupPractice: "Practice & Assessment",
+    groupReference: "Reference Bank",
+    groupUtilities: "Utilities",
+    sidebarLabel: "Study workspace navigation",
+    sidebarCollapse: "Collapse sidebar",
+    sidebarExpand: "Expand sidebar",
+    sidebarShortcutHint: "Shortcut: [ or Ctrl+\\",
+    breadcrumbLabel: "Breadcrumb",
+    moreDrawerTitle: "More navigation",
+    moreDrawerClose: "Close menu",
+    focusModeLabel: "Focus Mode",
+    focusModeExit: "Show navigation",
+    badgeDueSuffix: "due cards",
+    badgeWrongSuffix: "unresolved items",
     roadmap: "Roadmap",
     licenses: "Sources & Licenses",
     primaryLabel: "Primary navigation",
@@ -1704,7 +1787,10 @@ const EN_MESSAGES: UiMessages = {
     groupLabel: "Display and utility controls",
     utilitiesLabel: "Settings",
     utilitiesTitle: "Display & account settings",
+    preferencesAndAccount: "Preferences & Account",
     readingAidsLabel: "Reading aids",
+    readingAidsScopeNote:
+      "Applies to Reference Bank lookup and free practice. Unit pages default to Stage Scaffolding Decay.",
     languageLabel: "Language",
     syncStatusLabel: "Storage status",
     syncLocalOnly: "Saved locally",

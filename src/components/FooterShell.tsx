@@ -17,10 +17,16 @@ export function FooterShell({ locale, children }: FooterShellProps) {
   return (
     <footer
       className={`mt-16 border-t border-border bg-surface ${
-        isLanding ? "" : "pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0"
+        isLanding ? "" : "pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0"
       }`}
     >
-      {children}
+      <div
+        className={`mx-auto flex w-full flex-col gap-5 px-4 py-8 text-sm text-ink-secondary sm:flex-row sm:items-start sm:justify-between sm:px-6 ${
+          isLanding ? "max-w-5xl" : "max-w-6xl lg:px-8"
+        }`}
+      >
+        {children}
+      </div>
     </footer>
   );
 }
