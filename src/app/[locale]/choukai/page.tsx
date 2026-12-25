@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Headphones } from "lucide-react";
+import { Headphones } from "lucide-react";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { ChoukaiSlotCard } from "@/components/ChoukaiSlotCard";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
@@ -45,14 +45,8 @@ export default async function ChoukaiPage({
 
   return (
     <div className="space-y-8">
-      <div className="space-y-4">
-        <Link
-          href={`/${locale}/n5`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {messages.choukai.backToHub}
-        </Link>
+      <div className="space-y-3">
+        <ReferenceBankBreadcrumb locale={locale} section="choukai" />
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-accent">

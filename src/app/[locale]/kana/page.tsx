@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { KanaChartBrowser, type KanaChartItem } from "@/components/KanaChartBrowser";
+import { KanaMasteryOverview } from "@/components/KanaMasteryOverview";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { HIRAGANA_LIST, KATAKANA_LIST, getKanaSlug } from "@/data/kana";
+import { N5_STAGES } from "@/data/stages-n5";
+import { N5_UNITS } from "@/data/units-n5";
 import type { KanaEntry, KanaScript } from "@/lib/content/schema";
 import { isLocale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -66,20 +70,35 @@ export default async function KanaChartPage({
   const initialScript: KanaScript =
     scriptParam === "katakana" ? "katakana" : "hiragana";
   const messages = getMessages(locale);
+  const stage0 = [...N5_STAGES]
+    .sort((a, b) => a.order - b.order)
+    .find((stage) => stage.order === 0);
+  const stage0FirstUnit = stage0?.unitIds[0]
+    ? N5_UNITS.find((unit) => unit.id === stage0.unitIds[0])
+    : undefined;
+  const stage0Href = stage0FirstUnit
+    ? `/${locale}/learn/${stage0FirstUnit.slug}`
+    : undefined;
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-accent">
-          {messages.kana.eyebrow}
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          {messages.kana.title}
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
-          {messages.kana.subtitle}
-        </p>
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <ReferenceBankBreadcrumb locale={locale} section="kana" />
+
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-accent">
+            {messages.kana.eyebrow}
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {messages.kana.title}
+          </h1>
+          <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
+            {messages.kana.subtitle}
+          </p>
+        </div>
       </div>
+
+      <KanaMasteryOverview locale={locale} stage0Href={stage0Href} />
 
       <KanaChartBrowser
         locale={locale}

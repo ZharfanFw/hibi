@@ -7,6 +7,7 @@ import { AudioSlot } from "@/components/AudioSlot";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { ConjugationTableCard } from "@/components/ConjugationTableCard";
 import { LearningStatusControls } from "@/components/LearningStatusControls";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { VocabHeaderTerm } from "@/components/VocabHeaderTerm";
 import { APP_CONFIG } from "@/config/app";
 import { VOCAB_N5, getVocabBySlug, getVocabSlug } from "@/data/vocab-n5";
@@ -72,6 +73,12 @@ export default async function VocabDetailPage({
 
   return (
     <div className="space-y-6">
+      <ReferenceBankBreadcrumb
+        locale={locale}
+        section="vocab"
+        currentLabel={entry.word}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${locale}/vocab`}

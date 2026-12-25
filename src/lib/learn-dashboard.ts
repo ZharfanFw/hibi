@@ -17,6 +17,16 @@ export interface KanaStageSummary {
   total: number;
   mastered: number;
   learning: number;
+  hiraganaTotal: number;
+  hiraganaMastered: number;
+  hiraganaLearning: number;
+  hiraganaRatio: number;
+  hiraganaPercent: number;
+  katakanaTotal: number;
+  katakanaMastered: number;
+  katakanaLearning: number;
+  katakanaRatio: number;
+  katakanaPercent: number;
   hiraganaBasicTotal: number;
   hiraganaBasicMastered: number;
   katakanaBasicTotal: number;
@@ -63,26 +73,46 @@ export function isNewLearner(snapshot: ProgressSnapshot): boolean {
   return true;
 }
 
-export function computeKanaStageSummary(
+function summarizeKanaScript(
+  list: typeof HIRAGANA_LIST,
   learningStates: Readonly<Record<string, LearningStatus>>,
-): KanaStageSummary {
-  const hiraganaBasic = HIRAGANA_LIST.filter((k) => k.category === "basic");
-  const katakanaBasic = KATAKANA_LIST.filter((k) => k.category === "basic");
+) {
   let mastered = 0;
   let learning = 0;
+  let basicTotal = 0;
+  let basicMastered = 0;
 
-  for (const kana of ALL_KANA) {
+  for (const kana of list) {
     const state = learningStates[kana.id];
     if (state === "mastered") mastered += 1;
     else if (state === "learning") learning += 1;
+    if (kana.category === "basic") {
+      basicTotal += 1;
+      if (state === "mastered") basicMastered += 1;
+    }
   }
 
-  const hiraganaBasicMastered = hiraganaBasic.filter(
-    (k) => learningStates[k.id] === "mastered",
-  ).length;
-  const katakanaBasicMastered = katakanaBasic.filter(
-    (k) => learningStates[k.id] === "mastered",
-  ).length;
+  const total = list.length;
+  const ratio = total > 0 ? mastered / total : 0;
+
+  return {
+    total,
+    mastered,
+    learning,
+    ratio,
+    percent: Math.round(ratio * 100),
+    basicTotal,
+    basicMastered,
+  };
+}
+
+export function computeKanaStageSummary(
+  learningStates: Readonly<Record<string, LearningStatus>>,
+): KanaStageSummary {
+  const hiragana = summarizeKanaScript(HIRAGANA_LIST, learningStates);
+  const katakana = summarizeKanaScript(KATAKANA_LIST, learningStates);
+  const mastered = hiragana.mastered + katakana.mastered;
+  const learning = hiragana.learning + katakana.learning;
   const total = ALL_KANA.length;
   const ratio = total > 0 ? mastered / total : 0;
 
@@ -90,10 +120,20 @@ export function computeKanaStageSummary(
     total,
     mastered,
     learning,
-    hiraganaBasicTotal: hiraganaBasic.length,
-    hiraganaBasicMastered,
-    katakanaBasicTotal: katakanaBasic.length,
-    katakanaBasicMastered,
+    hiraganaTotal: hiragana.total,
+    hiraganaMastered: hiragana.mastered,
+    hiraganaLearning: hiragana.learning,
+    hiraganaRatio: hiragana.ratio,
+    hiraganaPercent: hiragana.percent,
+    katakanaTotal: katakana.total,
+    katakanaMastered: katakana.mastered,
+    katakanaLearning: katakana.learning,
+    katakanaRatio: katakana.ratio,
+    katakanaPercent: katakana.percent,
+    hiraganaBasicTotal: hiragana.basicTotal,
+    hiraganaBasicMastered: hiragana.basicMastered,
+    katakanaBasicTotal: katakana.basicTotal,
+    katakanaBasicMastered: katakana.basicMastered,
     ratio,
     percent: Math.round(ratio * 100),
   };
@@ -236,4 +276,39 @@ export function computeRecommendedAction({
     kind: "exams",
     href: `/${locale}/exams`,
   };
+}
+
+export interface ResolvedUnitPrerequisite {
+  id: string;
+  slug: string;
+  title: LearningUnit["title"];
+  order: number;
+  unitKind?: LearningUnit["unitKind"];
+}
+
+export function resolveUnitPrerequisites(
+  unit: Pick<LearningUnit, "prerequisiteUnitIds">,
+  unitById: ReadonlyMap<string, LearningUnit>,
+): ResolvedUnitPrerequisite[] {
+  const ids = unit.prerequisiteUnitIds;
+  if (!ids || ids.length === 0) return [];
+
+  const seen = new Set<string>();
+  const resolved: ResolvedUnitPrerequisite[] = [];
+
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const target = unitById.get(id);
+    if (!target) continue;
+    resolved.push({
+      id: target.id,
+      slug: target.slug,
+      title: target.title,
+      order: target.order,
+      ...(target.unitKind !== undefined ? { unitKind: target.unitKind } : {}),
+    });
+  }
+
+  return resolved;
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { VocabBrowser, type VocabSummaryItem, type VocabUnitOption } from "@/components/VocabBrowser";
 import { APP_CONFIG } from "@/config/app";
 import { N5_UNITS } from "@/data/units-n5";
@@ -72,14 +71,8 @@ export default async function VocabIndexPage({
 
   return (
     <div className="space-y-8">
-      <div className="space-y-4">
-        <Link
-          href={`/${locale}/n5`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {messages.vocab.backToHub}
-        </Link>
+      <div className="space-y-3">
+        <ReferenceBankBreadcrumb locale={locale} section="vocab" />
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-accent">

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { BilingualCopy } from "@/components/BilingualCopy";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { DOKKAI_N5, getDokkaiSlug } from "@/data/dokkai-n5";
 import { isLocale } from "@/lib/i18n";
@@ -42,14 +43,8 @@ export default async function DokkaiIndexPage({
 
   return (
     <div className="space-y-8">
-      <div className="space-y-4">
-        <Link
-          href={`/${locale}/n5`}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          {messages.dokkai.backToHub}
-        </Link>
+      <div className="space-y-3">
+        <ReferenceBankBreadcrumb locale={locale} section="dokkai" />
 
         <div className="space-y-2">
           <p className="text-xs font-medium text-accent">

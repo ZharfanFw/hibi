@@ -201,6 +201,19 @@ export interface UiMessages {
     previewStrokeLink: string;
     previewClose: string;
     masteryLegendLabel: string;
+    masteryTitle: string;
+    masterySubtitle: string;
+    masteryLoading: string;
+    masteryError: string;
+    masteryEmptyHint: string;
+    hiraganaMasteryLabel: string;
+    katakanaMasteryLabel: string;
+    basicMilestoneLabel: string;
+    learningCountLabel: string;
+    stage0FramingTitle: string;
+    stage0FramingBody: string;
+    openStage0Cta: string;
+    openCurriculumCta: string;
   };
   n5: {
     eyebrow: string;
@@ -227,6 +240,31 @@ export interface UiMessages {
     openUnit: string;
     choukaiSlotUnit: string;
     pendingChoukaiSummary: string;
+    stagesCountLabel: string;
+    unitsCountLabel: string;
+    softGuidedNote: string;
+    skipStage0Cta: string;
+    activeStageBadge: string;
+    stageCompletedBadge: string;
+    stageProgressLabel: string;
+    reviewUnitLabel: string;
+    romajiOnDefault: string;
+    romajiOffDefault: string;
+    romajiOnShort: string;
+    romajiOffShort: string;
+    prerequisitesLabel: string;
+    unitItemsLabel: string;
+    unitCompletedBadge: string;
+    unitInProgressBadge: string;
+    nextUpBadge: string;
+    unitContinueCta: string;
+    unitReviewCta: string;
+    unitMiniCheckBest: string;
+    loadingLabel: string;
+    errorTitle: string;
+    errorBody: string;
+    errorProgressPaused: string;
+    retry: string;
   };
   unit: {
     eyebrow: string;
@@ -976,7 +1014,7 @@ const ID_MESSAGES: UiMessages = {
     noModulesAvailable: "Belum ada modul yang terdaftar pada kategori ini.",
   },
   kana: {
-    eyebrow: "Dasar tulisan Jepang",
+    eyebrow: "Bank Referensi · Aksara Jepang",
     title: "Tabel Hiragana & Katakana",
     subtitle:
       "Jelajahi tabel lengkap dasar, dakuten, handakuten, dan yoon. Ketuk karakter mana pun untuk melihat animasi urutan goresan KanjiVG langkah demi langkah.",
@@ -1049,12 +1087,28 @@ const ID_MESSAGES: UiMessages = {
     previewStrokeLink: "Lihat urutan goresan",
     previewClose: "Tutup pratinjau",
     masteryLegendLabel: "Status penguasaan",
+    masteryTitle: "Penguasaan Kana",
+    masterySubtitle: "Lacak karakter yang sudah ditandai hafal pada Hiragana dan Katakana.",
+    masteryLoading: "Memuat progres penguasaan Kana...",
+    masteryError:
+      "Progres penguasaan Kana sementara tidak dapat dibaca. Tabel dan urutan goresan tetap dapat dipakai.",
+    masteryEmptyHint:
+      "Belum ada karakter yang ditandai hafal. Ketuk karakter mana pun untuk melihat urutan goresan dan menandai status belajarmu.",
+    hiraganaMasteryLabel: "Hiragana",
+    katakanaMasteryLabel: "Katakana",
+    basicMilestoneLabel: "Dasar (gojūon)",
+    learningCountLabel: "sedang dipelajari",
+    stage0FramingTitle: "Alat lookup di Bank Referensi",
+    stage0FramingBody:
+      "Halaman ini berfungsi untuk mencari bacaan dan melihat animasi urutan goresan KanjiVG secara bebas. Untuk belajar ritme mora, vokal panjang, sokuon っ, dan latihan kontekstual terarah, gunakan Unit terpandu di Stage 0.",
+    openStage0Cta: "Buka Stage 0",
+    openCurriculumCta: "Lihat Kurikulum JLPT N5",
   },
   n5: {
-    eyebrow: "Kurikulum JLPT N5",
-    title: "Fondasi N5",
+    eyebrow: "Track JLPT N5",
+    title: "Kurikulum JLPT N5",
     subtitle:
-      "Paket dasar kanji dan kosakata N5 terverifikasi lengkap dengan animasi urutan goresan KanjiVG, kalimat contoh beranotasi, serta tabel konjugasi otomatis.",
+      "Silabus terstruktur dari Stage 0 sampai Stage 6 dengan Soft-Guided Progression: setiap Unit dan Review Unit tetap terbuka bebas tanpa kunci.",
     kanjiTitle: "Kanji N5",
     kanjiDesc:
       "Karakter fondasi lengkap dengan onyomi, kunyomi, jumlah goresan, contoh kosakata tertaut, dan viewer urutan goresan.",
@@ -1075,13 +1129,40 @@ const ID_MESSAGES: UiMessages = {
     comingSoon: "Segera Hadir",
     audioPendingBadge: "Audio ditunda",
     itemCountUnit: "item",
-    verifiedSummary: "item fondasi aktif terverifikasi",
-    unitsTitle: "Unit Tematik N5",
+    verifiedSummary: "item referensi aktif terverifikasi",
+    unitsTitle: "Silabus Stage 0–6",
     unitsDesc:
-      "Ikuti alur belajar terpadu yang menggabungkan kanji, kosakata, bunpou, dokkai, dan mini-check dalam tiga unit tematik.",
-    openUnit: "Buka unit",
+      "Hanya Stage aktifmu yang dibuka secara otomatis. Klik Stage lain untuk meninjau atau langsung membuka Unit mana pun.",
+    openUnit: "Buka Unit",
     choukaiSlotUnit: "slot choukai",
     pendingChoukaiSummary: "slot choukai (audio tertunda)",
+    stagesCountLabel: "Stage",
+    unitsCountLabel: "Unit",
+    softGuidedNote:
+      "Soft-Guided Progression — seluruh Unit terbuka tanpa kunci; prasyarat bersifat saran.",
+    skipStage0Cta: "Sudah bisa kana? Lewati Stage 0 →",
+    activeStageBadge: "Stage aktif",
+    stageCompletedBadge: "Stage selesai",
+    stageProgressLabel: "Unit selesai",
+    reviewUnitLabel: "Review Unit",
+    romajiOnDefault: "Scaffolding Decay: romaji aktif default",
+    romajiOffDefault: "Scaffolding Decay: romaji nonaktif default",
+    romajiOnShort: "Romaji aktif",
+    romajiOffShort: "Romaji nonaktif",
+    prerequisitesLabel: "Disarankan sebelumnya:",
+    unitItemsLabel: "item selesai",
+    unitCompletedBadge: "Selesai",
+    unitInProgressBadge: "Berjalan",
+    nextUpBadge: "Berikutnya",
+    unitContinueCta: "Lanjutkan",
+    unitReviewCta: "Ulangi",
+    unitMiniCheckBest: "Mini-Check terbaik",
+    loadingLabel: "Memuat progres kurikulum...",
+    errorTitle: "Progres lokal sementara tidak dapat dibaca",
+    errorBody:
+      "Seluruh Unit tetap dapat dibuka, namun progres penyelesaian dijeda hingga penyimpanan lokal berhasil dimuat ulang.",
+    errorProgressPaused: "Progres dijeda",
+    retry: "Coba lagi",
   },
   unit: {
     eyebrow: "Unit Tematik N5",
@@ -1133,7 +1214,7 @@ const ID_MESSAGES: UiMessages = {
     dokkaiReadLink: "Baca teks lengkap",
   },
   bunpou: {
-    eyebrow: "Fondasi JLPT N5",
+    eyebrow: "Bank Referensi · JLPT N5",
     title: "Tata Bahasa (Bunpou) N5",
     subtitle:
       "10 pola kalimat inti N5 lengkap dengan penjelasan bilingual, catatan penggunaan, dan kalimat contoh beranotasi. Klik kosakata bergaris bawah untuk melihat arti singkat.",
@@ -1152,7 +1233,7 @@ const ID_MESSAGES: UiMessages = {
     sourceOriginal: "Penjelasan & contoh orisinal Hibi",
   },
   dokkai: {
-    eyebrow: "Fondasi JLPT N5",
+    eyebrow: "Bank Referensi · JLPT N5",
     title: "Bacaan Pendek (Dokkai) N5",
     subtitle:
       "Latih pemahaman paragraf pendek dengan toggle furigana/romaji, popover kosakata langsung, dan kuis pilihan ganda yang mencatat kesalahan ke Bank Soal Salah.",
@@ -1183,7 +1264,7 @@ const ID_MESSAGES: UiMessages = {
     sourceOriginal: "Bacaan & soal orisinal Hibi",
   },
   choukai: {
-    eyebrow: "Fondasi JLPT N5",
+    eyebrow: "Bank Referensi · JLPT N5",
     title: "Slot Choukai (Listening)",
     subtitle:
       "Halaman ini menandai secara jujur bahwa rekaman audio statis belum tersedia di MVP. Anda tetap dapat membaca transkrip sementara sambil menunggu aset audio siap.",
@@ -1214,7 +1295,7 @@ const ID_MESSAGES: UiMessages = {
     kindDokkai: "Dokkai",
   },
   kanji: {
-    eyebrow: "Fondasi JLPT N5",
+    eyebrow: "Bank Referensi · JLPT N5",
     title: "Daftar Kanji N5",
     subtitle:
       "Pilih karakter kanji untuk melihat bacaan onyomi/kunyomi, arti bilingual, contoh kosakata tertaut, dan animasi urutan goresan KanjiVG yang dimuat saat dibuka.",
@@ -1234,7 +1315,7 @@ const ID_MESSAGES: UiMessages = {
     sourceOriginal: "Penjelasan orisinal Hibi · SVG KanjiVG",
   },
   vocab: {
-    eyebrow: "Fondasi JLPT N5",
+    eyebrow: "Bank Referensi · JLPT N5",
     title: "Daftar Kosakata N5",
     subtitle:
       "Saring kosakata berdasarkan kelas kata. Halaman kata kerja dan kata sifat menampilkan tabel konjugasi otomatis untuk bentuk dasar N5.",
@@ -1887,7 +1968,7 @@ const EN_MESSAGES: UiMessages = {
     noModulesAvailable: "No modules are listed under this category yet.",
   },
   kana: {
-    eyebrow: "Japanese writing foundations",
+    eyebrow: "Reference Bank · Japanese Writing",
     title: "Hiragana & Katakana Charts",
     subtitle:
       "Browse the complete basic, dakuten, handakuten, and yoon charts. Select any character for its lazy-loaded KanjiVG stroke-order viewer.",
@@ -1960,12 +2041,28 @@ const EN_MESSAGES: UiMessages = {
     previewStrokeLink: "Open stroke order",
     previewClose: "Close preview",
     masteryLegendLabel: "Mastery status",
+    masteryTitle: "Kana mastery",
+    masterySubtitle: "Track characters you have marked mastered across Hiragana and Katakana.",
+    masteryLoading: "Loading Kana mastery progress...",
+    masteryError:
+      "Kana mastery progress could not be read right now. The chart and stroke-order viewer remain usable.",
+    masteryEmptyHint:
+      "No characters marked mastered yet. Select any character to view stroke order and track your progress.",
+    hiraganaMasteryLabel: "Hiragana",
+    katakanaMasteryLabel: "Katakana",
+    basicMilestoneLabel: "Basic (gojūon)",
+    learningCountLabel: "learning",
+    stage0FramingTitle: "Reference Bank lookup tool",
+    stage0FramingBody:
+      "Use this interactive chart and KanjiVG stroke-order viewer for quick lookup and free practice. For guided practice on mora rhythm, long vowels, small っ, and contextual reading, follow the Stage 0 Units.",
+    openStage0Cta: "Open Stage 0",
+    openCurriculumCta: "View JLPT N5 Curriculum",
   },
   n5: {
-    eyebrow: "JLPT N5 Curriculum",
-    title: "N5 Foundation",
+    eyebrow: "JLPT N5 Track",
+    title: "JLPT N5 Curriculum",
     subtitle:
-      "Verified N5 starter kanji and vocabulary with lazy-loaded KanjiVG stroke order, annotated example sentences, and automatic conjugation tables.",
+      "Structured syllabus from Stage 0 through Stage 6 using Soft-Guided Progression: every Unit and Review Unit stays open without hard locks.",
     kanjiTitle: "N5 Kanji",
     kanjiDesc:
       "Core characters with onyomi, kunyomi, stroke counts, linked example vocabulary, and step-by-step stroke order animations.",
@@ -1986,13 +2083,40 @@ const EN_MESSAGES: UiMessages = {
     comingSoon: "Coming Soon",
     audioPendingBadge: "Audio pending",
     itemCountUnit: "items",
-    verifiedSummary: "verified active foundation items",
-    unitsTitle: "N5 Thematic Units",
+    verifiedSummary: "verified active reference items",
+    unitsTitle: "Stage 0–6 syllabus",
     unitsDesc:
-      "Follow an integrated flow combining kanji, vocabulary, bunpou, dokkai, and mini-checks across three thematic units.",
-    openUnit: "Open unit",
+      "Only your active Stage opens by default. Expand any other Stage to inspect or jump straight into a Unit.",
+    openUnit: "Open Unit",
     choukaiSlotUnit: "choukai slots",
     pendingChoukaiSummary: "choukai slots (audio pending)",
+    stagesCountLabel: "Stages",
+    unitsCountLabel: "Units",
+    softGuidedNote:
+      "Soft-Guided Progression — every Unit stays open without locks; prerequisites are suggestions.",
+    skipStage0Cta: "Already read kana? Skip Stage 0 →",
+    activeStageBadge: "Active Stage",
+    stageCompletedBadge: "Stage complete",
+    stageProgressLabel: "Units completed",
+    reviewUnitLabel: "Review Unit",
+    romajiOnDefault: "Scaffolding Decay: Romaji ON default",
+    romajiOffDefault: "Scaffolding Decay: Romaji OFF default",
+    romajiOnShort: "Romaji ON",
+    romajiOffShort: "Romaji OFF",
+    prerequisitesLabel: "Suggested before:",
+    unitItemsLabel: "items completed",
+    unitCompletedBadge: "Completed",
+    unitInProgressBadge: "In progress",
+    nextUpBadge: "Next up",
+    unitContinueCta: "Continue",
+    unitReviewCta: "Review",
+    unitMiniCheckBest: "Best Mini-Check",
+    loadingLabel: "Loading curriculum progress...",
+    errorTitle: "Local progress could not be read",
+    errorBody:
+      "Every Unit remains open, but completion bars are paused until local storage recovers.",
+    errorProgressPaused: "Progress paused",
+    retry: "Retry",
   },
   unit: {
     eyebrow: "N5 Thematic Unit",
@@ -2044,7 +2168,7 @@ const EN_MESSAGES: UiMessages = {
     dokkaiReadLink: "Read full passage",
   },
   bunpou: {
-    eyebrow: "JLPT N5 Foundation",
+    eyebrow: "Reference Bank · JLPT N5",
     title: "N5 Grammar (Bunpou)",
     subtitle:
       "10 core N5 sentence patterns with bilingual explanations, usage notes, and annotated examples. Select dotted-underlined words for quick meanings.",
@@ -2063,7 +2187,7 @@ const EN_MESSAGES: UiMessages = {
     sourceOriginal: "Original Hibi explanations & examples",
   },
   dokkai: {
-    eyebrow: "JLPT N5 Foundation",
+    eyebrow: "Reference Bank · JLPT N5",
     title: "N5 Short Reading (Dokkai)",
     subtitle:
       "Practice short passages with furigana/romaji toggles, inline word popovers, and comprehension quizzes that record mistakes to your Wrong Answer Bank.",
@@ -2094,7 +2218,7 @@ const EN_MESSAGES: UiMessages = {
     sourceOriginal: "Original Hibi passages & questions",
   },
   choukai: {
-    eyebrow: "JLPT N5 Foundation",
+    eyebrow: "Reference Bank · JLPT N5",
     title: "Choukai (Listening) Slots",
     subtitle:
       "This page honestly marks that static audio files are not bundled in the MVP yet. You can still study the dialogues via temporary transcripts.",
@@ -2125,7 +2249,7 @@ const EN_MESSAGES: UiMessages = {
     kindDokkai: "Reading",
   },
   kanji: {
-    eyebrow: "JLPT N5 Foundation",
+    eyebrow: "Reference Bank · JLPT N5",
     title: "N5 Kanji Index",
     subtitle:
       "Select any kanji to study its onyomi/kunyomi readings, bilingual meanings, linked vocabulary examples, and lazy-loaded KanjiVG stroke order.",
@@ -2145,7 +2269,7 @@ const EN_MESSAGES: UiMessages = {
     sourceOriginal: "Original Hibi notes · KanjiVG SVG",
   },
   vocab: {
-    eyebrow: "JLPT N5 Foundation",
+    eyebrow: "Reference Bank · JLPT N5",
     title: "N5 Vocabulary Index",
     subtitle:
       "Filter vocabulary by part of speech. Verb and adjective detail pages display automatic conjugation tables for core N5 forms.",

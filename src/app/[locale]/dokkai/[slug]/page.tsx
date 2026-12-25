@@ -7,6 +7,7 @@ import { BilingualCopy } from "@/components/BilingualCopy";
 import { ChoukaiSlotCard } from "@/components/ChoukaiSlotCard";
 import { DokkaiQuizCard } from "@/components/DokkaiQuizCard";
 import { DokkaiTranslationToggle } from "@/components/DokkaiTranslationToggle";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { DOKKAI_N5, getDokkaiBySlug, getDokkaiSlug } from "@/data/dokkai-n5";
@@ -65,6 +66,7 @@ export default async function DokkaiDetailPage({
   const crossLinks = buildCrossLinkMap(CONTENT_BUNDLE, refIds, locale);
 
   const currentIndex = DOKKAI_N5.findIndex((item) => item.id === entry.id);
+  const titleText = resolveBilingual(entry.title, locale).text;
   const prevEntry = currentIndex > 0 ? DOKKAI_N5[currentIndex - 1] : undefined;
   const nextEntry =
     currentIndex >= 0 && currentIndex < DOKKAI_N5.length - 1
@@ -73,6 +75,12 @@ export default async function DokkaiDetailPage({
 
   return (
     <div className="space-y-6">
+      <ReferenceBankBreadcrumb
+        locale={locale}
+        section="dokkai"
+        currentLabel={titleText}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${locale}/dokkai`}

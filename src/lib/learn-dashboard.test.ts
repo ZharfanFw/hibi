@@ -10,6 +10,7 @@ import {
   computeUnitsStageSummary,
   isNewLearner,
   resolveActiveStage,
+  resolveUnitPrerequisites,
 } from "./learn-dashboard";
 
 function makeSnapshot(overrides: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
@@ -75,6 +76,46 @@ describe("learn-dashboard", () => {
     expect(summary.katakanaBasicMastered).toBe(1);
     expect(summary.ratio).toBeGreaterThan(0);
     expect(summary.ratio).toBeLessThanOrEqual(1);
+  });
+
+  it("computes full per-script Hiragana and Katakana mastery counts and percentages", () => {
+    const hiraBasic = HIRAGANA_LIST.filter((k) => k.category === "basic");
+    const hiraDakuten = HIRAGANA_LIST.filter((k) => k.category === "dakuten");
+    const kataBasic = KATAKANA_LIST.filter((k) => k.category === "basic");
+
+    const summary = computeKanaStageSummary({
+      [hiraBasic[0].id]: "mastered",
+      [hiraDakuten[0].id]: "mastered",
+      [hiraBasic[1].id]: "learning",
+      [kataBasic[0].id]: "mastered",
+      [kataBasic[1].id]: "learning",
+      [kataBasic[2].id]: "learning",
+    });
+
+    expect(summary.hiraganaTotal).toBe(HIRAGANA_LIST.length);
+    expect(summary.hiraganaMastered).toBe(2);
+    expect(summary.hiraganaLearning).toBe(1);
+    expect(summary.hiraganaRatio).toBeCloseTo(2 / HIRAGANA_LIST.length);
+    expect(summary.hiraganaPercent).toBe(
+      Math.round((2 / HIRAGANA_LIST.length) * 100),
+    );
+    expect(summary.hiraganaBasicMastered).toBe(1);
+
+    expect(summary.katakanaTotal).toBe(KATAKANA_LIST.length);
+    expect(summary.katakanaMastered).toBe(1);
+    expect(summary.katakanaLearning).toBe(2);
+    expect(summary.katakanaRatio).toBeCloseTo(1 / KATAKANA_LIST.length);
+    expect(summary.katakanaPercent).toBe(
+      Math.round((1 / KATAKANA_LIST.length) * 100),
+    );
+
+    const empty = computeKanaStageSummary({});
+    expect(empty.hiraganaMastered).toBe(0);
+    expect(empty.hiraganaLearning).toBe(0);
+    expect(empty.hiraganaPercent).toBe(0);
+    expect(empty.katakanaMastered).toBe(0);
+    expect(empty.katakanaLearning).toBe(0);
+    expect(empty.katakanaPercent).toBe(0);
   });
 
   it("summarizes unit completion progress", () => {
@@ -364,5 +405,54 @@ describe("learn-dashboard", () => {
         snapshot: allDoneSnapshot,
       }),
     ).toBeNull();
+  });
+
+  it("resolves readable unit prerequisites and filters out unknown or duplicate IDs", () => {
+    const unitById = new Map(N5_UNITS.map((unit) => [unit.id, unit]));
+    const first = N5_UNITS[0];
+    const second = N5_UNITS[1];
+    const review = N5_UNITS.find((u) => u.unitKind === "review")!;
+
+    expect(
+      resolveUnitPrerequisites(
+        {
+          prerequisiteUnitIds: [
+            second.id,
+            "missing-internal-id",
+            first.id,
+            second.id,
+            review.id,
+          ],
+        },
+        unitById,
+      ),
+    ).toEqual([
+      {
+        id: second.id,
+        slug: second.slug,
+        title: second.title,
+        order: second.order,
+        unitKind: second.unitKind,
+      },
+      {
+        id: first.id,
+        slug: first.slug,
+        title: first.title,
+        order: first.order,
+        unitKind: first.unitKind,
+      },
+      {
+        id: review.id,
+        slug: review.slug,
+        title: review.title,
+        order: review.order,
+        unitKind: review.unitKind,
+      },
+    ]);
+
+    expect(resolveUnitPrerequisites({}, unitById)).toEqual([]);
+    expect(
+      resolveUnitPrerequisites({ prerequisiteUnitIds: [] }, unitById),
+    ).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import { AnnotatedText } from "@/components/AnnotatedText";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { KanaRomajiText } from "@/components/KanaRomajiText";
 import { LearningStatusControls } from "@/components/LearningStatusControls";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { StrokeOrderViewer } from "@/components/StrokeOrderViewer";
 import { APP_CONFIG } from "@/config/app";
 import { KANJI_N5, getKanjiBySlug, getKanjiSlug } from "@/data/kanji-n5";
@@ -74,7 +75,13 @@ export default async function KanjiDetailPage({
       : undefined;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <ReferenceBankBreadcrumb
+        locale={locale}
+        section="kanji"
+        currentLabel={entry.char}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${locale}/kanji`}

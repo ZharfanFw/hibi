@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Info } from "lucide-react";
 import { AnnotatedText } from "@/components/AnnotatedText";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { LearningStatusControls } from "@/components/LearningStatusControls";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { GRAMMAR_N5, getGrammarBySlug, getGrammarSlug } from "@/data/grammar-n5";
@@ -73,6 +74,12 @@ export default async function BunpouDetailPage({
 
   return (
     <div className="space-y-6">
+      <ReferenceBankBreadcrumb
+        locale={locale}
+        section="bunpou"
+        currentLabel={entry.pattern}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${locale}/bunpou`}

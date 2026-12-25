@@ -6,6 +6,7 @@ import { AudioSlot } from "@/components/AudioSlot";
 import { BilingualCopy } from "@/components/BilingualCopy";
 import { KanaRomajiText } from "@/components/KanaRomajiText";
 import { LearningStatusControls } from "@/components/LearningStatusControls";
+import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { StrokeOrderViewer } from "@/components/StrokeOrderViewer";
 import { APP_CONFIG } from "@/config/app";
 import {
@@ -115,7 +116,13 @@ export default async function KanaDetailPage({
       : `/${locale}/kana`;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <ReferenceBankBreadcrumb
+        locale={locale}
+        section="kana"
+        currentLabel={entry.char}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={backHref}
