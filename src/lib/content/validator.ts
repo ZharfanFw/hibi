@@ -1,3 +1,4 @@
+import { DOMAIN_SLUG_PREFIXES, type SlugDomain } from "./routes";
 import {
   contentBundleSchema,
   type AudioSlot,
@@ -77,15 +78,6 @@ const EMPTY_COUNTS: ContentCounts = {
 };
 
 const TEMPLATE_EXAMPLE_ID_RE = /^ini adalah\b/i;
-
-const DOMAIN_SLUG_PREFIXES = {
-  kanji: /^kanji-n[345]-/,
-  vocab: /^vocab-n[345]-/,
-  grammar: /^grammar-n[345]-/,
-  dokkai: /^dokkai-n[345]-/,
-} as const;
-
-type SlugDomain = keyof typeof DOMAIN_SLUG_PREFIXES;
 
 function registerDomainSlug(
   seenSlugs: Map<string, { itemId: string; path: string }>,

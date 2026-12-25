@@ -12,6 +12,12 @@ Canonical triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 Single-context (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
 
+### Coding standards & multi-track pointers
+
+- **Review rules**: Read `CODING_STANDARDS.md` during code review (judgement calls only).
+- **Content & routing**: Read `src/data/bundle.ts` (`CONTENT_BUNDLE`) and `src/lib/content/routes.ts` for cross-level lookups, flat slugs, and track routes.
+- **Authoring & media**: Read `docs/curriculum/authoring-guide.md` when authoring units, overlays, manifests, or N4 audio (`~/.venvs/tts/bin/python3`).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

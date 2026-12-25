@@ -24,6 +24,14 @@ jobs:
       - name: Validate content
         run: npm run validate:content
 
+      - name: Check search index freshness
+        run: |
+          npm run build:search-index
+          git diff --exit-code public/search-index.json
+
+      - name: Check N4 audio script
+        run: python3 -m py_compile scripts/generate-n4-s1-audio.py
+
       - name: Typecheck
         run: npm run typecheck
 

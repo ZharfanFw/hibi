@@ -27,8 +27,8 @@ Manifest JSON format (e.g. scripts/data/n4-s1-audio-manifest.json):
 
 Usage:
   python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --dry-run
-  /tmp/tts-venv/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json
-  /tmp/tts-venv/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --unit n4-s1-u01-potential-form --force
+  ~/.venvs/tts/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json
+  ~/.venvs/tts/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --unit n4-s1-u01-potential-form --force
 """
 
 from __future__ import annotations
@@ -359,8 +359,8 @@ async def async_main(args: argparse.Namespace) -> int:
         print(
             "Error: Python package 'edge-tts' is not installed in this environment.\n"
             "Install it with:\n"
-            "  python3 -m venv /tmp/tts-venv && /tmp/tts-venv/bin/pip install edge-tts\n"
-            "Then run this script with /tmp/tts-venv/bin/python3.",
+            "  python3 -m venv ~/.venvs/tts && ~/.venvs/tts/bin/pip install edge-tts\n"
+            "Then run this script with ~/.venvs/tts/bin/python3.",
             file=sys.stderr,
         )
         return 1

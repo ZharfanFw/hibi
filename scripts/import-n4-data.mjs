@@ -1,8 +1,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { registerHooks, stripTypeScriptTypes } from "node:module";
 import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 const ROOT = process.cwd();
+const SRC_ROOT = path.join(ROOT, "src");
 const CACHE_DIR = path.join(ROOT, ".cache", "edrdg");
 const KANJIVG_DIR = path.join(ROOT, "public", "kanjivg");
 const MANIFEST_DIR = path.join(ROOT, "scripts", "data");
@@ -48,40 +51,61 @@ function inspectSvgOnDisk(char) {
   return { hex, exists: true, strokeCount: pathTags.length };
 }
 
-function loadExistingN5Inventory() {
-  const kanjiRaw = readFileSync(path.join(ROOT, "src/data/kanji-n5.ts"), "utf8");
-  const kanjiImpRaw = readFileSync(path.join(ROOT, "src/data/kanji-n5-imported.ts"), "utf8");
-  const kStart = kanjiImpRaw.indexOf("= [") + 2;
-  const kImpJson = JSON.parse(kanjiImpRaw.slice(kStart, kanjiImpRaw.lastIndexOf("]") + 1));
+function resolveTsTarget(basePath) {
+  for (const candidate of [
+    basePath,
+    `${basePath}.ts`,
+    `${basePath}.tsx`,
+    path.join(basePath, "index.ts"),
+  ]) {
+    if (existsSync(candidate) && candidate.endsWith(".ts")) {
+      return candidate;
+    }
+  }
+  return null;
+}
 
-  const n5KanjiChars = new Set([
-    ...[...kanjiRaw.matchAll(/slug:\s*"[^"]+",\s*\n\s*char:\s*"([^"]+)"/g)].map((m) => m[1]),
-    ...kImpJson.map((e) => e.char),
-  ]);
-  const n5KanjiSlugs = new Set([
-    ...[...kanjiRaw.matchAll(/slug:\s*"([^"]+)",\s*\n\s*char:\s*"[^"]+"/g)].map((m) => m[1]),
-    ...kImpJson.map((e) => e.id.replace(/^kanji-n5-/, "")),
-  ]);
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (specifier.startsWith("@/")) {
+      const target = resolveTsTarget(path.join(SRC_ROOT, specifier.slice(2)));
+      if (target) {
+        return { url: pathToFileURL(target).href, shortCircuit: true };
+      }
+    }
+    if (
+      (specifier.startsWith("./") || specifier.startsWith("../")) &&
+      context.parentURL?.startsWith("file:")
+    ) {
+      const parentDir = path.dirname(fileURLToPath(context.parentURL));
+      const target = resolveTsTarget(path.resolve(parentDir, specifier));
+      if (target) {
+        return { url: pathToFileURL(target).href, shortCircuit: true };
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+  load(url, context, nextLoad) {
+    if (url.startsWith("file:") && url.endsWith(".ts")) {
+      const source = readFileSync(fileURLToPath(url), "utf8");
+      const transpiled = stripTypeScriptTypes(source, { mode: "strip" });
+      return { format: "module", source: transpiled, shortCircuit: true };
+    }
+    return nextLoad(url, context);
+  },
+});
 
-  const vocabRaw = readFileSync(path.join(ROOT, "src/data/vocab-n5.ts"), "utf8");
-  const vocabImpRaw = readFileSync(path.join(ROOT, "src/data/vocab-n5-imported.ts"), "utf8");
-  const vImpSlice = vocabImpRaw.slice(
-    vocabImpRaw.indexOf("export const IMPORTED_VOCAB_N5"),
-    vocabImpRaw.indexOf("export const IMPORTED_VOCAB_IDS_BY_UNIT"),
-  );
-  const vStart = vImpSlice.indexOf("= [") + 2;
-  const vImpJson = JSON.parse(vImpSlice.slice(vStart, vImpSlice.lastIndexOf("]") + 1));
+async function loadExistingN5Inventory() {
+  const { KANJI_N5 } = await import("@/data/kanji-n5");
+  const { VOCAB_N5 } = await import("@/data/vocab-n5");
+  const { getKanjiSlug, getVocabSlug } = await import("@/lib/content/routes");
 
-  const n5VocabWords = new Set([
-    ...[...vocabRaw.matchAll(/slug:\s*"[^"]+",\s*\n\s*word:\s*"([^"]+)"/g)].map((m) => m[1]),
-    ...vImpJson.map((e) => e.word),
-  ]);
-  const n5VocabSlugs = new Set([
-    ...[...vocabRaw.matchAll(/slug:\s*"([^"]+)",\s*\n\s*word:\s*"[^"]+"/g)].map((m) => m[1]),
-    ...vImpJson.map((e) => e.id.replace(/^vocab-n5-/, "")),
-  ]);
-
-  return { n5KanjiChars, n5KanjiSlugs, n5VocabWords, n5VocabSlugs };
+  return {
+    n5KanjiChars: new Set(KANJI_N5.map((entry) => entry.char)),
+    n5KanjiSlugs: new Set(KANJI_N5.map((entry) => getKanjiSlug(entry))),
+    n5VocabWords: new Set(VOCAB_N5.map((entry) => entry.word)),
+    n5VocabSlugs: new Set(VOCAB_N5.map((entry) => getVocabSlug(entry))),
+  };
 }
 
 function parseKanjidic2(xmlText, targetChars) {
@@ -207,7 +231,7 @@ function makeDraftExample(word, reading, romaji, meaningEn) {
   };
 }
 
-function main() {
+async function main() {
   const kanjiManifestPath = readArg("--kanji-manifest", DEFAULT_KANJI_MANIFEST);
   const vocabManifestPath = readArg("--vocab-manifest", DEFAULT_VOCAB_MANIFEST);
   const reportPath = readArg("--report", DEFAULT_REPORT_PATH);
@@ -226,7 +250,7 @@ function main() {
   const kanjiManifest = JSON.parse(readFileSync(kanjiManifestPath, "utf8"));
   const vocabManifest = JSON.parse(readFileSync(vocabManifestPath, "utf8"));
   const flatVocab = normalizeVocabRows(vocabManifest);
-  const { n5KanjiChars, n5KanjiSlugs, n5VocabWords, n5VocabSlugs } = loadExistingN5Inventory();
+  const { n5KanjiChars, n5KanjiSlugs, n5VocabWords, n5VocabSlugs } = await loadExistingN5Inventory();
 
   // Validate vocab uniqueness and core-kanji anchoring before emitting anything.
   const seenWords = new Set();
@@ -531,7 +555,7 @@ function main() {
 }
 
 try {
-  main();
+  await main();
 } catch (err) {
   console.error("[import-n4] Failed:", err);
   process.exit(1);

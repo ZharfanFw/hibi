@@ -9,20 +9,29 @@ import type {
   VocabEntry,
 } from "./schema";
 
+export const DOMAIN_SLUG_PREFIXES = {
+  kanji: /^kanji-n[345]-/,
+  vocab: /^vocab-n[345]-/,
+  grammar: /^grammar-n[345]-/,
+  dokkai: /^dokkai-n[345]-/,
+} as const;
+
+export type SlugDomain = keyof typeof DOMAIN_SLUG_PREFIXES;
+
 const LEVEL_PREFIX_ROUTES: ReadonlyArray<{
   prefix: RegExp;
   segment: string;
 }> = [
-  { prefix: /^kanji-n[345]-/, segment: "kanji" },
-  { prefix: /^vocab-n[345]-/, segment: "vocab" },
-  { prefix: /^grammar-n[345]-/, segment: "bunpou" },
-  { prefix: /^dokkai-n[345]-/, segment: "dokkai" },
+  { prefix: DOMAIN_SLUG_PREFIXES.kanji, segment: "kanji" },
+  { prefix: DOMAIN_SLUG_PREFIXES.vocab, segment: "vocab" },
+  { prefix: DOMAIN_SLUG_PREFIXES.grammar, segment: "bunpou" },
+  { prefix: DOMAIN_SLUG_PREFIXES.dokkai, segment: "dokkai" },
 ];
 
-const KANJI_PREFIX_RE = /^kanji-n[345]-/;
-const VOCAB_PREFIX_RE = /^vocab-n[345]-/;
-const GRAMMAR_PREFIX_RE = /^grammar-n[345]-/;
-const DOKKAI_PREFIX_RE = /^dokkai-n[345]-/;
+const KANJI_PREFIX_RE = DOMAIN_SLUG_PREFIXES.kanji;
+const VOCAB_PREFIX_RE = DOMAIN_SLUG_PREFIXES.vocab;
+const GRAMMAR_PREFIX_RE = DOMAIN_SLUG_PREFIXES.grammar;
+const DOKKAI_PREFIX_RE = DOMAIN_SLUG_PREFIXES.dokkai;
 
 const CANONICAL_UNIT_ID_RE = /^n[345]-s\d+-[ur]\d+-(.+)$/;
 const LEGACY_UNIT_ID_RE = /^n[1-5]-u\d+-(.+)$/;

@@ -146,9 +146,9 @@ node scripts/import-n4-data.mjs
 
 # 3. Generate audio choukai & dialog tempo N4 (-3% default, batas 0% s.d. -5%, jeda 250–400 ms)
 python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --dry-run
-/tmp/tts-venv/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json
+~/.venvs/tts/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json
 # Filter satu unit atau regenerasi paksa:
-/tmp/tts-venv/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --unit u01 --force
+~/.venvs/tts/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --unit u01 --force
 ```
 
 - Output audio tersimpan di `public/audio/choukai-n4/` dan `public/audio/dialogues-n4/`; file MP3 yang sudah ada dilewati otomatis kecuali `--force` diberikan.
