@@ -1,4 +1,4 @@
-import type { ChoukaiSlotItem } from "@/data/choukai-n5";
+import { getExamSlug } from "@/data/exams";
 import {
   getDokkaiSlug,
   getGrammarSlug,
@@ -64,10 +64,7 @@ function uniqueKeywords(values: readonly (string | undefined)[]): string[] {
   return result;
 }
 
-export function buildSearchIndex(
-  bundle: ContentBundle,
-  choukaiSlots: readonly ChoukaiSlotItem[] = [],
-): SearchIndex {
+export function buildSearchIndex(bundle: ContentBundle): SearchIndex {
   const items: SearchIndexItem[] = [];
 
   for (const entry of bundle.kana) {
@@ -237,7 +234,7 @@ export function buildSearchIndex(
   const seenChoukaiIds = new Set<string>();
   const allChoukai = [
     ...(bundle.choukai ?? []),
-    ...choukaiSlots,
+    ...(bundle.choukaiSlots ?? []),
   ];
   for (const slot of allChoukai) {
     if (seenChoukaiIds.has(slot.id)) continue;
@@ -276,7 +273,7 @@ export function buildSearchIndex(
       reading: pkg.sector ?? "",
       meaning: pkg.title,
       meta: pkg.sector ? `${typeLabel} · ${pkg.sector}` : typeLabel,
-      href: `/exams/${pkg.id.replace(/^exam-/, "")}`,
+      href: `/exams/${getExamSlug(pkg)}`,
       keywords: uniqueKeywords([
         pkg.examType,
         pkg.sector,

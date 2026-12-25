@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
+import {
+  formatUnitFilterLabel,
+  type LevelFilterValue,
+} from "@/lib/content/level-scope";
 import type { VocabEntry } from "@/lib/content/schema";
 import { type BilingualText, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -10,7 +14,9 @@ import type { LearningStatus } from "@/lib/storage";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { KanaRomajiText } from "./KanaRomajiText";
-import { LevelFilterPills, type LevelFilterValue } from "./LevelFilterPills";
+import { LevelEmptyState } from "./LevelEmptyState";
+import { LevelFilterPills } from "./LevelFilterPills";
+import { useLevelScope } from "./useLevelScope";
 
 export interface VocabUnitOption {
   id: string;
@@ -57,28 +63,33 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
   const { status: prefsStatus, snapshot, preferences } = useAppPreferences();
   const searchInputId = useId();
   const [query, setQuery] = useState("");
-  const [levelFilter, setLevelFilter] = useState<LevelFilterValue>("all");
   const [activeFilter, setActiveFilter] = useState<"all" | VocabEntry["partOfSpeech"]>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | LearningStatus>("all");
   const [unitFilter, setUnitFilter] = useState<string>("all");
 
+  const clearIncompatibleUnit = useCallback(
+    (nextLevel: LevelFilterValue) => {
+      if (nextLevel === "all") return;
+      setUnitFilter((currentUnit) => {
+        if (currentUnit === "all") return currentUnit;
+        const selectedUnit = units.find((u) => u.id === currentUnit);
+        return selectedUnit && (selectedUnit.level ?? "N5") !== nextLevel
+          ? "all"
+          : currentUnit;
+      });
+    },
+    [units],
+  );
+
+  const {
+    levelFilter,
+    setLevelFilter,
+    summary: levelSummary,
+    scopedItems: levelScopedItems,
+  } = useLevelScope(items, { onLevelChange: clearIncompatibleUnit });
+
   const learningStates: Record<string, LearningStatus> =
     prefsStatus === "ready" ? snapshot.learningStates : {};
-
-  const levelCounts = useMemo(() => {
-    let n5 = 0;
-    let n4 = 0;
-    for (const item of items) {
-      if (item.jlptLevel === "N5") n5 += 1;
-      else if (item.jlptLevel === "N4") n4 += 1;
-    }
-    return { all: items.length, N5: n5, N4: n4 };
-  }, [items]);
-
-  const levelScopedItems = useMemo(() => {
-    if (levelFilter === "all") return items;
-    return items.filter((item) => item.jlptLevel === levelFilter);
-  }, [items, levelFilter]);
 
   const visibleUnits = useMemo(() => {
     if (levelFilter === "all") return units;
@@ -133,16 +144,6 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
     });
   }, [activeFilter, learningStates, levelScopedItems, query, statusFilter, unitFilter]);
 
-  function handleLevelChange(nextLevel: LevelFilterValue) {
-    setLevelFilter(nextLevel);
-    if (nextLevel !== "all" && unitFilter !== "all") {
-      const selectedUnit = units.find((u) => u.id === unitFilter);
-      if (selectedUnit && (selectedUnit.level ?? "N5") !== nextLevel) {
-        setUnitFilter("all");
-      }
-    }
-  }
-
   function resetAllFilters() {
     setQuery("");
     setLevelFilter("all");
@@ -195,8 +196,8 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
         <LevelFilterPills
           locale={locale}
           value={levelFilter}
-          onChange={handleLevelChange}
-          counts={levelCounts}
+          onChange={setLevelFilter}
+          summary={levelSummary}
         />
 
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -263,9 +264,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
                         : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
                     }`}
                   >
-                    {unit.level === "N4"
-                      ? `N4 Unit ${unit.order}`
-                      : `Unit ${unit.order}`}
+                    {formatUnitFilterLabel(unit)}
                   </button>
                 );
               })}
@@ -324,18 +323,11 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
       </div>
 
       {visibleItems.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border-strong bg-surface p-6 text-center">
-          <p className="text-sm text-ink-secondary">
-            {messages.vocab.emptyFilter}
-          </p>
-          <button
-            type="button"
-            onClick={resetAllFilters}
-            className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent-soft px-4 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-ink"
-          >
-            {messages.vocab.resetFilter}
-          </button>
-        </div>
+        <LevelEmptyState
+          message={messages.vocab.emptyFilter}
+          resetLabel={messages.vocab.resetFilter}
+          onReset={resetAllFilters}
+        />
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {visibleItems.map((item) => {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ChoukaiSlotItem } from "@/data/choukai-n5";
 import { resolveContentHref } from "@/lib/content/routes";
-import type { ContentBundle } from "@/lib/content/schema";
+import type { ChoukaiEntry, ContentBundle } from "@/lib/content/schema";
 import { buildSearchIndex, searchIndex } from "./search";
 
 function makeBundle(): ContentBundle {
@@ -265,7 +264,7 @@ function makeBundle(): ContentBundle {
   };
 }
 
-function makeChoukaiSlots(): readonly ChoukaiSlotItem[] {
+function makeChoukaiSlots(): ChoukaiEntry[] {
   return [
     {
       id: "choukai-n5-greeting",
@@ -290,7 +289,7 @@ function makeChoukaiSlots(): readonly ChoukaiSlotItem[] {
 
 describe("search index and matcher", () => {
   it("builds serializable index entries for all content kinds including unit, dokkai, choukai, and exam", () => {
-    const index = buildSearchIndex(makeBundle(), makeChoukaiSlots());
+    const index = buildSearchIndex({ ...makeBundle(), choukaiSlots: makeChoukaiSlots() });
     expect(index.version).toBe(1);
     expect(index.items.map((item) => item.id)).toEqual([
       "kana-h-a",
@@ -310,7 +309,7 @@ describe("search index and matcher", () => {
   });
 
   it("matches unit, dokkai, choukai, and exam packages by id/en titles and resolves locale routes", () => {
-    const index = buildSearchIndex(makeBundle(), makeChoukaiSlots());
+    const index = buildSearchIndex({ ...makeBundle(), choukaiSlots: makeChoukaiSlots() });
 
     const unitResults = searchIndex(index, "Rutinitas Pagi", { kind: "unit" });
     expect(unitResults.map((r) => r.id)).toEqual(["n5-u01-perkenalan-harian"]);

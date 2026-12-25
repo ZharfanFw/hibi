@@ -2,14 +2,76 @@ import { DOMAIN_SLUG_PREFIXES, type SlugDomain } from "./routes";
 import {
   contentBundleSchema,
   type AudioSlot,
+  type ChoukaiEntry,
   type ContentBundle,
   type ExamPackage,
+  type LearningStage,
   type Provenance,
   type QuizQuestion,
   type TokenSegment,
   type TranslationStatus,
 } from "./schema";
 import type { BilingualText } from "@/lib/i18n";
+
+type JlptLevel = ContentBundle["kanji"][number]["jlptLevel"];
+type IssueSeverity = "error" | "warning";
+
+interface LevelPolicy {
+  draftSeverity: IssueSeverity;
+  templateSeverity: IssueSeverity;
+  duplicateCoreVocabSeverity: IssueSeverity;
+}
+
+const LEVEL_POLICIES: Readonly<Record<JlptLevel, LevelPolicy>> = {
+  N5: {
+    draftSeverity: "error",
+    templateSeverity: "error",
+    duplicateCoreVocabSeverity: "warning",
+  },
+  N4: {
+    draftSeverity: "error",
+    templateSeverity: "error",
+    duplicateCoreVocabSeverity: "error",
+  },
+  N3: {
+    draftSeverity: "warning",
+    templateSeverity: "warning",
+    duplicateCoreVocabSeverity: "warning",
+  },
+};
+
+function issueBucket(
+  severity: IssueSeverity,
+  errors: ValidationIssue[],
+  warnings: ValidationIssue[],
+): ValidationIssue[] {
+  return severity === "error" ? errors : warnings;
+}
+
+interface BundleIndex {
+  strokeOrderMap: Map<string, { svgPath: string; strokeCount: number }>;
+  knownIds: Set<string>;
+  knownKanjiIds: Set<string>;
+  knownVocabIds: Set<string>;
+  knownGrammarIds: Set<string>;
+  knownDokkaiIds: Set<string>;
+  knownChoukaiIds: Set<string>;
+  knownStageIds: Set<string>;
+  knownUnitIds: Set<string>;
+  unitLevelById: Map<string, JlptLevel>;
+  vocabLevelById: Map<string, JlptLevel>;
+  choukaiList: ChoukaiEntry[];
+  stageList: LearningStage[];
+}
+
+interface MappedCoverage {
+  mappedKanjiIds: Set<string>;
+  mappedVocabIds: Set<string>;
+  mappedGrammarIds: Set<string>;
+  mappedDokkaiIds: Set<string>;
+  mappedChoukaiIds: Set<string>;
+  coreVocabAssignments: Map<string, string[]>;
+}
 
 export type ValidationIssueCode =
   | "schema_error"
@@ -497,27 +559,11 @@ export function validateExamPackage(
   return { errors, warnings };
 }
 
-export function validateContentBundle(
-  rawBundle: unknown,
-  options: ValidateContentOptions = {},
-): ContentValidationResult {
-  const parsed = contentBundleSchema.safeParse(rawBundle);
-  if (!parsed.success) {
-    return {
-      valid: false,
-      errors: parsed.error.issues.map((issue) => ({
-        code: "schema_error",
-        path: issue.path.join(".") || "root",
-        message: issue.message,
-      })),
-      warnings: [],
-      counts: { ...EMPTY_COUNTS },
-    };
-  }
-
-  const bundle = parsed.data;
-  const errors: ValidationIssue[] = [];
-  const warnings: ValidationIssue[] = [];
+function collectIdsAndSlugs(
+  bundle: ContentBundle,
+  availableSvgPaths: ReadonlySet<string> | undefined,
+  errors: ValidationIssue[],
+): BundleIndex {
   const seenIds = new Map<string, string>();
   const strokeOrderMap = new Map<string, { svgPath: string; strokeCount: number }>();
 
@@ -549,7 +595,7 @@ export function validateContentBundle(
       });
     }
 
-    if (options.availableSvgPaths && !options.availableSvgPaths.has(ref.svgPath)) {
+    if (availableSvgPaths && !availableSvgPaths.has(ref.svgPath)) {
       errors.push({
         code: "missing_stroke_order",
         path: `${path}.svgPath`,
@@ -582,6 +628,7 @@ export function validateContentBundle(
     registerId(seenIds, item.id, path, errors);
     registerDomainSlug(seenGrammarSlugs, "grammar", item.id, `${path}.id`, errors);
   });
+
   const choukaiList = bundle.choukai ?? [];
   const stageList = bundle.stages ?? [];
 
@@ -616,9 +663,12 @@ export function validateContentBundle(
       );
     });
   });
+
   const seenUnitSlugs = new Map<string, string>();
+  const unitLevelById = new Map<string, JlptLevel>();
   bundle.units.forEach((unit, idx) => {
     registerId(seenIds, unit.id, `units[${idx}]`, errors);
+    unitLevelById.set(unit.id, unit.level);
     const existingSlugPath = seenUnitSlugs.get(unit.slug);
     if (existingSlugPath) {
       errors.push({
@@ -635,15 +685,35 @@ export function validateContentBundle(
     );
   });
 
-  const knownIds = new Set(seenIds.keys());
-  const knownKanjiIds = new Set(bundle.kanji.map((item) => item.id));
-  const knownVocabIds = new Set(bundle.vocab.map((item) => item.id));
-  const knownGrammarIds = new Set(bundle.grammar.map((item) => item.id));
-  const knownDokkaiIds = new Set(bundle.dokkai.map((item) => item.id));
-  const knownChoukaiIds = new Set(choukaiList.map((item) => item.id));
-  const knownStageIds = new Set(stageList.map((item) => item.id));
-  const knownUnitIds = new Set(bundle.units.map((item) => item.id));
-  const audioPaths = options.availableAudioPaths;
+  const vocabLevelById = new Map<string, JlptLevel>();
+  bundle.vocab.forEach((item) => vocabLevelById.set(item.id, item.jlptLevel));
+
+  return {
+    strokeOrderMap,
+    knownIds: new Set(seenIds.keys()),
+    knownKanjiIds: new Set(bundle.kanji.map((item) => item.id)),
+    knownVocabIds: new Set(bundle.vocab.map((item) => item.id)),
+    knownGrammarIds: new Set(bundle.grammar.map((item) => item.id)),
+    knownDokkaiIds: new Set(bundle.dokkai.map((item) => item.id)),
+    knownChoukaiIds: new Set(choukaiList.map((item) => item.id)),
+    knownStageIds: new Set(stageList.map((item) => item.id)),
+    knownUnitIds: new Set(bundle.units.map((item) => item.id)),
+    unitLevelById,
+    vocabLevelById,
+    choukaiList,
+    stageList,
+  };
+}
+
+function validateEntries(
+  bundle: ContentBundle,
+  index: BundleIndex,
+  audioPaths: ReadonlySet<string> | undefined,
+  errors: ValidationIssue[],
+  warnings: ValidationIssue[],
+) {
+  const { strokeOrderMap, knownIds, knownGrammarIds, knownUnitIds, choukaiList, stageList } =
+    index;
 
   bundle.kana.forEach((item, idx) => {
     const path = `kana[${idx}]`;
@@ -672,18 +742,13 @@ export function validateContentBundle(
 
   bundle.kanji.forEach((item, idx) => {
     const path = `kanji[${idx}]`;
-    checkProvenance(
-      item.sourceType,
-      item.provenance,
-      path,
-      item.id,
-      errors,
-    );
+    const policy = LEVEL_POLICIES[item.jlptLevel];
+    checkProvenance(item.sourceType, item.provenance, path, item.id, errors);
     checkTranslationStatus(
       item.translationStatus,
       path,
       item.id,
-      item.jlptLevel === "N4" ? errors : warnings,
+      issueBucket(policy.draftSeverity, errors, warnings),
     );
     const refStrokeSum = checkStrokeOrderRefs(
       item.strokeOrderRefIds,
@@ -721,18 +786,13 @@ export function validateContentBundle(
 
   bundle.vocab.forEach((item, idx) => {
     const path = `vocab[${idx}]`;
-    checkProvenance(
-      item.sourceType,
-      item.provenance,
-      path,
-      item.id,
-      errors,
-    );
+    const policy = LEVEL_POLICIES[item.jlptLevel];
+    checkProvenance(item.sourceType, item.provenance, path, item.id, errors);
     checkTranslationStatus(
       item.translationStatus,
       path,
       item.id,
-      item.jlptLevel === "N4" ? errors : warnings,
+      issueBucket(policy.draftSeverity, errors, warnings),
     );
     checkBilingual(item.meaning, `${path}.meaning`, item.id, errors, warnings);
     item.examples.forEach((ex, exIdx) => {
@@ -751,9 +811,7 @@ export function validateContentBundle(
         warnings,
       );
       if (TEMPLATE_EXAMPLE_ID_RE.test(ex.translation.id.trim())) {
-        const target =
-          item.jlptLevel === "N5" || item.jlptLevel === "N4" ? errors : warnings;
-        target.push({
+        issueBucket(policy.templateSeverity, errors, warnings).push({
           code: "template_example_detected",
           path: `${path}.examples[${exIdx}].translation.id`,
           itemId: item.id,
@@ -775,18 +833,13 @@ export function validateContentBundle(
 
   bundle.grammar.forEach((item, idx) => {
     const path = `grammar[${idx}]`;
-    checkProvenance(
-      item.sourceType,
-      item.provenance,
-      path,
-      item.id,
-      errors,
-    );
+    const policy = LEVEL_POLICIES[item.jlptLevel];
+    checkProvenance(item.sourceType, item.provenance, path, item.id, errors);
     checkTranslationStatus(
       item.translationStatus,
       path,
       item.id,
-      item.jlptLevel === "N4" ? errors : warnings,
+      issueBucket(policy.draftSeverity, errors, warnings),
     );
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkBilingual(item.explanation, `${path}.explanation`, item.id, errors, warnings);
@@ -833,24 +886,20 @@ export function validateContentBundle(
         false,
         errors,
         warnings,
+        audioPaths,
       );
     });
   });
 
   bundle.dokkai.forEach((item, idx) => {
     const path = `dokkai[${idx}]`;
-    checkProvenance(
-      item.sourceType,
-      item.provenance,
-      path,
-      item.id,
-      errors,
-    );
+    const policy = LEVEL_POLICIES[item.jlptLevel];
+    checkProvenance(item.sourceType, item.provenance, path, item.id, errors);
     checkTranslationStatus(
       item.translationStatus,
       path,
       item.id,
-      item.jlptLevel === "N4" ? errors : warnings,
+      issueBucket(policy.draftSeverity, errors, warnings),
     );
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkSegmentsCrossLinks(item.segments, `${path}.segments`, item.id, knownIds, errors);
@@ -919,7 +968,25 @@ export function validateContentBundle(
       });
     }
   });
+}
 
+function validateUnits(
+  bundle: ContentBundle,
+  index: BundleIndex,
+  audioPaths: ReadonlySet<string> | undefined,
+  errors: ValidationIssue[],
+  warnings: ValidationIssue[],
+): MappedCoverage {
+  const {
+    knownIds,
+    knownKanjiIds,
+    knownVocabIds,
+    knownGrammarIds,
+    knownDokkaiIds,
+    knownChoukaiIds,
+    knownStageIds,
+    knownUnitIds,
+  } = index;
   const mappedKanjiIds = new Set<string>();
   const mappedVocabIds = new Set<string>();
   const mappedGrammarIds = new Set<string>();
@@ -1056,22 +1123,43 @@ export function validateContentBundle(
     );
   });
 
-  for (const [vocabId, unitIds] of coreVocabAssignments.entries()) {
-    if (unitIds.length > 1) {
-      const involvesN4 =
-        vocabId.startsWith("vocab-n4-") ||
-        unitIds.some(
-          (unitId) =>
-            bundle.units.find((unit) => unit.id === unitId)?.level === "N4",
-        );
-      const target = involvesN4 ? errors : warnings;
-      target.push({
-        code: "duplicate_vocab_unit_assignment",
-        path: `units`,
-        itemId: vocabId,
-        message: `Vocab "${vocabId}" is assigned as core vocabulary in multiple units: ${unitIds.join(", ")}.`,
-      });
+  return {
+    mappedKanjiIds,
+    mappedVocabIds,
+    mappedGrammarIds,
+    mappedDokkaiIds,
+    mappedChoukaiIds,
+    coreVocabAssignments,
+  };
+}
+
+function validateCoverage(
+  bundle: ContentBundle,
+  index: BundleIndex,
+  mapped: MappedCoverage,
+  errors: ValidationIssue[],
+  warnings: ValidationIssue[],
+) {
+  for (const [vocabId, unitIds] of mapped.coreVocabAssignments.entries()) {
+    if (unitIds.length <= 1) continue;
+    const levels: JlptLevel[] = [];
+    const vocabLevel = index.vocabLevelById.get(vocabId);
+    if (vocabLevel) levels.push(vocabLevel);
+    for (const unitId of unitIds) {
+      const unitLevel = index.unitLevelById.get(unitId);
+      if (unitLevel) levels.push(unitLevel);
     }
+    const severity: IssueSeverity = levels.some(
+      (level) => LEVEL_POLICIES[level].duplicateCoreVocabSeverity === "error",
+    )
+      ? "error"
+      : "warning";
+    issueBucket(severity, errors, warnings).push({
+      code: "duplicate_vocab_unit_assignment",
+      path: `units`,
+      itemId: vocabId,
+      message: `Vocab "${vocabId}" is assigned as core vocabulary in multiple units: ${unitIds.join(", ")}.`,
+    });
   }
 
   const requiredMappedLevels: ReadonlyArray<{
@@ -1087,11 +1175,11 @@ export function validateContentBundle(
     items: ReadonlyArray<{ id: string; jlptLevel: string }>;
     mappedIds: ReadonlySet<string>;
   }> = [
-    { path: "kanji", items: bundle.kanji, mappedIds: mappedKanjiIds },
-    { path: "vocab", items: bundle.vocab, mappedIds: mappedVocabIds },
-    { path: "grammar", items: bundle.grammar, mappedIds: mappedGrammarIds },
-    { path: "dokkai", items: bundle.dokkai, mappedIds: mappedDokkaiIds },
-    { path: "choukai", items: choukaiList, mappedIds: mappedChoukaiIds },
+    { path: "kanji", items: bundle.kanji, mappedIds: mapped.mappedKanjiIds },
+    { path: "vocab", items: bundle.vocab, mappedIds: mapped.mappedVocabIds },
+    { path: "grammar", items: bundle.grammar, mappedIds: mapped.mappedGrammarIds },
+    { path: "dokkai", items: bundle.dokkai, mappedIds: mapped.mappedDokkaiIds },
+    { path: "choukai", items: index.choukaiList, mappedIds: mapped.mappedChoukaiIds },
   ];
 
   for (const { level, code } of requiredMappedLevels) {
@@ -1108,9 +1196,38 @@ export function validateContentBundle(
       }
     }
   }
+}
+
+export function validateContentBundle(
+  rawBundle: unknown,
+  options: ValidateContentOptions = {},
+): ContentValidationResult {
+  const parsed = contentBundleSchema.safeParse(rawBundle);
+  if (!parsed.success) {
+    return {
+      valid: false,
+      errors: parsed.error.issues.map((issue) => ({
+        code: "schema_error",
+        path: issue.path.join(".") || "root",
+        message: issue.message,
+      })),
+      warnings: [],
+      counts: { ...EMPTY_COUNTS },
+    };
+  }
+
+  const bundle = parsed.data;
+  const errors: ValidationIssue[] = [];
+  const warnings: ValidationIssue[] = [];
+  const audioPaths = options.availableAudioPaths;
+
+  const index = collectIdsAndSlugs(bundle, options.availableSvgPaths, errors);
+  validateEntries(bundle, index, audioPaths, errors, warnings);
+  const mapped = validateUnits(bundle, index, audioPaths, errors, warnings);
+  validateCoverage(bundle, index, mapped, errors, warnings);
 
   bundle.examPackages.forEach((pkg, idx) => {
-    const result = validateExamPackage(pkg, knownIds, `examPackages[${idx}]`, audioPaths);
+    const result = validateExamPackage(pkg, index.knownIds, `examPackages[${idx}]`, audioPaths);
     errors.push(...result.errors);
     warnings.push(...result.warnings);
   });

@@ -3,6 +3,8 @@ import { tokenSegmentSchema } from "@/lib/content/schema";
 import {
   N5_KANJI_SET,
   createKnownKanjiSet,
+  cycleFuriganaOverrideMode,
+  getFuriganaOverridePatch,
   resolveStageScaffolding,
   shouldShowSegmentFurigana,
 } from "@/lib/scaffolding";
@@ -410,5 +412,23 @@ describe("shouldShowSegmentFurigana", () => {
         N5_KANJI_SET,
       ),
     ).toBe(true);
+  });
+});
+
+describe("unified FuriganaOverrideMode helpers", () => {
+  it("cycles stage-default -> all -> off -> stage-default and emits matching override patches", () => {
+    expect(cycleFuriganaOverrideMode("stage-default")).toBe("all");
+    expect(cycleFuriganaOverrideMode("all")).toBe("off");
+    expect(cycleFuriganaOverrideMode("off")).toBe("stage-default");
+
+    expect(getFuriganaOverridePatch("stage-default")).toEqual({});
+    expect(getFuriganaOverridePatch("all")).toEqual({
+      showFurigana: true,
+      furiganaMode: "all",
+    });
+    expect(getFuriganaOverridePatch("off")).toEqual({
+      showFurigana: false,
+      furiganaMode: "selective",
+    });
   });
 });

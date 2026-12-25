@@ -145,10 +145,12 @@ node scripts/import-n4-data.mjs
 #   - src/data/vocab-n4-s1-imported.ts
 
 # 3. Generate audio choukai & dialog tempo N4 (-3% default, batas 0% s.d. -5%, jeda 250–400 ms)
-python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --dry-run
-~/.venvs/tts/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json
+python3 scripts/generate-audio.py --preset n4 --manifest scripts/data/n4-s1-audio-manifest-u01.json --dry-run
+~/.venvs/tts/bin/python3 scripts/generate-audio.py --preset n4 --manifest scripts/data/n4-s1-audio-manifest-u01.json
 # Filter satu unit atau regenerasi paksa:
-~/.venvs/tts/bin/python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest.json --unit u01 --force
+~/.venvs/tts/bin/python3 scripts/generate-audio.py --preset n4 --manifest scripts/data/n4-s1-audio-manifest-u01.json --unit u01 --force
+# Shim kompatibilitas N4 Stage 1 tetap tersedia (meneruskan ke scripts/generate-audio.py --preset n4):
+python3 scripts/generate-n4-s1-audio.py --manifest scripts/data/n4-s1-audio-manifest-u01.json --dry-run
 ```
 
 - Output audio tersimpan di `public/audio/choukai-n4/` dan `public/audio/dialogues-n4/`; file MP3 yang sudah ada dilewati otomatis kecuali `--force` diberikan.

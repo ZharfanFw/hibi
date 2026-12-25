@@ -15,7 +15,7 @@ import {
   Sparkles,
   Undo2,
 } from "lucide-react";
-import { N5_UNITS } from "@/data/units-n5";
+import { CONTENT_BUNDLE } from "@/data/bundle";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { resolveReviewFocusMode } from "@/lib/navigation";
@@ -41,6 +41,10 @@ import { useWorkspaceFocusMode } from "./WorkspaceShellContext";
 interface FlashcardReviewSessionProps {
   locale: Locale;
 }
+
+const N5_STUDY_UNITS = CONTENT_BUNDLE.units.filter(
+  (unit) => unit.level === "N5",
+);
 
 const RATING_KEYS: readonly { key: string; rating: SrsRating }[] = [
   { key: "1", rating: "again" },
@@ -345,7 +349,7 @@ export function FlashcardReviewSession({
                 className="min-h-11 w-full appearance-none rounded-lg border border-border-strong bg-canvas pl-2.5 pr-8 text-xs font-semibold text-ink focus:border-accent focus:outline-none lg:min-h-9"
               >
                 <option value="all">{messages.review.filterUnitAll}</option>
-                {N5_UNITS.map((unit) => (
+                {N5_STUDY_UNITS.map((unit) => (
                   <option key={unit.id} value={unit.id}>
                     Unit {unit.order}: {unit.title[locale] ?? unit.title.id}
                   </option>

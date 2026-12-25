@@ -413,6 +413,7 @@ export const contentBundleSchema = z.object({
   grammar: z.array(grammarSchema),
   dokkai: z.array(dokkaiSchema),
   choukai: z.array(choukaiSchema).optional(),
+  choukaiSlots: z.array(choukaiSchema).optional(),
   stages: z.array(learningStageSchema).optional(),
   units: z.array(learningUnitSchema),
   examPackages: z.array(examPackageSchema),

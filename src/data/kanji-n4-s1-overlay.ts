@@ -1,54 +1,6 @@
+import { applyKanjiOverlay, type KanjiOverlayMap } from "@/lib/content/kanji-overlay";
 import type { KanjiEntry } from "@/lib/content/schema";
 import { IMPORTED_KANJI_N4_S1 } from "./kanji-n4-s1-imported";
-
-export interface KanjiOverlayEntry {
-  meaning?: KanjiEntry["meaning"];
-  examples?: KanjiEntry["examples"];
-  translationStatus?: KanjiEntry["translationStatus"];
-  tier?: KanjiEntry["tier"];
-  pitchAccent?: KanjiEntry["pitchAccent"];
-}
-
-export type KanjiOverlayMap = Readonly<Record<string, KanjiOverlayEntry>>;
-
-/**
- * Merges curated Indonesian/English kanji glosses and unit-anchored examples
- * onto imported KANJIDIC2 entries without mutating source provenance.
- */
-export function applyKanjiOverlay(
-  entries: readonly KanjiEntry[],
-  overlayMap: KanjiOverlayMap,
-): KanjiEntry[] {
-  return entries.map((entry) => {
-    const override = overlayMap[entry.id];
-    if (!override) {
-      return entry;
-    }
-
-    return {
-      ...entry,
-      ...(override.meaning !== undefined ? { meaning: override.meaning } : {}),
-      ...(override.examples !== undefined ? { examples: override.examples } : {}),
-      ...(override.translationStatus !== undefined
-        ? { translationStatus: override.translationStatus }
-        : {}),
-      ...(override.tier !== undefined ? { tier: override.tier } : {}),
-      ...(override.pitchAccent !== undefined
-        ? { pitchAccent: override.pitchAccent }
-        : {}),
-      // Preserve immutable KANJIDIC2 identity and attribution metadata.
-      id: entry.id,
-      char: entry.char,
-      onyomi: [...entry.onyomi],
-      kunyomi: [...entry.kunyomi],
-      strokeCount: entry.strokeCount,
-      strokeOrderRefIds: [...entry.strokeOrderRefIds],
-      jlptLevel: entry.jlptLevel,
-      sourceType: entry.sourceType,
-      ...(entry.provenance ? { provenance: { ...entry.provenance } } : {}),
-    };
-  });
-}
 
 /**
  * Curated bilingual overlay for JLPT N4 Stage 1 kanji (u01: 7, u02: 8, u03: 7, u04: 8 — total 30).

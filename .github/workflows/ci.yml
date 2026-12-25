@@ -29,8 +29,10 @@ jobs:
           npm run build:search-index
           git diff --exit-code public/search-index.json
 
-      - name: Check N4 audio script
-        run: python3 -m py_compile scripts/generate-n4-s1-audio.py
+      - name: Check audio pipeline scripts
+        run: |
+          python3 -m py_compile scripts/generate-audio.py scripts/generate-n4-s1-audio.py
+          python3 -m unittest scripts/test_generate_audio.py
 
       - name: Typecheck
         run: npm run typecheck

@@ -3,7 +3,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
 import { getExamSlug } from "@/data/exams";
 import { getKanaSlug } from "@/data/kana";
 import {
@@ -20,9 +19,6 @@ const STATIC_N5_IMPORT_ALLOWLIST = new Set([
   // Kana legitimately reads Stage 0 metadata and Kana stroke-order refs.
   "src/app/[locale]/kana/page.tsx",
   "src/app/[locale]/kana/[slug]/page.tsx",
-  // Pre-existing follow-ups scheduled for migration to CONTENT_BUNDLE.
-  "src/app/[locale]/page.tsx",
-  "src/components/FlashcardReviewSession.tsx",
 ]);
 
 const STATIC_N5_IMPORT_RE =
@@ -63,7 +59,7 @@ describe("architecture guardrails", () => {
   });
 
   it("ensures every search index href resolves to a real CONTENT_BUNDLE target", () => {
-    const index = buildSearchIndex(CONTENT_BUNDLE, CHOUKAI_SLOTS_N5);
+    const index = buildSearchIndex(CONTENT_BUNDLE);
     const validHrefs = new Set<string>(["/choukai"]);
 
     for (const entry of CONTENT_BUNDLE.kana) {
@@ -99,23 +95,33 @@ describe("architecture guardrails", () => {
     expect(broken).toEqual([]);
   });
 
-  it("enforces N4 cadence bounds in scripts/generate-n4-s1-audio.py including string overrides", () => {
-    const scriptPath = path.join(ROOT, "scripts/generate-n4-s1-audio.py");
-    execFileSync("python3", ["-m", "py_compile", scriptPath]);
+  it("prevents hardcoded N5/N4 level branching in Reference Bank browsers", () => {
+    const targets = [
+      "src/components/LevelFilterPills.tsx",
+      "src/components/BunpouBrowser.tsx",
+      "src/components/ChoukaiBrowser.tsx",
+      "src/components/DokkaiBrowser.tsx",
+      "src/components/KanjiBrowser.tsx",
+      "src/components/VocabBrowser.tsx",
+    ];
+    const violations: string[] = [];
 
-    const probe = [
-      "import importlib.util, pathlib",
-      `spec = importlib.util.spec_from_file_location('n4_audio', ${JSON.stringify(scriptPath)})`,
-      "mod = importlib.util.module_from_spec(spec)",
-      "spec.loader.exec_module(mod)",
-      "assert mod.clamp_rate(-8, False) == -5",
-      "assert mod.clamp_rate(2, False) == 0",
-      "assert mod.clamp_rate(-3, False) == -3",
-      "assert mod.clamp_rate(-8, True) == -8",
-      "src = pathlib.Path(spec.origin).read_text()",
-      "assert 'clamp_rate(parsed, allow_custom)' in src",
-    ].join("\n");
+    for (const rel of targets) {
+      const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
+      if (/jlptLevel\s*===|(?<!\.)\blevel\s*===\s*["']N[345]["']/.test(content)) {
+        violations.push(rel);
+      }
+    }
 
-    execFileSync("python3", ["-c", probe]);
+    expect(violations).toEqual([]);
+  });
+
+  it("compiles and passes the audio synthesis unit test suite", () => {
+    const mainScript = path.join(ROOT, "scripts/generate-audio.py");
+    const shimScript = path.join(ROOT, "scripts/generate-n4-s1-audio.py");
+    const testScript = path.join(ROOT, "scripts/test_generate_audio.py");
+
+    execFileSync("python3", ["-m", "py_compile", mainScript, shimScript]);
+    execFileSync("python3", ["-m", "unittest", testScript]);
   });
 });

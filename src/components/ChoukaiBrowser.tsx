@@ -1,13 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import type { CrossLinkMap } from "@/lib/content/cross-link";
 import type { AudioSlot, ChoukaiEntry, TokenSegment } from "@/lib/content/schema";
 import type { BilingualText, Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { BilingualCopy } from "./BilingualCopy";
 import { ChoukaiSlotCard } from "./ChoukaiSlotCard";
-import { LevelFilterPills, type LevelFilterValue } from "./LevelFilterPills";
+import { LevelEmptyState } from "./LevelEmptyState";
+import { LevelFilterPills } from "./LevelFilterPills";
+import { useLevelScope } from "./useLevelScope";
 
 export interface ChoukaiBrowserItem {
   id: string;
@@ -26,22 +27,12 @@ interface ChoukaiBrowserProps {
 
 export function ChoukaiBrowser({ locale, items }: ChoukaiBrowserProps) {
   const messages = getMessages(locale);
-  const [levelFilter, setLevelFilter] = useState<LevelFilterValue>("all");
-
-  const counts = useMemo(() => {
-    let n5 = 0;
-    let n4 = 0;
-    for (const item of items) {
-      if (item.jlptLevel === "N5") n5 += 1;
-      else if (item.jlptLevel === "N4") n4 += 1;
-    }
-    return { all: items.length, N5: n5, N4: n4 };
-  }, [items]);
-
-  const visibleItems = useMemo(() => {
-    if (levelFilter === "all") return items;
-    return items.filter((item) => item.jlptLevel === levelFilter);
-  }, [items, levelFilter]);
+  const {
+    levelFilter,
+    setLevelFilter,
+    summary,
+    scopedItems: visibleItems,
+  } = useLevelScope(items);
 
   if (items.length === 0) {
     return (
@@ -58,26 +49,19 @@ export function ChoukaiBrowser({ locale, items }: ChoukaiBrowserProps) {
           locale={locale}
           value={levelFilter}
           onChange={setLevelFilter}
-          counts={counts}
+          summary={summary}
         />
         <span className="tabular-nums text-xs font-medium text-ink-secondary">
-          {visibleItems.length} {messages.n5.itemCountUnit}
+          {visibleItems.length} {messages.choukai.countLabel}
         </span>
       </div>
 
       {visibleItems.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border-strong bg-surface p-6 text-center">
-          <p className="text-sm text-ink-secondary">
-            {messages.reference.emptyLevelFilter}
-          </p>
-          <button
-            type="button"
-            onClick={() => setLevelFilter("all")}
-            className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-accent/40 bg-accent-soft px-4 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-accent-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-          >
-            {messages.reference.resetLevelFilter}
-          </button>
-        </div>
+        <LevelEmptyState
+          message={messages.reference.emptyLevelFilter}
+          resetLabel={messages.reference.resetLevelFilter}
+          onReset={() => setLevelFilter("all")}
+        />
       ) : (
         <div className="space-y-5">
           {visibleItems.map((slot, idx) => (

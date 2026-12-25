@@ -1,33 +1,35 @@
 "use client";
 
+import type { LevelFilterValue, LevelSummary } from "@/lib/content/level-scope";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
-
-export type LevelFilterValue = "all" | "N5" | "N4";
 
 interface LevelFilterPillsProps {
   locale: Locale;
   value: LevelFilterValue;
   onChange: (next: LevelFilterValue) => void;
-  counts: {
-    all: number;
-    N5: number;
-    N4: number;
-  };
+  summary: LevelSummary;
 }
 
 export function LevelFilterPills({
   locale,
   value,
   onChange,
-  counts,
+  summary,
 }: LevelFilterPillsProps) {
+  if (summary.availableLevels.length <= 1) {
+    return null;
+  }
+
   const messages = getMessages(locale);
 
   const options: readonly { id: LevelFilterValue; label: string; count: number }[] = [
-    { id: "all", label: messages.reference.levelAll, count: counts.all },
-    { id: "N5", label: "N5", count: counts.N5 },
-    { id: "N4", label: "N4", count: counts.N4 },
+    { id: "all", label: messages.reference.levelAll, count: summary.total },
+    ...summary.availableLevels.map((level) => ({
+      id: level,
+      label: level,
+      count: summary.counts[level] ?? 0,
+    })),
   ];
 
   return (

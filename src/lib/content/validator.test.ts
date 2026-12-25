@@ -755,7 +755,7 @@ describe("validateContentBundle", () => {
     ).toBe(true);
   });
 
-  it("emits a non-blocking warning when the Indonesian translation is marked as draft", () => {
+  it("rejects N5 draft Indonesian translations as blocking errors", () => {
     const bundle = makeValidBundle();
     bundle.vocab[0].translationStatus = { id: "draft", en: "draft" };
     bundle.units = [
@@ -792,10 +792,61 @@ describe("validateContentBundle", () => {
       availableSvgPaths: VALID_SVGS,
     });
 
-    expect(result.valid).toBe(true);
-    expect(result.errors).toEqual([]);
+    expect(result.valid).toBe(false);
+    expect(
+      result.errors.filter((e) => e.code === "draft_translation" && e.itemId === bundle.vocab[0].id),
+    ).toHaveLength(1);
     expect(
       result.warnings.filter((w) => w.code === "draft_translation"),
+    ).toEqual([]);
+  });
+
+  it("keeps N3 draft translations as non-blocking warnings and checks grammar example audio files on disk", () => {
+    const bundle = makeValidBundle();
+    bundle.vocab[0].jlptLevel = "N3";
+    bundle.vocab[0].translationStatus = { id: "draft", en: "draft" };
+    bundle.grammar[0].examples[0].audio = { url: "/audio/grammar/missing.mp3" };
+    bundle.units = [
+      {
+        id: "n5-s1-u01-fixture",
+        slug: "fixture",
+        order: 1,
+        level: "N5",
+        title: { id: "Unit Uji", en: "Fixture Unit" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 15,
+        kanjiIds: bundle.kanji.map((item) => item.id),
+        vocabIds: bundle.vocab.map((item) => item.id),
+        grammarIds: bundle.grammar.map((item) => item.id),
+        dokkaiIds: bundle.dokkai.map((item) => item.id),
+        miniCheck: [
+          {
+            id: "q-fixture-n3-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "A.", en: "A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+      availableAudioPaths: new Set(["/audio/grammar/other.mp3"]),
+    });
+
+    expect(result.valid).toBe(false);
+    expect(
+      result.warnings.filter((w) => w.code === "draft_translation" && w.itemId === bundle.vocab[0].id),
+    ).toHaveLength(1);
+    expect(
+      result.errors.filter((e) => e.code === "missing_audio_file" && e.itemId === bundle.grammar[0].id),
     ).toHaveLength(1);
   });
 

@@ -5,6 +5,7 @@ import { VocabBrowser, type VocabSummaryItem, type VocabUnitOption } from "@/com
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { isConjugatablePartOfSpeech } from "@/lib/conjugation";
+import { compareJlptLevels } from "@/lib/content/level-scope";
 import { getVocabSlug } from "@/lib/content/routes";
 import { isLocale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -42,7 +43,7 @@ export default async function VocabIndexPage({
   const messages = getMessages(locale);
 
   const sortedUnits = [...CONTENT_BUNDLE.units].sort((a, b) => {
-    if (a.level !== b.level) return a.level === "N5" ? -1 : 1;
+    if (a.level !== b.level) return compareJlptLevels(a.level, b.level);
     return a.order - b.order;
   });
   const unitOptions: VocabUnitOption[] = sortedUnits.map((unit) => ({

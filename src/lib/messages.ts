@@ -371,7 +371,21 @@ export interface UiMessages {
     returnToCurriculum: string;
     recommendedNextCta: string;
     backToCurriculumShort: string;
+    backToHubN4: string;
+    backToCurriculumN4Short: string;
+    returnToCurriculumN4: string;
+    allUnitsCompletedTrack: string;
     bridgePatternBadge: string;
+    beyondN5: {
+      groupLabel: string;
+      modeStageDefault: string;
+      modeAll: string;
+      modeOff: string;
+      hintBeyondN5: string;
+      lockedNote: string;
+      ruleBeyondN5: string;
+      cycleModeHint: string;
+    };
   };
   bunpou: {
     eyebrow: string;
@@ -426,6 +440,7 @@ export interface UiMessages {
     title: string;
     subtitle: string;
     backToHub: string;
+    countLabel: string;
     emptyList: string;
     statusBadge: string;
     unavailableTitle: string;
@@ -1366,7 +1381,22 @@ const ID_MESSAGES: UiMessages = {
     returnToCurriculum: "Lihat Kurikulum JLPT N5",
     recommendedNextCta: "Lanjut ke unit berikutnya",
     backToCurriculumShort: "Kurikulum JLPT N5",
+    backToHubN4: "Kembali ke kurikulum JLPT N4",
+    backToCurriculumN4Short: "Kurikulum JLPT N4",
+    returnToCurriculumN4: "Lihat Kurikulum JLPT N4",
+    allUnitsCompletedTrack: "Semua unit {level} sudah selesai. Hebat!",
     bridgePatternBadge: "Bridge Pattern (N5→N4)",
+    beyondN5: {
+      groupLabel: "Mode furigana (beyond-n5)",
+      modeStageDefault: "Kanji baru",
+      modeAll: "Semua",
+      modeOff: "Sembunyi",
+      hintBeyondN5:
+        "Otomatis menyembunyikan furigana kanji N5 (kecuali bacaan khusus).",
+      lockedNote: "Terkunci oleh mode ujian ketat.",
+      ruleBeyondN5: "kanji baru saja (beyond-n5)",
+      cycleModeHint: "klik untuk ganti mode",
+    },
   },
   bunpou: {
     eyebrow: "Bank Referensi · JLPT",
@@ -1424,6 +1454,7 @@ const ID_MESSAGES: UiMessages = {
     subtitle:
       "Daftar skenario listening JLPT N5 & N4 lengkap dengan pemutar audio atau transkrip sementara apabila aset audio belum tersedia.",
     backToHub: "Kembali ke Kurikulum",
+    countLabel: "slot choukai",
     emptyList: "Belum ada slot choukai yang terdaftar.",
     statusBadge: "Audio statis belum tersedia",
     unavailableTitle: "Rekaman audio belum tersedia",
@@ -2416,7 +2447,22 @@ const EN_MESSAGES: UiMessages = {
     returnToCurriculum: "View JLPT N5 Curriculum",
     recommendedNextCta: "Continue to next unit",
     backToCurriculumShort: "JLPT N5 Curriculum",
+    backToHubN4: "Back to JLPT N4 curriculum",
+    backToCurriculumN4Short: "JLPT N4 Curriculum",
+    returnToCurriculumN4: "View JLPT N4 Curriculum",
+    allUnitsCompletedTrack: "All {level} units are complete. Nice work!",
     bridgePatternBadge: "Bridge Pattern (N5→N4)",
+    beyondN5: {
+      groupLabel: "Furigana mode (beyond-n5)",
+      modeStageDefault: "Beyond N5",
+      modeAll: "All",
+      modeOff: "Off",
+      hintBeyondN5:
+        "Automatically hides N5 kanji furigana (except special readings).",
+      lockedNote: "Locked by strict exam mode.",
+      ruleBeyondN5: "new kanji only (beyond-n5)",
+      cycleModeHint: "click to cycle mode",
+    },
   },
   bunpou: {
     eyebrow: "Reference Bank · JLPT",
@@ -2474,6 +2520,7 @@ const EN_MESSAGES: UiMessages = {
     subtitle:
       "JLPT N5 & N4 listening scenarios with audio playback when bundled or temporary transcripts while recordings are pending.",
     backToHub: "Back to Curriculum",
+    countLabel: "listening slots",
     emptyList: "No choukai slots are registered yet.",
     statusBadge: "Static audio not available yet",
     unavailableTitle: "Audio recording not available yet",
@@ -3066,4 +3113,33 @@ const EN_MESSAGES: UiMessages = {
 
 export function getMessages(locale: Locale): UiMessages {
   return locale === "en" ? EN_MESSAGES : ID_MESSAGES;
+}
+
+export function getBeyondN5Labels(locale: Locale): UiMessages["unit"]["beyondN5"] {
+  return getMessages(locale).unit.beyondN5;
+}
+
+export function getUnitTrackLabels(
+  level: "N5" | "N4" | "N3",
+  t: UiMessages["unit"],
+): {
+  backToHub: string;
+  backToCurriculumShort: string;
+  returnToCurriculum: string;
+  allUnitsCompleted: string;
+} {
+  if (level === "N4") {
+    return {
+      backToHub: t.backToHubN4,
+      backToCurriculumShort: t.backToCurriculumN4Short,
+      returnToCurriculum: t.returnToCurriculumN4,
+      allUnitsCompleted: t.allUnitsCompletedTrack.replace("{level}", "N4"),
+    };
+  }
+  return {
+    backToHub: t.backToHub,
+    backToCurriculumShort: t.backToCurriculumShort,
+    returnToCurriculum: t.returnToCurriculum,
+    allUnitsCompleted: t.allUnitsCompletedTrack.replace("{level}", "N5"),
+  };
 }

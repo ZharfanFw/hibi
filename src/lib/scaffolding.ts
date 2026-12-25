@@ -16,6 +16,31 @@ export interface ScaffoldingSettings {
 
 export type FuriganaOverrideMode = "stage-default" | "all" | "off";
 
+export function cycleFuriganaOverrideMode(
+  mode: FuriganaOverrideMode,
+): FuriganaOverrideMode {
+  switch (mode) {
+    case "stage-default":
+      return "all";
+    case "all":
+      return "off";
+    case "off":
+      return "stage-default";
+  }
+}
+
+export function getFuriganaOverridePatch(
+  mode: FuriganaOverrideMode,
+): Pick<ScaffoldingOverrides, "showFurigana" | "furiganaMode"> {
+  if (mode === "all") {
+    return { showFurigana: true, furiganaMode: "all" };
+  }
+  if (mode === "off") {
+    return { showFurigana: false, furiganaMode: "selective" };
+  }
+  return {};
+}
+
 export interface ScaffoldingOverrides {
   showRomaji?: boolean;
   showFurigana?: boolean;

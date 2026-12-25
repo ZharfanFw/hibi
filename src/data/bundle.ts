@@ -1,5 +1,6 @@
 import type { ContentBundle } from "@/lib/content/schema";
 import { CHOUKAI_N4 } from "./choukai-n4";
+import { CHOUKAI_SLOTS_N5 } from "./choukai-n5";
 import { CHOUKAI_N5_S0 } from "./choukai-n5-s0";
 import { CHOUKAI_N5_S1 } from "./choukai-n5-s1";
 import { CHOUKAI_N5_S2 } from "./choukai-n5-s2";
@@ -56,6 +57,7 @@ export const CONTENT_BUNDLE: ContentBundle = {
     ...CHOUKAI_N5_S6,
     ...CHOUKAI_N4,
   ],
+  choukaiSlots: [...CHOUKAI_SLOTS_N5],
   stages: [...N5_STAGES, ...STAGES_N4],
   units: [...N5_UNITS, ...UNITS_N4],
   examPackages: [...EXAM_PACKAGES],

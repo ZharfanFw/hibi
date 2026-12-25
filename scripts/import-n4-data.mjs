@@ -1,8 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { registerHooks, stripTypeScriptTypes } from "node:module";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { gunzipSync } from "node:zlib";
+import {
+  inspectSvgOnDisk,
+  parseJmdict,
+  parseKanjidic2,
+  readGzipXml,
+  slugify,
+} from "./lib/edrdg.mjs";
+import { registerTsLoader } from "./lib/ts-loader.mjs";
 
 const ROOT = process.cwd();
 const SRC_ROOT = path.join(ROOT, "src");
@@ -24,76 +29,7 @@ function readArg(flag, fallback) {
   return fallback;
 }
 
-function decodeXmlEntities(str) {
-  return str
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'");
-}
-
-function slugify(romaji, fallbackIdx) {
-  const clean = romaji
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return clean || `item-${fallbackIdx}`;
-}
-
-function inspectSvgOnDisk(char) {
-  const hex = char.codePointAt(0).toString(16).padStart(5, "0");
-  const svgPath = path.join(KANJIVG_DIR, `${hex}.svg`);
-  if (!existsSync(svgPath)) return { hex, exists: false, strokeCount: null };
-  const raw = readFileSync(svgPath, "utf8");
-  const withoutComments = raw.replace(/<!--[\s\S]*?-->/g, "");
-  const pathTags = withoutComments.match(/<path\b[^>]*>/g) ?? [];
-  return { hex, exists: true, strokeCount: pathTags.length };
-}
-
-function resolveTsTarget(basePath) {
-  for (const candidate of [
-    basePath,
-    `${basePath}.ts`,
-    `${basePath}.tsx`,
-    path.join(basePath, "index.ts"),
-  ]) {
-    if (existsSync(candidate) && candidate.endsWith(".ts")) {
-      return candidate;
-    }
-  }
-  return null;
-}
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier.startsWith("@/")) {
-      const target = resolveTsTarget(path.join(SRC_ROOT, specifier.slice(2)));
-      if (target) {
-        return { url: pathToFileURL(target).href, shortCircuit: true };
-      }
-    }
-    if (
-      (specifier.startsWith("./") || specifier.startsWith("../")) &&
-      context.parentURL?.startsWith("file:")
-    ) {
-      const parentDir = path.dirname(fileURLToPath(context.parentURL));
-      const target = resolveTsTarget(path.resolve(parentDir, specifier));
-      if (target) {
-        return { url: pathToFileURL(target).href, shortCircuit: true };
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-  load(url, context, nextLoad) {
-    if (url.startsWith("file:") && url.endsWith(".ts")) {
-      const source = readFileSync(fileURLToPath(url), "utf8");
-      const transpiled = stripTypeScriptTypes(source, { mode: "strip" });
-      return { format: "module", source: transpiled, shortCircuit: true };
-    }
-    return nextLoad(url, context);
-  },
-});
+registerTsLoader({ srcRoot: SRC_ROOT });
 
 async function loadExistingN5Inventory() {
   const { KANJI_N5 } = await import("@/data/kanji-n5");
@@ -106,42 +42,6 @@ async function loadExistingN5Inventory() {
     n5VocabWords: new Set(VOCAB_N5.map((entry) => entry.word)),
     n5VocabSlugs: new Set(VOCAB_N5.map((entry) => getVocabSlug(entry))),
   };
-}
-
-function parseKanjidic2(xmlText, targetChars) {
-  if (!xmlText.includes("kanjidic2") || !xmlText.includes("KANJIDIC")) {
-    throw new Error("KANJIDIC2 XML is missing expected KANJIDIC2 header.");
-  }
-  const map = new Map();
-  const charBlockRe = /<character>([\s\S]*?)<\/character>/g;
-  let match;
-  while ((match = charBlockRe.exec(xmlText)) !== null) {
-    const block = match[1];
-    const litMatch = block.match(/<literal>([\s\S]*?)<\/literal>/);
-    if (!litMatch) continue;
-    const literal = litMatch[1].trim();
-    if (!targetChars.has(literal)) continue;
-
-    const ucsMatch = block.match(/<cp_value cp_type="ucs">([0-9a-fA-F]+)<\/cp_value>/);
-    const strokeMatch = block.match(/<stroke_count>(\d+)<\/stroke_count>/);
-    const onyomi = [...block.matchAll(/<reading r_type="ja_on">([^<]+)<\/reading>/g)].map((m) => m[1].trim());
-    const kunyomi = [...block.matchAll(/<reading r_type="ja_kun">([^<]+)<\/reading>/g)].map((m) => m[1].trim());
-    const meaningsEn = [...block.matchAll(/<meaning>([^<]+)<\/meaning>/g)].map((m) =>
-      decodeXmlEntities(m[1].trim()),
-    );
-
-    map.set(literal, {
-      char: literal,
-      codepoint: ucsMatch
-        ? ucsMatch[1].toLowerCase().padStart(5, "0")
-        : literal.codePointAt(0).toString(16).padStart(5, "0"),
-      strokeCount: strokeMatch ? Number.parseInt(strokeMatch[1], 10) : 0,
-      onyomi,
-      kunyomi,
-      meaningsEn,
-    });
-  }
-  return map;
 }
 
 function normalizeVocabRows(vocabManifest) {
@@ -169,53 +69,6 @@ function normalizeVocabRows(vocabManifest) {
     }
   }
   return rows;
-}
-
-function parseJmdict(xmlText, neededWords, neededReadings) {
-  if (!xmlText.includes("JMdict") || !xmlText.includes("<entry>")) {
-    throw new Error("JMdict XML is missing expected JMdict header.");
-  }
-  const byWordReading = new Map();
-  const byWord = new Map();
-  const byReading = new Map();
-  const entryRe = /<entry>([\s\S]*?)<\/entry>/g;
-  let match;
-  while ((match = entryRe.exec(xmlText)) !== null) {
-    const block = match[1];
-    const kebs = [...block.matchAll(/<keb>([^<]+)<\/keb>/g)].map((m) => decodeXmlEntities(m[1].trim()));
-    const rebs = [...block.matchAll(/<reb>([^<]+)<\/reb>/g)].map((m) => decodeXmlEntities(m[1].trim()));
-
-    const wordHit = kebs.some((k) => neededWords.has(k));
-    const rebHit = kebs.length === 0 && rebs.some((r) => neededReadings.has(r));
-    const anyRebHit = rebs.some((r) => neededReadings.has(r));
-    if (!wordHit && !rebHit && !anyRebHit) continue;
-
-    const seqMatch = block.match(/<ent_seq>(\d+)<\/ent_seq>/);
-    const entSeq = seqMatch ? seqMatch[1] : "";
-
-    const glosses = [...block.matchAll(/<gloss>([^<]+)<\/gloss>/g)]
-      .map((m) => decodeXmlEntities(m[1].trim()))
-      .filter((g) => g.length > 0 && g.length <= 42);
-    const meaningEn = Array.from(new Set(glosses)).slice(0, 3).join(", ");
-    if (!meaningEn) continue;
-
-    const isKanaOnly = kebs.length === 0;
-    const info = { entSeq, kebs, rebs, meaningEn, isKanaOnly };
-    for (const k of kebs) {
-      if (!byWord.has(k)) byWord.set(k, info);
-      for (const r of rebs) {
-        const key = `${k}::${r}`;
-        if (!byWordReading.has(key)) byWordReading.set(key, info);
-      }
-    }
-    for (const r of rebs) {
-      // Prefer kana-only dictionary entries when indexing by reading alone.
-      if (!byReading.has(r) || (isKanaOnly && !byReading.get(r).isKanaOnly)) {
-        byReading.set(r, info);
-      }
-    }
-  }
-  return { byWordReading, byWord, byReading };
 }
 
 function makeDraftExample(word, reading, romaji, meaningEn) {
@@ -301,7 +154,7 @@ async function main() {
   }
 
   console.log("[import-n4] Reading local KANJIDIC2 cache...");
-  const kanjidicXml = gunzipSync(readFileSync(kanjidicGz)).toString("utf8");
+  const kanjidicXml = readGzipXml(kanjidicGz);
   const kanjidicMap = parseKanjidic2(kanjidicXml, new Set(kanjiManifest.map((item) => item.char)));
 
   const kanjiEntries = [];
@@ -317,7 +170,7 @@ async function main() {
     }
     kanjidicMatched += 1;
 
-    const svgInfo = inspectSvgOnDisk(item.char);
+    const svgInfo = inspectSvgOnDisk(item.char, KANJIVG_DIR);
     const hasSvg = svgInfo.exists && svgInfo.strokeCount !== null && svgInfo.strokeCount > 0;
     if (!hasSvg) {
       missingKanjiVgChars.push(item.char);
@@ -384,7 +237,7 @@ async function main() {
   }
 
   console.log("[import-n4] Reading local JMdict cache...");
-  const jmdictXml = gunzipSync(readFileSync(jmdictGz)).toString("utf8");
+  const jmdictXml = readGzipXml(jmdictGz);
   const neededWords = new Set();
   const neededReadings = new Set();
   for (const v of vocabEntriesPlan) {

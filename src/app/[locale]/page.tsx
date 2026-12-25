@@ -6,7 +6,6 @@ import { LandingCtas } from "@/components/LandingCtas";
 import { LandingSandbox } from "@/components/LandingSandbox";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
 import { isLocale, resolveBilingual } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 import { buildPageMetadata } from "@/lib/seo";
@@ -47,7 +46,7 @@ export default async function LocaleHomePage({
   const vocabCount = CONTENT_BUNDLE.vocab.length;
   const grammarCount = CONTENT_BUNDLE.grammar.length;
   const dokkaiCount = CONTENT_BUNDLE.dokkai.length;
-  const choukaiSlotCount = CHOUKAI_SLOTS_N5.length;
+  const choukaiSlotCount = (CONTENT_BUNDLE.choukaiSlots ?? []).length;
   const examPackageCount = CONTENT_BUNDLE.examPackages.length;
   const examQuestionCount = CONTENT_BUNDLE.examPackages.reduce(
     (sum, pkg) =>
