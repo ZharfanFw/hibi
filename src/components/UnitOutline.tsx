@@ -113,18 +113,18 @@ function UnitOutlineBody({
     : `/${locale}/n5`;
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-3">
+    <div className="space-y-3">
+      <div className="space-y-2">
         <Link
           href={backHref}
           onClick={onNavigate}
-          className="inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-2.5 text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+          className="inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink lg:min-h-8"
         >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{t.backToCurriculumShort}</span>
         </Link>
 
-        <div className="space-y-2 rounded-lg border border-border bg-canvas/70 px-3 py-2.5">
+        <div className="space-y-1.5 rounded-lg border border-border bg-canvas/70 px-2.5 py-2">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-semibold text-accent">
               {unit.unitKind === "review"
@@ -201,7 +201,7 @@ function UnitOutlineBody({
                     onSelectPhase(phase.id);
                     onNavigate?.();
                   }}
-                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-medium transition-colors lg:min-h-9 ${
                     isActive
                       ? "bg-accent-soft font-semibold text-accent"
                       : "text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -239,7 +239,7 @@ function UnitOutlineBody({
         </ol>
       </nav>
 
-      <div className="space-y-2 border-t border-border pt-4">
+      <div className="space-y-2 border-t border-border pt-3">
         <div className="space-y-1 px-1">
           <div className="flex flex-wrap items-center justify-between gap-1">
             <p className="text-xs font-semibold text-ink-muted">
@@ -261,7 +261,7 @@ function UnitOutlineBody({
             type="button"
             aria-pressed={showRomaji}
             onClick={onToggleRomaji}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors lg:min-h-9 ${
               showRomaji
                 ? "border-accent/45 bg-accent-soft text-accent"
                 : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -275,7 +275,7 @@ function UnitOutlineBody({
             type="button"
             aria-pressed={showFurigana}
             onClick={onToggleFurigana}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors lg:min-h-9 ${
               showFurigana
                 ? "border-accent/45 bg-accent-soft text-accent"
                 : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -290,7 +290,7 @@ function UnitOutlineBody({
           <button
             type="button"
             onClick={onResetScaffolding}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-canvas px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-canvas px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink lg:min-h-8"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{t.scaffoldingReset}</span>
@@ -299,7 +299,7 @@ function UnitOutlineBody({
       </div>
 
       {siblingUnits.length > 0 ? (
-        <div className="space-y-1.5 border-t border-border pt-4">
+        <div className="space-y-1 border-t border-border pt-3">
           <p className="px-2 text-xs font-semibold text-ink-muted">
             {t.siblingUnitsLabel}
             {stage ? ` · Stage ${stage.order}` : ""}
@@ -559,7 +559,7 @@ export function UnitOutlineSheet({
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
           <h2 id={titleId} className="text-base font-bold tracking-tight text-ink">
-            {t.outlineTitle}
+            {t.outlineButtonLabel}
           </h2>
           <button
             ref={closeBtnRef}

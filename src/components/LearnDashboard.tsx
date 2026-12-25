@@ -267,13 +267,13 @@ export function LearnDashboard({
             )}
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+          <div className="flex w-full shrink-0 flex-wrap items-center gap-2.5 sm:w-auto">
             {isEmpty ? (
               <>
                 {skipSourceFirstUnit ? (
                   <Link
                     href={`/${locale}/learn/${skipSourceFirstUnit.slug}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover sm:w-auto"
                   >
                     {t.startStage0Cta}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -282,7 +282,7 @@ export function LearnDashboard({
                 {skipTargetFirstUnit ? (
                   <Link
                     href={`/${locale}/learn/${skipTargetFirstUnit.slug}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated sm:w-auto"
                   >
                     {t.skipStage0Cta}
                   </Link>

@@ -240,6 +240,20 @@ describe("breadcrumbs", () => {
       { label: en.nav.groupReference },
       { label: en.nav.kana, href: "/en/kana" },
     ]);
+    expect(
+      getWorkspaceBreadcrumbs(
+        "/en/learn/s1-self-intro",
+        "en",
+        en,
+        "Self-Introduction & Identity",
+      ),
+    ).toEqual([
+      { label: en.nav.curriculum, href: "/en/n5" },
+      {
+        label: "Self-Introduction & Identity",
+        href: "/en/learn/s1-self-intro",
+      },
+    ]);
   });
 });
 

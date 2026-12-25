@@ -46,6 +46,7 @@ export const JLPT_N5_MINI_EXAM: ExamPackage = {
             { surface: "は", romaji: "wa" },
             { surface: "きれいです。", romaji: "kirei desu." },
           ],
+          underlineText: "水",
           options: [
             { id: "a", label: { id: "みず (mizu)", en: "みず (mizu)" } },
             { id: "b", label: { id: "ひ (hi)", en: "ひ (hi)" } },

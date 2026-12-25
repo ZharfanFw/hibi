@@ -260,6 +260,7 @@ function WorkspaceShellInner({
     sidebarCollapsed,
     focusMode,
     isFocusMode,
+    breadcrumbDetailLabel,
     expandSidebar,
     searchOpen,
     setSearchOpen,
@@ -283,8 +284,14 @@ function WorkspaceShellInner({
   }, [status, snapshot.srsCards, snapshot.wrongAnswers]);
 
   const breadcrumbs = useMemo(
-    () => getWorkspaceBreadcrumbs(pathname, locale, messages),
-    [pathname, locale, messages],
+    () =>
+      getWorkspaceBreadcrumbs(
+        pathname,
+        locale,
+        messages,
+        breadcrumbDetailLabel,
+      ),
+    [pathname, locale, messages, breadcrumbDetailLabel],
   );
 
   const closePreferences = useCallback(() => {
@@ -396,12 +403,14 @@ function WorkspaceShellInner({
               role="group"
               aria-label={messages.controls.groupLabel}
             >
-              <GlobalSearch
-                locale={locale}
-                open={searchOpen}
-                onOpenChange={setSearchOpen}
-                triggerVariant="compact"
-              />
+              {focusMode !== "hidden" ? (
+                <GlobalSearch
+                  locale={locale}
+                  open={searchOpen}
+                  onOpenChange={setSearchOpen}
+                  triggerVariant="compact"
+                />
+              ) : null}
 
               <button
                 type="button"

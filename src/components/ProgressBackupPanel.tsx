@@ -612,7 +612,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                     onClick={() =>
                       setVisibleBookmarks((prev) => prev + LIST_PAGE_SIZE)
                     }
-                    className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink hover:bg-elevated"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink hover:bg-elevated lg:min-h-10"
                   >
                     {messages.progress.showMore} (
                     {validBookmarks.length - visibleBookmarks})
@@ -656,7 +656,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                     >
                       <Link
                         href={href}
-                        className="flex min-w-0 flex-1 items-baseline gap-2.5 hover:text-accent"
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 hover:text-accent lg:min-h-9"
                       >
                         <span className="jp-text text-lg font-medium text-ink">
                           {item.front}
@@ -680,7 +680,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                               ? messages.progress.toggleToLearning
                               : messages.progress.toggleToMastered
                           }
-                          className={`inline-flex min-h-9 items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                          className={`inline-flex min-h-11 items-center rounded-full border px-3 py-0.5 text-[11px] font-semibold transition-colors lg:min-h-9 ${
                             isMastered
                               ? "border-success/35 bg-success-soft text-success hover:border-accent hover:text-accent"
                               : "border-accent/35 bg-accent-soft text-accent hover:border-success hover:text-success"
@@ -695,7 +695,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                           onClick={() => setLearningStatus(id, "new")}
                           aria-label={`${messages.progress.resetItemStatus}: ${item.front}`}
                           title={messages.progress.resetItemStatus}
-                          className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:border-danger/40 hover:text-danger"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface text-ink-muted transition-colors hover:border-danger/40 hover:text-danger lg:min-h-9 lg:min-w-9"
                         >
                           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -711,7 +711,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
                     onClick={() =>
                       setVisibleTracked((prev) => prev + LIST_PAGE_SIZE)
                     }
-                    className="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink hover:bg-elevated"
+                    className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-canvas px-4 text-xs font-semibold text-ink hover:bg-elevated lg:min-h-10"
                   >
                     {messages.progress.showMore} (
                     {validLearningEntries.length - visibleTracked})

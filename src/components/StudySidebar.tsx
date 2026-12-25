@@ -105,7 +105,7 @@ export function StudySidebar({
       >
         <div
           className={`flex h-14 shrink-0 items-center border-b border-border ${
-            sidebarCollapsed ? "justify-center px-2" : "justify-between px-3.5"
+            sidebarCollapsed ? "justify-center px-2" : "justify-between px-3"
           }`}
         >
           {!sidebarCollapsed ? (
@@ -136,7 +136,7 @@ export function StudySidebar({
             aria-label={collapseLabel}
             aria-expanded={!sidebarCollapsed}
             title={collapseTooltip}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
           >
             {sidebarCollapsed ? (
               <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function StudySidebar({
         {localSidebar ? (
           <div
             onScroll={hideTooltip}
-            className="flex-1 overflow-y-auto px-2.5 py-3"
+            className="flex-1 overflow-y-auto px-2.5 py-2.5 [scrollbar-width:thin]"
           >
             {localSidebar}
           </div>
@@ -157,12 +157,16 @@ export function StudySidebar({
           <nav
             aria-label={messages.nav.primaryLabel}
             onScroll={hideTooltip}
-            className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4"
+            className={`flex-1 overflow-y-auto px-2 py-2.5 ${
+              sidebarCollapsed
+                ? "space-y-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                : "space-y-3 [scrollbar-width:thin]"
+            }`}
           >
             {groups.map((group) => (
-              <div key={group.id} className="space-y-1">
+              <div key={group.id} className="space-y-0.5">
                 {!sidebarCollapsed ? (
-                  <p className="px-2.5 pb-1 text-xs font-semibold text-ink-muted">
+                  <p className="px-2.5 pb-0.5 text-[11px] font-semibold text-ink-muted">
                     {group.label}
                   </p>
                 ) : (
@@ -217,7 +221,7 @@ export function StudySidebar({
                             showTooltip(e.currentTarget, tooltipText)
                           }
                           onBlur={hideTooltip}
-                          className={`relative flex min-h-10 items-center rounded-lg text-sm font-medium transition-colors ${
+                          className={`relative flex min-h-9 items-center rounded-lg text-sm font-medium transition-colors ${
                             sidebarCollapsed
                               ? "justify-center px-2"
                               : "justify-between gap-2 px-2.5"
@@ -256,7 +260,7 @@ export function StudySidebar({
           </nav>
         )}
 
-        <div className="shrink-0 space-y-0.5 border-t border-border px-2.5 py-3">
+        <div className="shrink-0 space-y-0.5 border-t border-border px-2 py-2">
           {utilities.map((item) => {
             if (item.kind === "link") {
               const Icon = getNavIcon(item.id);
@@ -274,7 +278,7 @@ export function StudySidebar({
                   onMouseLeave={hideTooltip}
                   onFocus={(e) => showTooltip(e.currentTarget, item.tooltip)}
                   onBlur={hideTooltip}
-                  className={`flex min-h-10 items-center rounded-lg text-sm font-medium transition-colors ${
+                  className={`flex min-h-9 items-center rounded-lg text-sm font-medium transition-colors ${
                     sidebarCollapsed ? "justify-center px-2" : "gap-2.5 px-2.5"
                   } ${
                     isActive
@@ -304,7 +308,7 @@ export function StudySidebar({
                 onMouseLeave={hideTooltip}
                 onFocus={(e) => showTooltip(e.currentTarget, item.tooltip)}
                 onBlur={hideTooltip}
-                className={`flex min-h-10 w-full items-center rounded-lg text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink ${
+                className={`flex min-h-9 w-full items-center rounded-lg text-sm font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink ${
                   sidebarCollapsed
                     ? "justify-center px-2"
                     : "justify-between gap-2 px-2.5"

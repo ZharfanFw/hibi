@@ -270,33 +270,34 @@ export function N5CurriculumAccordion({
                   className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-elevated/45 sm:px-6 sm:py-5"
                 >
                   <div className="min-w-0 flex-1 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-                      <span className="font-semibold text-accent">
-                        {stageLabel}
-                      </span>
-                      <span className="text-ink-muted" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="font-medium text-ink-secondary">
-                        {stage.level}
-                      </span>
-                      <span className="text-ink-muted" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="text-ink-muted">{stageRomajiLabel}</span>
-                      {isActive ? (
-                        <span className="rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent">
-                          {t.activeStageBadge}
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                        <span className="font-semibold text-accent">
+                          {stageLabel}
                         </span>
-                      ) : status === "ready" && summary.isCompleted ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2 py-0.5 font-semibold text-success">
-                          <CheckCircle2
-                            className="h-3 w-3"
-                            aria-hidden="true"
-                          />
-                          {t.stageCompletedBadge}
+                        <span className="text-ink-muted" aria-hidden="true">
+                          ·
                         </span>
-                      ) : null}
+                        <span className="font-medium text-ink-secondary">
+                          {stage.level}
+                        </span>
+                        {isActive ? (
+                          <span className="rounded-md bg-accent-soft px-2 py-0.5 font-semibold text-accent">
+                            {t.activeStageBadge}
+                          </span>
+                        ) : status === "ready" && summary.isCompleted ? (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2 py-0.5 font-semibold text-success">
+                            <CheckCircle2
+                              className="h-3 w-3"
+                              aria-hidden="true"
+                            />
+                            {t.stageCompletedBadge}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="text-xs text-ink-muted">
+                        {stageRomajiLabel}
+                      </p>
                     </div>
 
                     <div className="space-y-1">

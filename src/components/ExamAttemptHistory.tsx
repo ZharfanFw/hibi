@@ -60,7 +60,7 @@ export function ExamAttemptHistory({
       </div>
 
       {attempts.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-dashed border-border-strong bg-elevated/45 p-4 text-sm text-ink-secondary">
+        <p className="mt-4 rounded-lg bg-elevated/45 p-4 text-sm text-ink-secondary">
           {messages.historyEmpty}
         </p>
       ) : (

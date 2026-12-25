@@ -33,12 +33,16 @@ export interface WorkspaceShellContextValue {
   isFocusMode: boolean;
   /** Optional local sidebar replacement mounted by a Unit view. */
   localSidebar: ReactNode | null;
+  /** Optional human-readable label for the last breadcrumb segment (avoids raw slugs). */
+  breadcrumbDetailLabel: string | null;
   /** Toggle sidebar collapse/expand; respects Focus Mode override without mutating persisted state during Focus Mode. */
   toggleSidebar: () => void;
   /** Explicitly show/expand the sidebar (exits temporary Focus Mode collapse/hide override). */
   expandSidebar: () => void;
   /** Mount or clear a local sidebar replacement (for Unit outline). */
   setLocalSidebar: (content: ReactNode | null) => void;
+  /** Register or clear a human-readable detail breadcrumb label. */
+  setBreadcrumbDetailLabel: (label: string | null) => void;
   /** Request or clear Focus Mode ("auto-collapse" | "hidden" | "none"). */
   setFocusMode: (mode: WorkspaceFocusMode) => void;
   /** Controlled GlobalSearch open state and opener shared across sidebar and top strip. */
@@ -68,6 +72,9 @@ export function WorkspaceShellProvider({
   const [focusMode, setFocusModeState] = useState<WorkspaceFocusMode>("none");
   const [focusExpandedOverride, setFocusExpandedOverride] = useState(false);
   const [localSidebar, setLocalSidebarState] = useState<ReactNode | null>(null);
+  const [breadcrumbDetailLabel, setBreadcrumbDetailLabelState] = useState<
+    string | null
+  >(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement | null>(null);
@@ -92,6 +99,10 @@ export function WorkspaceShellProvider({
 
   const setLocalSidebar = useCallback((content: ReactNode | null) => {
     setLocalSidebarState(content);
+  }, []);
+
+  const setBreadcrumbDetailLabel = useCallback((label: string | null) => {
+    setBreadcrumbDetailLabelState(label);
   }, []);
 
   const effective = useMemo(
@@ -186,9 +197,11 @@ export function WorkspaceShellProvider({
       focusMode,
       isFocusMode: effective.isFocusMode,
       localSidebar,
+      breadcrumbDetailLabel,
       toggleSidebar,
       expandSidebar,
       setLocalSidebar,
+      setBreadcrumbDetailLabel,
       setFocusMode,
       searchOpen,
       setSearchOpen,
@@ -207,6 +220,7 @@ export function WorkspaceShellProvider({
       expandSidebar,
       focusMode,
       localSidebar,
+      breadcrumbDetailLabel,
       openPreferences,
       openSearch,
       persistedCollapsed,
@@ -214,6 +228,7 @@ export function WorkspaceShellProvider({
       searchOpen,
       setFocusMode,
       setLocalSidebar,
+      setBreadcrumbDetailLabel,
       toggleSidebar,
     ],
   );
@@ -246,6 +261,19 @@ export function useWorkspaceLocalSidebar(content: ReactNode | null) {
       setLocalSidebar(null);
     };
   }, [setLocalSidebar, content]);
+}
+
+export function useWorkspaceBreadcrumbLabel(label: string | null) {
+  const ctx = useContext(WorkspaceShellContext);
+  const setBreadcrumbDetailLabel = ctx?.setBreadcrumbDetailLabel;
+
+  useEffect(() => {
+    if (!setBreadcrumbDetailLabel) return;
+    setBreadcrumbDetailLabel(label);
+    return () => {
+      setBreadcrumbDetailLabel(null);
+    };
+  }, [setBreadcrumbDetailLabel, label]);
 }
 
 export function useWorkspaceFocusMode(mode: WorkspaceFocusMode) {

@@ -36,7 +36,7 @@ import type {
   VocabEntry,
 } from "@/lib/content/schema";
 import { resolveContentHref } from "@/lib/content/routes";
-import type { Locale } from "@/lib/i18n";
+import { resolveBilingual, type Locale } from "@/lib/i18n";
 import { resolveUnitPrerequisites } from "@/lib/learn-dashboard";
 import { getMessages } from "@/lib/messages";
 import { resolveStageScaffolding } from "@/lib/scaffolding";
@@ -62,7 +62,10 @@ import {
   formatScaffoldingRule,
   getUnitPhaseLabel,
 } from "./UnitOutline";
-import { useWorkspaceLocalSidebar } from "./WorkspaceShellContext";
+import {
+  useWorkspaceBreadcrumbLabel,
+  useWorkspaceLocalSidebar,
+} from "./WorkspaceShellContext";
 
 interface UnitLearningViewProps {
   locale: Locale;
@@ -366,6 +369,11 @@ function UnitLearningViewInner({
     [outlineProps],
   );
   useWorkspaceLocalSidebar(localSidebarNode);
+  const unitBreadcrumbLabel = useMemo(
+    () => resolveBilingual(unit.title, locale).text,
+    [locale, unit.title],
+  );
+  useWorkspaceBreadcrumbLabel(unitBreadcrumbLabel);
 
   const answeredCount = unit.miniCheck.filter((question) =>
     Boolean(answers[question.id]),
@@ -671,18 +679,22 @@ function UnitLearningViewInner({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-muted">
               <span>{t.prerequisitesLabel}:</span>
               {prerequisites.map((prereq, idx) => (
-                <span key={prereq.id} className="inline-flex items-center gap-2">
-                  {idx > 0 ? <span aria-hidden="true">·</span> : null}
+                <span key={prereq.id} className="inline">
+                  {idx > 0 ? (
+                    <span aria-hidden="true" className="mr-2">
+                      ·
+                    </span>
+                  ) : null}
                   <Link
                     href={`/${locale}/learn/${prereq.slug}`}
-                    className="inline-flex min-h-11 items-center gap-1 font-medium text-accent hover:underline lg:min-h-0"
+                    className="inline-flex min-h-11 items-center font-medium text-accent hover:underline lg:inline lg:min-h-0"
                   >
                     <span>
                       {prereq.unitKind === "review"
-                        ? `${t.reviewUnitBadge}:`
-                        : `${t.orderLabel} ${String(prereq.order).padStart(2, "0")}:`}
+                        ? ""
+                        : `${t.orderLabel} ${String(prereq.order).padStart(2, "0")}: `}
+                      <BilingualCopy content={prereq.title} locale={locale} />
                     </span>
-                    <BilingualCopy content={prereq.title} locale={locale} />
                   </Link>
                 </span>
               ))}
@@ -737,7 +749,7 @@ function UnitLearningViewInner({
                   style={{ width: `${progress.completionPercent}%` }}
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted sm:gap-x-2">
                 <span>
                   {t.miniCheckBestLabel}:{" "}
                   <strong className="tabular-nums text-ink-secondary">
@@ -746,14 +758,27 @@ function UnitLearningViewInner({
                       : "—"}
                   </strong>
                 </span>
+                <span aria-hidden="true" className="hidden sm:inline">
+                  ·
+                </span>
                 <span>
                   {t.miniCheckAttemptsLabel}:{" "}
                   <strong className="tabular-nums text-ink-secondary">
                     {progress.miniCheckAttempts}
                   </strong>
                 </span>
+                <span aria-hidden="true" className="hidden sm:inline">
+                  ·
+                </span>
                 <span>{scaffoldingSummary}</span>
-                {bonusVocab.length > 0 ? <span>{t.coreProgressNote}</span> : null}
+                {bonusVocab.length > 0 ? (
+                  <>
+                    <span aria-hidden="true" className="hidden sm:inline">
+                      ·
+                    </span>
+                    <span>{t.coreProgressNote}</span>
+                  </>
+                ) : null}
               </div>
             </>
           )}

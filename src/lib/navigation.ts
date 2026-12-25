@@ -413,6 +413,7 @@ export function getWorkspaceBreadcrumbs(
   pathname: string,
   locale: Locale,
   messages: UiMessages,
+  detailLabelOverride?: string | null,
 ): readonly BreadcrumbItem[] {
   const path = normalizePathname(pathname);
   const prefix = `/${locale}/`;
@@ -424,13 +425,14 @@ export function getWorkspaceBreadcrumbs(
   const [section, detail] = segments;
   const n = messages.nav;
   const decodedDetail = detail ? decodeURIComponent(detail) : undefined;
+  const detailLabel = detailLabelOverride?.trim() || decodedDetail;
 
   switch (section) {
     case "learn":
-      if (decodedDetail) {
+      if (detailLabel && detail) {
         return [
           { label: n.curriculum, href: `/${locale}/n5` },
-          { label: decodedDetail, href: `/${locale}/learn/${detail}` },
+          { label: detailLabel, href: `/${locale}/learn/${detail}` },
         ];
       }
       return [{ label: n.home, href: `/${locale}/learn` }];
@@ -454,8 +456,8 @@ export function getWorkspaceBreadcrumbs(
         { label: n.groupPractice },
         { label: n.exams, href: `/${locale}/exams` },
       ];
-      if (decodedDetail) {
-        crumbs.push({ label: decodedDetail, href: `/${locale}/exams/${detail}` });
+      if (detailLabel && detail) {
+        crumbs.push({ label: detailLabel, href: `/${locale}/exams/${detail}` });
       }
       return crumbs;
     }
@@ -477,9 +479,9 @@ export function getWorkspaceBreadcrumbs(
         { label: n.groupReference },
         { label: labels[section], href: `/${locale}/${section}` },
       ];
-      if (decodedDetail) {
+      if (detailLabel && detail) {
         crumbs.push({
-          label: decodedDetail,
+          label: detailLabel,
           href: `/${locale}/${section}/${detail}`,
         });
       }

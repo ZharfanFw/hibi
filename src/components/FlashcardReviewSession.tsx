@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Eye,
   Flame,
   Keyboard,
@@ -303,8 +304,8 @@ export function FlashcardReviewSession({
   const hasActiveFilter = kindFilter !== "all" || unitFilter !== "all";
 
   const controlsBar = (
-    <section className="rounded-xl border border-border bg-surface p-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label={messages.review.filterKindLabel}>
+    <section className="space-y-2.5 rounded-xl border border-border bg-surface p-3 sm:p-3.5">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={messages.review.filterKindLabel}>
         {(["all", "kana", "kanji", "vocab", "grammar"] as const).map((kind) => {
           const isActive = kindFilter === kind;
           const label =
@@ -318,7 +319,7 @@ export function FlashcardReviewSession({
                 setKindFilter(kind);
                 setRevealed(false);
               }}
-              className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-lg border px-3 text-xs font-semibold transition-colors lg:min-h-8 ${
                 isActive
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -330,25 +331,31 @@ export function FlashcardReviewSession({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border/70 pt-2.5">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium text-ink-secondary">
             <span className="shrink-0">{messages.review.filterUnitLabel}</span>
-            <select
-              value={unitFilter}
-              onChange={(e) => {
-                setUnitFilter(e.target.value);
-                setRevealed(false);
-              }}
-              className="min-h-11 min-w-0 max-w-full flex-1 rounded-lg border border-border-strong bg-canvas px-2.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none sm:flex-none"
-            >
-              <option value="all">{messages.review.filterUnitAll}</option>
-              {N5_UNITS.map((unit) => (
-                <option key={unit.id} value={unit.id}>
-                  Unit {unit.order}: {unit.title[locale] ?? unit.title.id}
-                </option>
-              ))}
-            </select>
+            <span className="relative min-w-0 flex-1 sm:flex-none">
+              <select
+                value={unitFilter}
+                onChange={(e) => {
+                  setUnitFilter(e.target.value);
+                  setRevealed(false);
+                }}
+                className="min-h-11 w-full appearance-none rounded-lg border border-border-strong bg-canvas pl-2.5 pr-8 text-xs font-semibold text-ink focus:border-accent focus:outline-none lg:min-h-9"
+              >
+                <option value="all">{messages.review.filterUnitAll}</option>
+                {N5_UNITS.map((unit) => (
+                  <option key={unit.id} value={unit.id}>
+                    Unit {unit.order}: {unit.title[locale] ?? unit.title.id}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
+            </span>
           </label>
 
           <button
@@ -359,7 +366,7 @@ export function FlashcardReviewSession({
               );
               setRevealed(false);
             }}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-elevated"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-3 text-xs font-semibold text-ink transition-colors hover:bg-elevated lg:min-h-9"
           >
             <Repeat2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
             <span>
@@ -376,7 +383,7 @@ export function FlashcardReviewSession({
           aria-pressed={cramMode}
           onClick={toggleCramMode}
           title={messages.review.cramModeHint}
-          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors ${
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors lg:min-h-9 ${
             cramMode
               ? "border-warning bg-warning-soft text-warning"
               : "border-border-strong bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -436,6 +443,16 @@ export function FlashcardReviewSession({
               </button>
             </div>
           ) : null}
+
+          <div className="mt-4 flex justify-center">
+            <Link
+              href={`/${locale}/progress`}
+              className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-ink-secondary hover:text-accent"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {messages.review.backToProgress}
+            </Link>
+          </div>
 
           {showStarterPreview ? (
             <div className="mx-auto mt-6 max-w-xl rounded-lg bg-elevated/45 p-4 text-left">
@@ -552,10 +569,10 @@ export function FlashcardReviewSession({
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5">
       {controlsBar}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-ink-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-ink-secondary">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <span
             className={`tabular-nums rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -589,18 +606,10 @@ export function FlashcardReviewSession({
             </span>
           ) : null}
         </div>
-
-        <Link
-          href={`/${locale}/progress`}
-          className="inline-flex min-h-11 items-center gap-1 font-semibold text-ink-secondary hover:text-accent"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          {messages.review.backToProgress}
-        </Link>
       </div>
 
-      <article className="rounded-xl border border-border bg-surface p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-4">
+      <article className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
           <span className="rounded-md bg-elevated/70 px-2 py-0.5 text-xs font-medium text-ink-secondary">
             {getKindLabel(activeItem.kind)}
           </span>
@@ -622,7 +631,7 @@ export function FlashcardReviewSession({
           ) : null}
         </div>
 
-        <div className="flex min-h-48 flex-col items-center justify-center py-8 text-center">
+        <div className="flex min-h-36 flex-col items-center justify-center py-5 text-center sm:min-h-40 sm:py-6">
           <p className="text-xs font-medium text-ink-muted">
             {revealed ? messages.review.backLabel : messages.review.frontLabel}
           </p>

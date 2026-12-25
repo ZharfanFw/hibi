@@ -53,7 +53,10 @@ import { StarOrderWidget } from "./StarOrderWidget";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { ExamAttemptHistory } from "./ExamAttemptHistory";
-import { useWorkspaceFocusMode } from "./WorkspaceShellContext";
+import {
+  useWorkspaceBreadcrumbLabel,
+  useWorkspaceFocusMode,
+} from "./WorkspaceShellContext";
 
 interface ExamRunnerProps {
   examPackage: ExamPackage;
@@ -191,6 +194,11 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
     hydrated,
   );
   useWorkspaceFocusMode(examFocusMode);
+  const examBreadcrumbLabel = useMemo(
+    () => resolveBilingual(examPackage.title, locale).text,
+    [examPackage.title, locale],
+  );
+  useWorkspaceBreadcrumbLabel(examBreadcrumbLabel);
 
   const handleStart = useCallback(
     (mode: ExamMode) => {
@@ -865,24 +873,27 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   const flaggedIndexesInSection = getFlaggedQuestionIndexes(session);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top runner bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
-        <div className="space-y-1">
+      <header className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-surface px-4 py-3">
+        <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+            <h1 className="truncate text-sm font-bold tracking-tight text-ink">
+              <BilingualCopy content={examPackage.title} locale={locale} />
+            </h1>
+            <span className="rounded-md bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
               {session.mode === "exam"
                 ? messages.historyModeExam
                 : messages.historyModePractice}
             </span>
             {session.withoutListening ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning">
+              <span className="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning-soft px-2 py-0.5 text-[11px] font-semibold text-warning">
                 <VolumeX className="h-3 w-3" aria-hidden="true" />
                 {messages.withoutListeningBadge}
               </span>
             ) : null}
           </div>
-          <p className="text-sm font-semibold text-ink">
+          <p className="text-xs font-medium text-ink-secondary">
             <BilingualCopy content={activeSection.title} locale={locale} />
           </p>
         </div>
@@ -928,7 +939,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                 setNowMs(now);
                 setSession((prev) => goToSection(prev, idx, now));
               }}
-              className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors lg:min-h-9 ${
                 isCurrent
                   ? "border-accent bg-accent-soft text-accent"
                   : isPastLocked
@@ -1043,7 +1054,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
         </section>
       ) : (
         /* QUESTION STAGE */
-        <section className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <section className="space-y-3.5 rounded-xl border border-border bg-surface p-4 sm:p-5">
           {/* Question number jumper */}
           <div
             aria-label={messages.questionJumperLabel}
@@ -1059,7 +1070,7 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
                   type="button"
                   aria-current={isCurrentQ ? "true" : undefined}
                   onClick={() => setSession((prev) => goToQuestion(prev, idx))}
-                  className={`tabular-nums relative inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-xs font-semibold transition-colors ${
+                  className={`tabular-nums relative inline-flex h-11 min-w-11 items-center justify-center rounded-lg border px-2 text-xs font-semibold transition-colors lg:h-8 lg:min-w-8 ${
                     isCurrentQ
                       ? "border-accent bg-accent text-accent-ink"
                       : isAnsweredQ

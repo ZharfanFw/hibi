@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Award, CheckCircle2, Flame, Snowflake, Target } from "lucide-react";
+import {
+  Award,
+  CheckCircle2,
+  ChevronDown,
+  Flame,
+  Snowflake,
+  Target,
+} from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import {
   DAILY_GOAL_OPTIONS,
@@ -207,30 +214,36 @@ export function ProgressGamificationPanel({
             <span className="text-xs font-medium text-ink-muted">
               {t.dailyGoalSelectLabel}
             </span>
-            <select
-              value={`${goal.kind}:${goal.target}`}
-              onChange={(event) => {
-                const nextGoal = parseDailyGoalValue(event.target.value);
-                if (nextGoal) setDailyGoal(nextGoal);
-              }}
-              aria-label={t.dailyGoalSelectLabel}
-              className="min-h-11 w-full rounded-lg border border-border-strong bg-canvas px-3 text-sm font-medium text-ink"
-            >
-              {DAILY_GOAL_OPTIONS.map((option) => {
-                const unit =
-                  option.kind === "minutes"
-                    ? t.dailyGoalMinutesUnit
-                    : t.dailyGoalCardsUnit;
-                return (
-                  <option
-                    key={`${option.kind}:${option.target}`}
-                    value={`${option.kind}:${option.target}`}
-                  >
-                    {option.target} {unit}
-                  </option>
-                );
-              })}
-            </select>
+            <div className="relative">
+              <select
+                value={`${goal.kind}:${goal.target}`}
+                onChange={(event) => {
+                  const nextGoal = parseDailyGoalValue(event.target.value);
+                  if (nextGoal) setDailyGoal(nextGoal);
+                }}
+                aria-label={t.dailyGoalSelectLabel}
+                className="min-h-11 w-full appearance-none rounded-lg border border-border-strong bg-canvas pl-3 pr-9 text-sm font-medium text-ink focus:border-accent focus:outline-none"
+              >
+                {DAILY_GOAL_OPTIONS.map((option) => {
+                  const unit =
+                    option.kind === "minutes"
+                      ? t.dailyGoalMinutesUnit
+                      : t.dailyGoalCardsUnit;
+                  return (
+                    <option
+                      key={`${option.kind}:${option.target}`}
+                      value={`${option.kind}:${option.target}`}
+                    >
+                      {option.target} {unit}
+                    </option>
+                  );
+                })}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
+            </div>
           </label>
         </div>
 
