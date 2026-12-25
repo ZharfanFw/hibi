@@ -1,18 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { HIRAGANA_LIST, KATAKANA_LIST } from "@/data/kana";
 import { createDefaultSnapshot, type ProgressSnapshot } from "@/lib/storage";
+import { N5_STAGES } from "@/data/stages-n5";
 import { N5_UNITS } from "@/data/units-n5";
 import {
   computeKanaStageSummary,
   computeRecommendedAction,
+  computeStageProgressSummaries,
   computeUnitsStageSummary,
   isNewLearner,
+  resolveActiveStage,
 } from "./learn-dashboard";
 
 function makeSnapshot(overrides: Partial<ProgressSnapshot> = {}): ProgressSnapshot {
   return {
     ...createDefaultSnapshot(),
     ...overrides,
+  };
+}
+
+function makeCompletedEntry(unitId: string, bestScore = 90) {
+  return {
+    unitId,
+    completedItemIds: [],
+    miniCheckAttempts: 1,
+    miniCheckBestScore: bestScore,
+    completedAt: "2026-12-20T10:00:00.000Z",
+    lastVisitedAt: "2026-12-20T10:00:00.000Z",
   };
 }
 
@@ -184,5 +198,171 @@ describe("learn-dashboard", () => {
 
     expect(action.kind).toBe("exams");
     expect(action.href).toBe("/id/exams");
+  });
+
+  it("computes per-stage completion summaries with completed count, total, ratio, and percent", () => {
+    const stage0 = N5_STAGES[0];
+    const stage1 = N5_STAGES[1];
+    const stage0UnitIds = [...stage0.unitIds, stage0.reviewUnitId];
+
+    const unitProgress = Object.fromEntries([
+      ...stage0UnitIds.map((id) => [id, makeCompletedEntry(id)]),
+      [stage1.unitIds[0], makeCompletedEntry(stage1.unitIds[0])],
+      [stage1.unitIds[1], makeCompletedEntry(stage1.unitIds[1])],
+    ]);
+
+    const summaries = computeStageProgressSummaries(
+      [...N5_STAGES].reverse(),
+      N5_UNITS,
+      unitProgress,
+    );
+
+    expect(summaries).toHaveLength(N5_STAGES.length);
+    expect(summaries[0]?.stage.id).toBe(stage0.id);
+    expect(summaries[0]?.totalUnits).toBe(stage0UnitIds.length);
+    expect(summaries[0]?.completedUnits).toBe(stage0UnitIds.length);
+    expect(summaries[0]?.ratio).toBe(1);
+    expect(summaries[0]?.percent).toBe(100);
+    expect(summaries[0]?.isCompleted).toBe(true);
+    expect(summaries[0]?.items.map((item) => item.unit.id)).toEqual(
+      stage0UnitIds,
+    );
+
+    const stage1UnitIds = [...stage1.unitIds, stage1.reviewUnitId];
+    expect(summaries[1]?.stage.id).toBe(stage1.id);
+    expect(summaries[1]?.totalUnits).toBe(stage1UnitIds.length);
+    expect(summaries[1]?.completedUnits).toBe(2);
+    expect(summaries[1]?.ratio).toBeCloseTo(2 / stage1UnitIds.length);
+    expect(summaries[1]?.percent).toBe(
+      Math.round((2 / stage1UnitIds.length) * 100),
+    );
+    expect(summaries[1]?.isCompleted).toBe(false);
+
+    const last = summaries[summaries.length - 1];
+    expect(last?.completedUnits).toBe(0);
+    expect(last?.ratio).toBe(0);
+    expect(last?.percent).toBe(0);
+    expect(last?.isCompleted).toBe(false);
+  });
+
+  it("resolves Stage 0 as active for a brand new learner or non-unit activity only", () => {
+    const newActive = resolveActiveStage({
+      stages: [...N5_STAGES].reverse(),
+      units: N5_UNITS,
+      snapshot: makeSnapshot(),
+    });
+    expect(newActive?.id).toBe(N5_STAGES[0].id);
+
+    const kanaOnlyActive = resolveActiveStage({
+      stages: N5_STAGES,
+      units: N5_UNITS,
+      snapshot: makeSnapshot({
+        learningStates: { "kana-h-a": "mastered" },
+      }),
+    });
+    expect(kanaOnlyActive?.id).toBe(N5_STAGES[0].id);
+  });
+
+  it("resolves the stage containing the recommended next unit for mid-track learners", () => {
+    const stage0 = N5_STAGES[0];
+    const stage1 = N5_STAGES[1];
+    const stage3 = N5_STAGES[3];
+
+    const afterStage0 = resolveActiveStage({
+      stages: N5_STAGES,
+      units: N5_UNITS,
+      snapshot: makeSnapshot({
+        unitProgress: Object.fromEntries(
+          [...stage0.unitIds, stage0.reviewUnitId].map((id) => [
+            id,
+            makeCompletedEntry(id),
+          ]),
+        ),
+      }),
+    });
+    expect(afterStage0?.id).toBe(stage1.id);
+
+    const jumpedUnit = N5_UNITS.find((u) => u.id === stage3.unitIds[1])!;
+    const jumpedSnapshot = makeSnapshot({
+      unitProgress: {
+        [jumpedUnit.id]: {
+          unitId: jumpedUnit.id,
+          completedItemIds: [jumpedUnit.vocabIds[0]],
+          miniCheckAttempts: 0,
+          lastVisitedAt: "2026-12-22T09:00:00.000Z",
+        },
+      },
+    });
+    expect(
+      resolveActiveStage({
+        stages: N5_STAGES,
+        units: N5_UNITS,
+        snapshot: jumpedSnapshot,
+      })?.id,
+    ).toBe(stage3.id);
+  });
+
+  it("keeps the learner's active stage when SRS reviews are due", () => {
+    const stage2 = N5_STAGES[2];
+    const reviewUnitId = stage2.reviewUnitId;
+    const reviewUnit = N5_UNITS.find((u) => u.id === reviewUnitId)!;
+    const snapshot = makeSnapshot({
+      srsCards: {
+        "kana-h-a": {
+          repetitions: 1,
+          intervalDays: 1,
+          easeFactor: 2.5,
+          dueAt: "2026-12-20T00:00:00.000Z",
+          lapses: 0,
+        },
+      },
+      unitProgress: {
+        [reviewUnit.id]: {
+          unitId: reviewUnit.id,
+          completedItemIds: [reviewUnit.kanjiIds[0] ?? reviewUnit.grammarIds[0]],
+          miniCheckAttempts: 0,
+          lastVisitedAt: "2026-12-21T08:00:00.000Z",
+        },
+      },
+    });
+
+    const recommendation = computeRecommendedAction({
+      snapshot,
+      units: N5_UNITS,
+      now: new Date("2026-12-21T12:00:00.000Z"),
+      locale: "id",
+    });
+    expect(recommendation.kind).toBe("review");
+
+    const active = resolveActiveStage({
+      stages: N5_STAGES,
+      units: N5_UNITS,
+      snapshot,
+    });
+    expect(active?.id).toBe(stage2.id);
+  });
+
+  it("resolves the final stage when all units are completed and null when stages are empty", () => {
+    const allDoneSnapshot = makeSnapshot({
+      learningStates: { "kana-h-a": "mastered" },
+      unitProgress: Object.fromEntries(
+        N5_UNITS.map((unit) => [unit.id, makeCompletedEntry(unit.id, 100)]),
+      ),
+    });
+
+    const finalStage = resolveActiveStage({
+      stages: N5_STAGES,
+      units: N5_UNITS,
+      snapshot: allDoneSnapshot,
+    });
+    expect(finalStage?.id).toBe(N5_STAGES[N5_STAGES.length - 1].id);
+
+    expect(
+      resolveActiveStage({
+        stages: [],
+        units: N5_UNITS,
+        snapshot: allDoneSnapshot,
+      }),
+    ).toBeNull();
   });
 });

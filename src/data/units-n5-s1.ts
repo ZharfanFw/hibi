@@ -992,7 +992,7 @@ export const N5_UNITS_S1: readonly LearningUnit[] = [
   {
     id: "n5-s1-u01-self-intro",
     slug: "s1-self-intro",
-    order: 201,
+    order: 6,
     level: "N5",
     stageId: "n5-s1",
     unitKind: "study",
@@ -1057,7 +1057,7 @@ export const N5_UNITS_S1: readonly LearningUnit[] = [
   {
     id: "n5-s1-u02-pointing-possession",
     slug: "s1-pointing-possession",
-    order: 202,
+    order: 7,
     level: "N5",
     stageId: "n5-s1",
     unitKind: "study",
@@ -1117,7 +1117,7 @@ export const N5_UNITS_S1: readonly LearningUnit[] = [
   {
     id: "n5-s1-u03-numbers-prices",
     slug: "s1-numbers-prices",
-    order: 203,
+    order: 8,
     level: "N5",
     stageId: "n5-s1",
     unitKind: "study",
@@ -1202,7 +1202,7 @@ export const N5_UNITS_S1: readonly LearningUnit[] = [
   {
     id: "n5-s1-u04-time-calendar",
     slug: "s1-time-calendar",
-    order: 204,
+    order: 9,
     level: "N5",
     stageId: "n5-s1",
     unitKind: "study",
@@ -1281,7 +1281,7 @@ export const N5_UNITS_S1: readonly LearningUnit[] = [
   {
     id: "n5-s1-r01-identity-check",
     slug: "s1-identity-check",
-    order: 205,
+    order: 10,
     level: "N5",
     stageId: "n5-s1",
     unitKind: "review",

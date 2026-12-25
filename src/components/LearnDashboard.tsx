@@ -14,28 +14,24 @@ import {
 import type { LearningStage, LearningUnit } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 import {
-  computeKanaStageSummary,
   computeRecommendedAction,
-  computeUnitsStageSummary,
+  computeStageProgressSummaries,
   isNewLearner,
+  resolveActiveStage,
 } from "@/lib/learn-dashboard";
 import { getMessages } from "@/lib/messages";
+import { getLocalTimezone } from "@/lib/streak";
+import { recommendNextUnit } from "@/lib/unit-progress";
 import { getActiveWrongAnswers } from "@/lib/wrong-answer-bank";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
-import { ProgressGamificationPanel } from "./ProgressGamificationPanel";
+import { DailySummaryStrip } from "./DailySummaryStrip";
 
 interface LearnDashboardProps {
   locale: Locale;
   units: readonly LearningUnit[];
   stages?: readonly LearningStage[];
   examPackageCount: number;
-  n5Counts: {
-    kanji: number;
-    vocab: number;
-    grammar: number;
-    dokkai: number;
-  };
 }
 
 export function LearnDashboard({
@@ -43,23 +39,44 @@ export function LearnDashboard({
   units,
   stages = [],
   examPackageCount,
-  n5Counts,
 }: LearnDashboardProps) {
   const messages = getMessages(locale);
   const t = messages.dashboard;
   const { status, snapshot, retryLoad } = useAppPreferences();
   const [now, setNow] = useState<Date | null>(null);
+  const [timezone, setTimezone] = useState("UTC");
 
   useEffect(() => {
+    setTimezone(getLocalTimezone());
     setNow(new Date());
+    const refresh = () => setNow(new Date());
+    const interval = window.setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
 
-  const kanaSummary = useMemo(
-    () => computeKanaStageSummary(snapshot.learningStates),
-    [snapshot.learningStates],
+  const stageSummaries = useMemo(
+    () =>
+      computeStageProgressSummaries(stages, units, snapshot.unitProgress),
+    [stages, units, snapshot.unitProgress],
   );
-  const unitsSummary = useMemo(
-    () => computeUnitsStageSummary(units, snapshot.unitProgress),
+  const activeStage = useMemo(
+    () => resolveActiveStage({ stages, units, snapshot }),
+    [stages, units, snapshot],
+  );
+  const activeStageSummary = useMemo(
+    () =>
+      activeStage
+        ? (stageSummaries.find((item) => item.stage.id === activeStage.id) ??
+          null)
+        : null,
+    [activeStage, stageSummaries],
+  );
+  const nextUnit = useMemo(
+    () => recommendNextUnit(units, snapshot.unitProgress),
     [units, snapshot.unitProgress],
   );
   const unresolvedWrongCount = useMemo(
@@ -69,40 +86,53 @@ export function LearnDashboard({
   const isEmpty = useMemo(() => isNewLearner(snapshot), [snapshot]);
   const recommendation = useMemo(
     () =>
-      now
-        ? computeRecommendedAction({ snapshot, units, now, locale })
-        : null,
+      now ? computeRecommendedAction({ snapshot, units, now, locale }) : null,
     [snapshot, units, now, locale],
   );
 
-  const firstUnit = unitsSummary.items[0]?.unit ?? null;
+  const unitById = useMemo(() => {
+    const map = new Map<string, LearningUnit>();
+    for (const unit of units) map.set(unit.id, unit);
+    return map;
+  }, [units]);
 
-  if (status === "loading" || !now || !recommendation) {
-    return (
-      <div className="space-y-8" aria-busy="true" aria-label={t.loadingLabel}>
-        <div className="space-y-2">
-          <div className="h-4 w-28 rounded bg-elevated" />
-          <div className="h-9 w-56 rounded-lg bg-elevated" />
-          <div className="h-5 w-96 max-w-full rounded bg-elevated" />
-        </div>
-        <div className="h-44 rounded-xl border border-border bg-surface p-6" />
-        <div className="h-48 rounded-xl border border-border bg-surface p-6" />
-        <div className="h-64 rounded-xl border border-border bg-surface p-6" />
-      </div>
-    );
-  }
+  const stageByUnitId = useMemo(() => {
+    const map = new Map<string, LearningStage>();
+    for (const summary of stageSummaries) {
+      for (const item of summary.items) {
+        map.set(item.unit.id, summary.stage);
+      }
+    }
+    return map;
+  }, [stageSummaries]);
+
+  const optionalSkipStage =
+    stageSummaries.find((item) => item.stage.optionalSkip)?.stage ?? null;
+  const stageAfterSkip = optionalSkipStage
+    ? (stageSummaries.find(
+        (item) => item.stage.order > optionalSkipStage.order,
+      )?.stage ?? null)
+    : null;
+  const skipSourceFirstUnit =
+    (optionalSkipStage?.unitIds[0]
+      ? unitById.get(optionalSkipStage.unitIds[0])
+      : undefined) ??
+    stageSummaries[0]?.items[0]?.unit ??
+    nextUnit ??
+    null;
+  const skipTargetFirstUnit = stageAfterSkip?.unitIds[0]
+    ? (unitById.get(stageAfterSkip.unitIds[0]) ?? null)
+    : null;
 
   if (status === "error") {
     return (
       <div className="space-y-6">
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-ink-muted">
-            {t.eyebrow}
-          </p>
+        <header className="space-y-2">
+          <p className="text-xs font-medium text-ink-muted">{t.eyebrow}</p>
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {t.title}
           </h1>
-        </div>
+        </header>
         <section
           role="alert"
           className="rounded-xl border border-danger/30 bg-danger-soft p-6"
@@ -134,35 +164,58 @@ export function LearnDashboard({
     );
   }
 
-  const quickRefs = [
-    { href: `/${locale}/kanji`, label: messages.n5.kanjiTitle, count: n5Counts.kanji },
-    { href: `/${locale}/vocab`, label: messages.n5.vocabTitle, count: n5Counts.vocab },
-    { href: `/${locale}/bunpou`, label: messages.n5.bunpouTitle, count: n5Counts.grammar },
-    { href: `/${locale}/dokkai`, label: messages.n5.dokkaiTitle, count: n5Counts.dokkai },
-  ];
+  if (status === "loading" || !now || !recommendation) {
+    return (
+      <div className="space-y-6" aria-busy="true" aria-label={t.loadingLabel}>
+        <div className="space-y-2">
+          <div className="h-4 w-28 rounded bg-elevated" />
+          <div className="h-9 w-56 rounded-lg bg-elevated" />
+          <div className="h-5 w-96 max-w-full rounded bg-elevated" />
+        </div>
+        <div className="h-44 rounded-xl border border-border bg-surface p-6" />
+        <div className="h-20 rounded-xl border border-border bg-surface p-5" />
+        <div className="h-72 rounded-xl border border-border bg-surface p-6" />
+      </div>
+    );
+  }
+
+  const recommendedUnitStage = recommendation.unit
+    ? stageByUnitId.get(recommendation.unit.id)
+    : undefined;
+  const recommendedUnitLabel = recommendation.unit
+    ? recommendation.unit.unitKind === "review"
+      ? t.reviewUnitLabel
+      : `${messages.unit.orderLabel} ${String(recommendation.unit.order).padStart(2, "0")}`
+    : null;
 
   return (
-    <div className="space-y-10">
-      <header className="space-y-2">
-        <p className="text-xs font-medium text-ink-muted">
-          {t.eyebrow}
-        </p>
+    <div className="space-y-6">
+      <header className="space-y-1.5">
+        <p className="text-xs font-medium text-ink-muted">{t.eyebrow}</p>
         <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
           {t.title}
         </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-ink-secondary">
+        <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
           {t.subtitle}
         </p>
       </header>
 
       <section
         aria-label={t.continueLabel}
-        className="rounded-xl border border-accent/35 bg-surface p-6 sm:p-7"
+        className="rounded-xl border border-accent/35 bg-surface p-5 sm:p-7"
       >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <p className="text-xs font-medium text-accent">
-              {t.continueLabel}
+              {isEmpty
+                ? t.continueLabel
+                : recommendation.kind === "unit" && recommendedUnitLabel
+                  ? `${t.continueLabel}${
+                      recommendedUnitStage
+                        ? ` · Stage ${recommendedUnitStage.order}`
+                        : ""
+                    } · ${recommendedUnitLabel}`
+                  : t.continueLabel}
             </p>
 
             {isEmpty ? (
@@ -189,8 +242,6 @@ export function LearnDashboard({
             ) : recommendation.kind === "unit" && recommendation.unit ? (
               <>
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  {messages.unit.orderLabel}{" "}
-                  {String(recommendation.unit.order).padStart(2, "0")}:{" "}
                   <BilingualCopy
                     content={recommendation.unit.title}
                     locale={locale}
@@ -208,6 +259,10 @@ export function LearnDashboard({
                 <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
                   {t.examsNextBody}
                 </p>
+                <p className="tabular-nums text-xs text-ink-muted">
+                  {examPackageCount} {t.examsAvailableLabel} ·{" "}
+                  {snapshot.examAttempts.length} {t.attemptsLoggedLabel}
+                </p>
               </>
             )}
           </div>
@@ -215,19 +270,21 @@ export function LearnDashboard({
           <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             {isEmpty ? (
               <>
-                <Link
-                  href={`/${locale}/kana`}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
-                >
-                  {t.startKanaCta}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                {firstUnit ? (
+                {skipSourceFirstUnit ? (
                   <Link
-                    href={`/${locale}/learn/${firstUnit.slug}`}
+                    href={`/${locale}/learn/${skipSourceFirstUnit.slug}`}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-accent px-5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                  >
+                    {t.startStage0Cta}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                ) : null}
+                {skipTargetFirstUnit ? (
+                  <Link
+                    href={`/${locale}/learn/${skipTargetFirstUnit.slug}`}
                     className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
                   >
-                    {t.startUnit1Cta}
+                    {t.skipStage0Cta}
                   </Link>
                 ) : null}
               </>
@@ -261,8 +318,16 @@ export function LearnDashboard({
           </div>
         </div>
 
-        {!isEmpty && unresolvedWrongCount > 0 ? (
-          <div className="mt-4 border-t border-border pt-3">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-3">
+          <Link
+            href={`/${locale}/kana`}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium text-ink-secondary transition-colors hover:text-accent hover:underline"
+          >
+            <span>{t.kanaReferenceLink}</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+
+          {!isEmpty && unresolvedWrongCount > 0 ? (
             <Link
               href={`/${locale}/wrong-answers`}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-accent transition-colors hover:underline"
@@ -272,108 +337,45 @@ export function LearnDashboard({
               </span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </section>
 
-      <ProgressGamificationPanel locale={locale} />
+      <DailySummaryStrip
+        locale={locale}
+        snapshot={snapshot}
+        now={now}
+        timezone={timezone}
+      />
 
-      <section id="curriculum" className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-bold tracking-tight text-ink">
-            {t.curriculumTitle}
-          </h2>
-          <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
-            {t.curriculumSubtitle}
-          </p>
-        </div>
-
-        <article className="rounded-xl border border-border bg-surface p-6">
+      {activeStageSummary ? (
+        <section
+          aria-labelledby="active-stage-heading"
+          className="space-y-5 rounded-xl border border-border bg-surface p-5 sm:p-6"
+        >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-ink-muted">
-                {t.stageLabel} 1
-              </p>
-              <h3 className="text-xl font-semibold tracking-tight text-ink">
-                {t.stage1Title}
-              </h3>
-              <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
-                {t.stage1Desc}
-              </p>
-            </div>
-            <Link
-              href={`/${locale}/kana`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
-            >
-              {t.stage1Cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="mt-5 grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
-                <span>{t.hiraganaBasicLabel}</span>
-                <span className="tabular-nums text-ink">
-                  {kanaSummary.hiraganaBasicMastered}/{kanaSummary.hiraganaBasicTotal}
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
-                <div
-                  className="h-full rounded-full bg-accent transition-all"
-                  style={{
-                    width: `${
-                      kanaSummary.hiraganaBasicTotal > 0
-                        ? Math.round(
-                            (kanaSummary.hiraganaBasicMastered /
-                              kanaSummary.hiraganaBasicTotal) *
-                              100,
-                          )
-                        : 0
-                    }%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-medium text-ink-secondary">
-                <span>{t.katakanaBasicLabel}</span>
-                <span className="tabular-nums text-ink">
-                  {kanaSummary.katakanaBasicMastered}/{kanaSummary.katakanaBasicTotal}
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
-                <div
-                  className="h-full rounded-full bg-accent transition-all"
-                  style={{
-                    width: `${
-                      kanaSummary.katakanaBasicTotal > 0
-                        ? Math.round(
-                            (kanaSummary.katakanaBasicMastered /
-                              kanaSummary.katakanaBasicTotal) *
-                              100,
-                          )
-                        : 0
-                    }%`,
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article className="space-y-5 rounded-xl border border-border bg-surface p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-ink-muted">
-                {t.stageLabel} 2
+              <p className="text-xs font-medium text-accent">
+                {t.activeStageLabel} · Stage {activeStageSummary.stage.order} ·{" "}
+                {activeStageSummary.stage.level} ·{" "}
+                {activeStageSummary.stage.defaultRomaji
+                  ? t.romajiOnDefault
+                  : t.romajiOffDefault}
               </p>
-              <h3 className="text-xl font-semibold tracking-tight text-ink">
-                {t.stage2Title}
-              </h3>
-              <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
-                {t.stage2Desc}
+              <h2
+                id="active-stage-heading"
+                className="text-xl font-bold tracking-tight text-ink"
+              >
+                <BilingualCopy
+                  content={activeStageSummary.stage.title}
+                  locale={locale}
+                />
+              </h2>
+              <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+                <BilingualCopy
+                  content={activeStageSummary.stage.description}
+                  locale={locale}
+                />
               </p>
             </div>
             <Link
@@ -381,243 +383,76 @@ export function LearnDashboard({
               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              {t.openN5Hub}
+              <span>{t.openCurriculumCta}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          {stages.length > 0 ? (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-elevated/45 px-4 py-3 text-xs text-ink-secondary">
-                <span>
-                  {locale === "id"
-                    ? "Soft-Guided Progression — semua unit terbuka; ikuti urutan yang disarankan atau lompat ke tahap yang Anda butuhkan."
-                    : "Soft-Guided Progression — all units stay open; follow the recommended order or jump directly to the stage you need."}
-                </span>
-                {stages.some((stage) => stage.optionalSkip) ? (
-                  <a
-                    href={stages.length > 1 ? `#${stages[1].id}` : "#n5-next-units"}
-                    className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
-                  >
-                    {locale === "id"
-                      ? "Sudah bisa kana? Lewati Stage 0"
-                      : "Already know kana? Skip Stage 0"}
-                  </a>
-                ) : null}
-              </div>
-
-              {stages.map((stage) => {
-                const stageUnitIds = new Set([
-                  ...stage.unitIds,
-                  stage.reviewUnitId,
-                ]);
-                const stageItems = unitsSummary.items.filter((item) =>
-                  stageUnitIds.has(item.unit.id),
-                );
-                return (
-                  <div
-                    key={stage.id}
-                    id={stage.id}
-                    className="space-y-3 border-t border-border pt-5 first:border-t-0 first:pt-0"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="space-y-1">
-                        <p className="text-xs font-medium text-accent">
-                          Stage {stage.order} · {stage.level}
-                          {stage.defaultRomaji
-                            ? " · Romaji ON"
-                            : " · Romaji OFF"}
-                        </p>
-                        <h4 className="text-lg font-semibold text-ink">
-                          <BilingualCopy content={stage.title} locale={locale} />
-                        </h4>
-                        <p className="max-w-2xl text-xs leading-relaxed text-ink-secondary">
-                          <BilingualCopy
-                            content={stage.description}
-                            locale={locale}
-                          />
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      {stageItems.map((item) => {
-                        const { unit } = item;
-                        const isReview = unit.unitKind === "review";
-                        return (
-                          <div
-                            key={unit.id}
-                            className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
-                          >
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <span className="font-semibold text-accent">
-                                  {isReview
-                                    ? "Review Unit"
-                                    : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
-                                </span>
-                                {item.isCompleted ? (
-                                  <span className="inline-flex items-center gap-1 font-semibold text-success">
-                                    <CheckCircle2
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                    {t.unitCompletedBadge}
-                                  </span>
-                                ) : (
-                                  <span className="tabular-nums text-ink-muted">
-                                    ~{unit.estimatedMinutes}{" "}
-                                    {messages.unit.minutesLabel}
-                                  </span>
-                                )}
-                              </div>
-                              <h5 className="text-base font-semibold tracking-tight text-ink">
-                                <BilingualCopy
-                                  content={unit.title}
-                                  locale={locale}
-                                />
-                              </h5>
-                              {unit.canDo ? (
-                                <p className="text-xs leading-relaxed text-ink-secondary">
-                                  <BilingualCopy
-                                    content={unit.canDo}
-                                    locale={locale}
-                                  />
-                                </p>
-                              ) : null}
-                            </div>
-                            <div className="mt-4 pt-2">
-                              <Link
-                                href={`/${locale}/learn/${unit.slug}`}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
-                              >
-                                {t.unitOpenCta}
-                                <ArrowRight
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                />
-                              </Link>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {(() => {
-                const stagedIds = new Set(
-                  stages.flatMap((stage) => [
-                    ...stage.unitIds,
-                    stage.reviewUnitId,
-                  ]),
-                );
-                const ungroupedItems = unitsSummary.items.filter(
-                  (item) => !stagedIds.has(item.unit.id),
-                );
-                if (ungroupedItems.length === 0) return null;
-                return (
-                  <div
-                    id="n5-next-units"
-                    className="space-y-3 border-t border-border pt-5"
-                  >
-                    <div className="space-y-1">
-                      <p className="text-xs font-medium text-ink-muted">
-                        {locale === "id"
-                          ? "Unit Lanjutan N5 · Romaji OFF default"
-                          : "Continuing N5 Units · Romaji OFF by default"}
-                      </p>
-                      <h4 className="text-lg font-semibold text-ink">
-                        {locale === "id"
-                          ? "Materi Tata Bahasa & Kosakata N5"
-                          : "N5 Grammar & Vocabulary Units"}
-                      </h4>
-                    </div>
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      {ungroupedItems.map((item) => {
-                        const { unit } = item;
-                        const isInProgress =
-                          !item.isCompleted &&
-                          (item.completedItems > 0 || item.miniCheckAttempts > 0);
-                        return (
-                          <div
-                            key={unit.id}
-                            className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
-                          >
-                            <div className="space-y-2">
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <span className="font-semibold text-accent">
-                                  {messages.unit.orderLabel}{" "}
-                                  {String(unit.order).padStart(2, "0")}
-                                </span>
-                                {item.isCompleted ? (
-                                  <span className="inline-flex items-center gap-1 font-semibold text-success">
-                                    <CheckCircle2
-                                      className="h-3.5 w-3.5"
-                                      aria-hidden="true"
-                                    />
-                                    {t.unitCompletedBadge}
-                                  </span>
-                                ) : isInProgress ? (
-                                  <span className="font-semibold text-warning">
-                                    {t.unitInProgressBadge}
-                                  </span>
-                                ) : (
-                                  <span className="tabular-nums text-ink-muted">
-                                    ~{unit.estimatedMinutes}{" "}
-                                    {messages.unit.minutesLabel}
-                                  </span>
-                                )}
-                              </div>
-                              <h5 className="text-base font-semibold tracking-tight text-ink">
-                                <BilingualCopy
-                                  content={unit.title}
-                                  locale={locale}
-                                />
-                              </h5>
-                            </div>
-                            <div className="mt-4 pt-2">
-                              <Link
-                                href={`/${locale}/learn/${unit.slug}`}
-                                className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
-                              >
-                                {t.unitOpenCta}
-                                <ArrowRight
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                />
-                              </Link>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs text-ink-secondary">
+              <span>
+                <span className="tabular-nums font-semibold text-ink">
+                  {activeStageSummary.completedUnits}/
+                  {activeStageSummary.totalUnits}
+                </span>{" "}
+                {t.activeStageProgressLabel}
+              </span>
+              <span className="tabular-nums font-medium text-ink">
+                {activeStageSummary.percent}%
+              </span>
             </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-3">
-            {unitsSummary.items.map((item) => {
+            <div
+              role="progressbar"
+              aria-valuenow={activeStageSummary.percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Stage ${activeStageSummary.stage.order}: ${activeStageSummary.completedUnits}/${activeStageSummary.totalUnits} ${t.activeStageProgressLabel}`}
+              className="h-2 w-full overflow-hidden rounded-full bg-elevated"
+            >
+              <div
+                className={`h-full rounded-full transition-all ${
+                  activeStageSummary.isCompleted ? "bg-success" : "bg-accent"
+                }`}
+                style={{ width: `${activeStageSummary.percent}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            {activeStageSummary.items.map((item) => {
               const { unit } = item;
+              const isReview = unit.unitKind === "review";
               const isInProgress =
                 !item.isCompleted &&
                 (item.completedItems > 0 || item.miniCheckAttempts > 0);
+              const isNextUp =
+                !item.isCompleted && nextUnit?.id === unit.id;
+
               return (
-                <div
+                <article
                   key={unit.id}
-                  className="flex h-full flex-col justify-between rounded-lg bg-elevated/45 p-4"
+                  className={`flex h-full flex-col justify-between rounded-lg p-4 ${
+                    isNextUp ? "bg-accent-soft/45" : "bg-elevated/45"
+                  }`}
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-accent">
-                        {messages.unit.orderLabel}{" "}
-                        {String(unit.order).padStart(2, "0")}
+                        {isReview
+                          ? t.reviewUnitLabel
+                          : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
                       </span>
                       {item.isCompleted ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-success">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <CheckCircle2
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           {t.unitCompletedBadge}
+                        </span>
+                      ) : isNextUp ? (
+                        <span className="font-semibold text-accent">
+                          {t.nextUpBadge}
                         </span>
                       ) : isInProgress ? (
                         <span className="font-semibold text-warning">
@@ -629,10 +464,18 @@ export function LearnDashboard({
                         </span>
                       )}
                     </div>
-                    <h4 className="text-base font-semibold tracking-tight text-ink">
+
+                    <h3 className="text-base font-semibold tracking-tight text-ink">
                       <BilingualCopy content={unit.title} locale={locale} />
-                    </h4>
-                    <div className="space-y-1">
+                    </h3>
+
+                    {unit.canDo ? (
+                      <p className="text-xs leading-relaxed text-ink-secondary">
+                        <BilingualCopy content={unit.canDo} locale={locale} />
+                      </p>
+                    ) : null}
+
+                    <div className="space-y-1 pt-0.5">
                       <div className="flex items-center justify-between text-xs text-ink-secondary">
                         <span>
                           <span className="tabular-nums font-medium text-ink">
@@ -644,7 +487,10 @@ export function LearnDashboard({
                           {item.completionPercent}%
                         </span>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+                      <div
+                        className="h-1.5 w-full overflow-hidden rounded-full bg-surface"
+                        aria-hidden="true"
+                      >
                         <div
                           className={`h-full rounded-full transition-all ${
                             item.isCompleted ? "bg-success" : "bg-accent"
@@ -653,6 +499,7 @@ export function LearnDashboard({
                         />
                       </div>
                     </div>
+
                     {item.miniCheckBestScore !== undefined ? (
                       <p className="tabular-nums text-xs text-ink-muted">
                         {t.unitMiniCheckBest}:{" "}
@@ -662,66 +509,42 @@ export function LearnDashboard({
                       </p>
                     ) : null}
                   </div>
-                  <div className="mt-4 pt-2">
+
+                  <div className="mt-4 pt-1">
                     <Link
                       href={`/${locale}/learn/${unit.slug}`}
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg bg-accent px-3.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
                     >
-                      {t.unitOpenCta}
+                      <span>
+                        {item.isCompleted
+                          ? t.unitReviewCta
+                          : isInProgress || isNextUp
+                            ? t.unitContinueShortCta
+                            : t.unitOpenCta}
+                      </span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                   </div>
-                </div>
+                </article>
               );
             })}
-            </div>
-          )}
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-            <span className="mr-1 text-xs font-semibold text-ink-muted">
-              {t.stage2RefLabel}:
-            </span>
-            {quickRefs.map((ref) => (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border pt-3 text-xs text-ink-secondary">
+            <span>{t.softGuidedNote}</span>
+            {!isEmpty &&
+            activeStageSummary.stage.optionalSkip &&
+            skipTargetFirstUnit ? (
               <Link
-                key={ref.href}
-                href={ref.href}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-canvas px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-border-strong hover:text-ink"
+                href={`/${locale}/learn/${skipTargetFirstUnit.slug}`}
+                className="inline-flex min-h-11 items-center font-semibold text-accent hover:underline"
               >
-                <span>{ref.label}</span>
-                <span className="tabular-nums text-ink-muted">{ref.count}</span>
+                {t.skipStage0ShortCta}
               </Link>
-            ))}
+            ) : null}
           </div>
-        </article>
-
-        <article className="rounded-xl border border-border bg-surface p-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-ink-muted">
-                {t.stageLabel} 3
-              </p>
-              <h3 className="text-xl font-semibold tracking-tight text-ink">
-                {t.stage3Title}
-              </h3>
-              <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
-                {t.stage3Desc}
-              </p>
-              <p className="tabular-nums text-xs text-ink-muted">
-                {examPackageCount} {t.examsAvailableLabel} ·{" "}
-                {snapshot.examAttempts.length} {t.attemptsLoggedLabel}
-              </p>
-            </div>
-            <Link
-              href={`/${locale}/exams`}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
-            >
-              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-              {t.stage3Cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </article>
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }

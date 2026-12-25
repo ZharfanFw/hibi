@@ -57,6 +57,7 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
     setLearningStatus,
     toggleBookmark,
     importProgressSnapshot,
+    retryLoad,
   } = useAppPreferences();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -197,22 +198,49 @@ export function ProgressBackupPanel({ locale }: ProgressBackupPanelProps) {
 
   if (status === "loading") {
     return (
-      <div className="space-y-4" aria-busy="true">
-        <div className="h-28 rounded-xl border border-border bg-surface" />
-        <div className="h-44 rounded-xl border border-border bg-surface" />
+      <div
+        className="space-y-6"
+        aria-busy="true"
+        aria-label={messages.progress.loadingLabel}
+      >
+        <div className="h-32 rounded-xl border border-border bg-surface p-5 sm:p-6" />
+        <div className="h-56 rounded-xl border border-border bg-surface p-5 sm:p-6" />
+        <div className="h-28 rounded-xl border border-border bg-surface p-5 sm:p-6" />
+        <div className="h-44 rounded-xl border border-border bg-surface p-5 sm:p-6" />
       </div>
     );
   }
 
   if (status === "error") {
     return (
-      <section className="rounded-xl border border-danger/30 bg-danger-soft/60 p-6">
-        <h2 className="text-base font-semibold text-danger">
-          {messages.controls.preferencesErrorTitle}
-        </h2>
-        <p className="mt-1.5 text-sm text-ink-secondary">
-          {messages.controls.preferencesErrorInline}
-        </p>
+      <section
+        role="alert"
+        className="rounded-xl border border-danger/30 bg-danger-soft p-6"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <AlertCircle
+              className="mt-0.5 h-5 w-5 shrink-0 text-danger"
+              aria-hidden="true"
+            />
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-danger">
+                {messages.controls.preferencesErrorTitle}
+              </h2>
+              <p className="text-sm text-ink-secondary">
+                {messages.controls.preferencesErrorInline}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={retryLoad}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            {messages.progress.retry}
+          </button>
+        </div>
       </section>
     );
   }

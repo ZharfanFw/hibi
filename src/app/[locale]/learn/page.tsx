@@ -46,12 +46,6 @@ export default async function LearnDashboardPage({
       units={units}
       stages={stages}
       examPackageCount={CONTENT_BUNDLE.examPackages.length}
-      n5Counts={{
-        kanji: CONTENT_BUNDLE.kanji.length,
-        vocab: CONTENT_BUNDLE.vocab.length,
-        grammar: CONTENT_BUNDLE.grammar.length,
-        dokkai: CONTENT_BUNDLE.dokkai.length,
-      }}
     />
   );
 }

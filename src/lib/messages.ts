@@ -528,6 +528,8 @@ export interface UiMessages {
     eyebrow: string;
     title: string;
     subtitle: string;
+    loadingLabel: string;
+    retry: string;
     openReview: string;
     dueTodayBadge: string;
     statMastered: string;
@@ -795,8 +797,9 @@ export interface UiMessages {
     continueLabel: string;
     emptyTitle: string;
     emptyBody: string;
-    startKanaCta: string;
-    startUnit1Cta: string;
+    startStage0Cta: string;
+    skipStage0Cta: string;
+    kanaReferenceLink: string;
     reviewDueTitle: string;
     reviewDueBody: string;
     reviewDueCta: string;
@@ -807,26 +810,27 @@ export interface UiMessages {
     examsNextBody: string;
     examsNextCta: string;
     wrongBankHint: string;
-    curriculumTitle: string;
-    curriculumSubtitle: string;
-    stageLabel: string;
-    stage1Title: string;
-    stage1Desc: string;
-    stage1Cta: string;
-    hiraganaBasicLabel: string;
-    katakanaBasicLabel: string;
-    stage2Title: string;
-    stage2Desc: string;
-    stage2RefLabel: string;
-    openN5Hub: string;
+    dailySummaryLabel: string;
+    dailySummaryProgressLink: string;
+    streakLabel: string;
+    goalLabel: string;
+    badgesLabel: string;
+    activeStageLabel: string;
+    activeStageProgressLabel: string;
+    romajiOnDefault: string;
+    romajiOffDefault: string;
+    openCurriculumCta: string;
+    softGuidedNote: string;
+    skipStage0ShortCta: string;
+    reviewUnitLabel: string;
+    nextUpBadge: string;
     unitItemsLabel: string;
     unitCompletedBadge: string;
     unitInProgressBadge: string;
     unitOpenCta: string;
+    unitContinueShortCta: string;
+    unitReviewCta: string;
     unitMiniCheckBest: string;
-    stage3Title: string;
-    stage3Desc: string;
-    stage3Cta: string;
     examsAvailableLabel: string;
     attemptsLoggedLabel: string;
   };
@@ -1397,6 +1401,8 @@ const ID_MESSAGES: UiMessages = {
     title: "Progres Belajar & Backup",
     subtitle:
       "Pantau status hafalan Kana, Kanji, Kosakata, dan Bunpou, jalankan review harian SM-2, serta ekspor atau impor backup JSON untuk pindah perangkat.",
+    loadingLabel: "Memuat progres dan backup...",
+    retry: "Coba ulang",
     openReview: "Mulai Review hari ini",
     dueTodayBadge: "jatuh tempo",
     statMastered: "Hafal",
@@ -1411,7 +1417,7 @@ const ID_MESSAGES: UiMessages = {
     streakDaysUnit: "hari",
     streakFreezeLabel: "Streak freeze tersisa",
     streakFreezeHint:
-      "Token mingguan otomatis menutup hari terlewat agar streak tidak putus.",
+      "Kuota token diisi ulang setiap awal minggu ISO dan otomatis menutup hari terlewat selama jumlah celah tidak melebihi token tersisa.",
     dailyGoalTitle: "Target Harian",
     dailyGoalSelectLabel: "Pilih target harian",
     dailyGoalMinutesUnit: "menit",
@@ -1690,53 +1696,52 @@ const ID_MESSAGES: UiMessages = {
     eyebrow: "Ruang belajar",
     title: "Beranda Belajar",
     subtitle:
-      "Lanjutkan dari tahap terakhir atau pilih modul mana pun secara bebas sesuai ritme belajarmu.",
+      "Fokus pada satu langkah berikutnya hari ini, lalu lanjutkan Stage aktif sesuai ritmemu.",
     loadingLabel: "Memuat progres belajar...",
     errorTitle: "Progres lokal tidak dapat dibaca",
     errorBody:
       "Periksa bilah peringatan di atas atau coba muat ulang penyimpanan lokal.",
     retry: "Coba ulang",
-    continueLabel: "Lanjutkan Belajar",
-    emptyTitle: "Mulai perjalanan bahasa Jepangmu",
+    continueLabel: "Langkah berikutnya",
+    emptyTitle: "Mulai dari Stage 0: Baca & Bunyi Dasar",
     emptyBody:
-      "Belum ada progres tersimpan di perangkat ini. Kamu bisa mulai dari aksara Kana atau langsung mencoba Unit 1 N5.",
-    startKanaCta: "Mulai dari Kana",
-    startUnit1Cta: "Mulai Unit 1",
+      "Belum ada progres tersimpan di perangkat ini. Ikuti panduan Stage 0 dari ritme bunyi dan kana, atau langsung lewati ke Stage 1 jika sudah bisa membaca hiragana dan katakana.",
+    startStage0Cta: "Mulai Stage 0",
+    skipStage0Cta: "Sudah bisa kana? Lewati ke Stage 1",
+    kanaReferenceLink: "Buka Bank Referensi Kana",
     reviewDueTitle: "Ada kartu review yang jatuh tempo",
     reviewDueBody: "kartu siap diulang hari ini agar ingatan tetap kuat.",
     reviewDueCta: "Mulai Review",
-    unitContinueTitle: "Lanjut ke Unit berikutnya",
-    unitContinueBody: "estimasi menit · bebas dibuka tanpa kunci linear.",
+    unitContinueTitle: "Lanjutkan Unit aktif",
+    unitContinueBody: "menit estimasi · bebas dibuka tanpa kunci.",
     unitContinueCta: "Lanjutkan Unit",
-    examsNextTitle: "Semua unit Batch 1 sudah selesai",
+    examsNextTitle: "Semua Unit JLPT N5 selesai",
     examsNextBody:
       "Uji kesiapanmu lewat simulasi JLPT N5, JFT-Basic, atau SSW Pengolahan Makanan.",
     examsNextCta: "Buka Simulasi Ujian",
-    wrongBankHint: "Buka Bank Soal Salah",
-    curriculumTitle: "Peta Kurikulum",
-    curriculumSubtitle:
-      "Alur bertahap yang fleksibel — setiap tahap dan unit bebas dibuka kapan saja.",
-    stageLabel: "Tahap",
-    stage1Title: "Aksara Kana (Hiragana & Katakana)",
-    stage1Desc:
-      "Kenali bunyi dasar, dakuten, handakuten, dan yoon lengkap dengan animasi urutan goresan.",
-    stage1Cta: "Buka Kana",
-    hiraganaBasicLabel: "Hiragana dasar",
-    katakanaBasicLabel: "Katakana dasar",
-    stage2Title: "JLPT N5 — Unit Tematik",
-    stage2Desc:
-      "Paket terpadu berisi kanji, kosakata, bunpou, dokkai pendek, dan mini-check 5–8 soal.",
-    stage2RefLabel: "Referensi cepat",
-    openN5Hub: "Lihat Hub N5",
+    wrongBankHint: "Latih Bank Soal Salah",
+    dailySummaryLabel: "Ringkasan harian",
+    dailySummaryProgressLink: "Progres & Backup",
+    streakLabel: "Streak saat ini",
+    goalLabel: "Target harian",
+    badgesLabel: "Badge terbuka",
+    activeStageLabel: "Stage aktif",
+    activeStageProgressLabel: "unit selesai",
+    romajiOnDefault: "Romaji ON default",
+    romajiOffDefault: "Romaji OFF default",
+    openCurriculumCta: "Lihat Kurikulum JLPT N5",
+    softGuidedNote:
+      "Soft-Guided Progression — semua Unit terbuka tanpa kunci; ikuti urutan yang disarankan atau lompat ke Stage yang dibutuhkan.",
+    skipStage0ShortCta: "Sudah bisa kana? Lewati Stage 0",
+    reviewUnitLabel: "Review Unit",
+    nextUpBadge: "Berikutnya",
     unitItemsLabel: "item selesai",
     unitCompletedBadge: "Selesai",
     unitInProgressBadge: "Berjalan",
     unitOpenCta: "Buka Unit",
-    unitMiniCheckBest: "Skor mini-check terbaik",
-    stage3Title: "Simulasi Ujian",
-    stage3Desc:
-      "Latihan format JLPT N5, JFT-Basic, dan SSW Pengolahan Makanan dengan timer dan estimasi skor.",
-    stage3Cta: "Buka Simulasi",
+    unitContinueShortCta: "Lanjutkan",
+    unitReviewCta: "Ulangi",
+    unitMiniCheckBest: "Mini-Check terbaik",
     examsAvailableLabel: "paket tersedia",
     attemptsLoggedLabel: "percobaan tercatat",
   },
@@ -2307,6 +2312,8 @@ const EN_MESSAGES: UiMessages = {
     title: "Study Progress & Backup",
     subtitle:
       "Track Kana, Kanji, Vocabulary, and Grammar mastery, run daily SM-2 reviews, and export or import JSON backups to move between devices.",
+    loadingLabel: "Loading progress and backup...",
+    retry: "Retry",
     openReview: "Start Review today",
     dueTodayBadge: "due",
     statMastered: "Mastered",
@@ -2321,7 +2328,7 @@ const EN_MESSAGES: UiMessages = {
     streakDaysUnit: "days",
     streakFreezeLabel: "Streak freeze left",
     streakFreezeHint:
-      "Weekly tokens automatically close missed days so your streak stays alive.",
+      "Weekly allowance refills each ISO week and automatically bridges missed days when the gap fits within your remaining tokens.",
     dailyGoalTitle: "Daily Goal",
     dailyGoalSelectLabel: "Choose daily goal",
     dailyGoalMinutesUnit: "minutes",
@@ -2599,53 +2606,52 @@ const EN_MESSAGES: UiMessages = {
     eyebrow: "Study workspace",
     title: "Learning Home",
     subtitle:
-      "Pick up where you left off or jump freely into any stage or unit at your own pace.",
+      "Focus on one clear next action today, then pick up inside your active Stage at your own pace.",
     loadingLabel: "Loading study progress...",
     errorTitle: "Local progress could not be read",
     errorBody:
       "Check the alert banner above or retry loading local storage.",
     retry: "Retry",
-    continueLabel: "Continue Learning",
-    emptyTitle: "Start your Japanese study journey",
+    continueLabel: "Up next",
+    emptyTitle: "Start with Stage 0: Script & Basic Sounds",
     emptyBody:
-      "No progress is saved on this device yet. Begin with Kana script or jump straight into N5 Unit 1.",
-    startKanaCta: "Start with Kana",
-    startUnit1Cta: "Start Unit 1",
+      "No progress is saved on this device yet. Follow the guided Stage 0 sequence for sounds and kana, or skip straight to Stage 1 if you already read hiragana and katakana.",
+    startStage0Cta: "Start Stage 0",
+    skipStage0Cta: "Already read kana? Skip to Stage 1",
+    kanaReferenceLink: "Open Kana Reference Bank",
     reviewDueTitle: "You have review cards due",
     reviewDueBody: "cards are ready for spaced repetition today.",
     reviewDueCta: "Start Review",
-    unitContinueTitle: "Continue to your next unit",
-    unitContinueBody: "estimated minutes · open freely without linear locks.",
+    unitContinueTitle: "Continue your active Unit",
+    unitContinueBody: "estimated minutes · open freely with no hard locks.",
     unitContinueCta: "Continue Unit",
-    examsNextTitle: "All Batch 1 units completed",
+    examsNextTitle: "All JLPT N5 Units completed",
     examsNextBody:
       "Test your readiness with JLPT N5, JFT-Basic, or SSW Food Processing mock exams.",
     examsNextCta: "Open Mock Exams",
-    wrongBankHint: "Open Wrong Answer Bank",
-    curriculumTitle: "Curriculum Map",
-    curriculumSubtitle:
-      "A soft-guided path — every stage and unit stays open anytime.",
-    stageLabel: "Stage",
-    stage1Title: "Kana Script (Hiragana & Katakana)",
-    stage1Desc:
-      "Learn basic, dakuten, handakuten, and yoon characters with stroke-order animations.",
-    stage1Cta: "Open Kana",
-    hiraganaBasicLabel: "Basic Hiragana",
-    katakanaBasicLabel: "Basic Katakana",
-    stage2Title: "JLPT N5 — Thematic Units",
-    stage2Desc:
-      "Guided bundles combining kanji, vocabulary, bunpou, short dokkai, and a 5–8 question mini-check.",
-    stage2RefLabel: "Quick references",
-    openN5Hub: "Open N5 Hub",
+    wrongBankHint: "Review Wrong-Answer Bank",
+    dailySummaryLabel: "Daily summary",
+    dailySummaryProgressLink: "Progress & Backup",
+    streakLabel: "Current streak",
+    goalLabel: "Daily goal",
+    badgesLabel: "Unlocked badges",
+    activeStageLabel: "Active Stage",
+    activeStageProgressLabel: "units completed",
+    romajiOnDefault: "Romaji ON default",
+    romajiOffDefault: "Romaji OFF default",
+    openCurriculumCta: "View JLPT N5 Curriculum",
+    softGuidedNote:
+      "Soft-Guided Progression — all Units stay open with no hard locks; follow the recommended order or jump to the Stage you need.",
+    skipStage0ShortCta: "Already read kana? Skip Stage 0",
+    reviewUnitLabel: "Review Unit",
+    nextUpBadge: "Next up",
     unitItemsLabel: "items done",
     unitCompletedBadge: "Completed",
     unitInProgressBadge: "In progress",
     unitOpenCta: "Open Unit",
-    unitMiniCheckBest: "Best mini-check",
-    stage3Title: "Mock Exams",
-    stage3Desc:
-      "Practice JLPT N5, JFT-Basic, and SSW Food Processing formats with a timer and estimated score.",
-    stage3Cta: "Open Mock Exams",
+    unitContinueShortCta: "Continue",
+    unitReviewCta: "Review",
+    unitMiniCheckBest: "Best Mini-Check",
     examsAvailableLabel: "packages available",
     attemptsLoggedLabel: "attempts logged",
   },
