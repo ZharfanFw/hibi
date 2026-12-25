@@ -311,6 +311,61 @@ export interface UiMessages {
     sourceOriginal: string;
     miniCheckNeedAnswers: string;
     dokkaiReadLink: string;
+    reviewUnitBadge: string;
+    targetLabel: string;
+    prerequisitesLabel: string;
+    coreProgressNote: string;
+    loadingLabel: string;
+    errorTitle: string;
+    errorBody: string;
+    retry: string;
+    outlineTitle: string;
+    outlineNavLabel: string;
+    outlineButtonLabel: string;
+    closeOutline: string;
+    phaseStepperLabel: string;
+    phaseOpenerVocab: string;
+    phaseOpenerVocabShort: string;
+    phaseGrammar: string;
+    phaseGrammarShort: string;
+    phaseContext: string;
+    phaseContextShort: string;
+    phaseMiniCheck: string;
+    phaseMiniCheckShort: string;
+    phaseCompleteStatus: string;
+    phaseCurrentStatus: string;
+    phaseIncompleteStatus: string;
+    markSectionAndContinue: string;
+    markSectionComplete: string;
+    continueToPhase: string;
+    sectionCompletedHint: string;
+    scaffoldingTitle: string;
+    scaffoldingStageDefault: string;
+    scaffoldingFallbackDefault: string;
+    scaffoldingRomajiLabel: string;
+    scaffoldingFuriganaLabel: string;
+    scaffoldingReset: string;
+    scaffoldingOverridden: string;
+    scaffoldingOn: string;
+    scaffoldingOff: string;
+    siblingUnitsLabel: string;
+    coreVocabTitle: string;
+    bonusVocabToggle: string;
+    bonusVocabOptionalNote: string;
+    reviewPatternTitle: string;
+    reviewPatternDesc: string;
+    grammarFormationLabel: string;
+    commonMistakesTitle: string;
+    dialogueTitle: string;
+    dialoguePolite: string;
+    dialogueCasual: string;
+    choukaiTitle: string;
+    choukaiDesc: string;
+    cultureNoteTitle: string;
+    returnToCurriculum: string;
+    recommendedNextCta: string;
+    backToCurriculumShort: string;
+    bridgePatternBadge: string;
   };
   bunpou: {
     eyebrow: string;
@@ -1165,26 +1220,26 @@ const ID_MESSAGES: UiMessages = {
     retry: "Coba lagi",
   },
   unit: {
-    eyebrow: "Unit Tematik N5",
-    backToHub: "Kembali ke Fondasi N5",
+    eyebrow: "Unit · JLPT N5",
+    backToHub: "Kembali ke Kurikulum JLPT N5",
     orderLabel: "Unit",
     minutesLabel: "menit",
-    progressLabel: "Progres unit",
-    progressItemsLabel: "item selesai",
-    miniCheckBestLabel: "Skor terbaik mini-check",
+    progressLabel: "Progres inti unit",
+    progressItemsLabel: "item inti selesai",
+    miniCheckBestLabel: "Skor terbaik Mini-Check",
     miniCheckAttemptsLabel: "percobaan",
     completedBadge: "Unit selesai",
-    sectionKanji: "1. Kanji",
+    sectionKanji: "Kanji",
     sectionKanjiDesc: "Kenali bentuk, arti, dan bacaan dasar setiap kanji.",
-    sectionVocab: "2. Kosakata",
+    sectionVocab: "Core Vocabulary",
     sectionVocabDesc: "Pelajari kata inti unit ini beserta arti dan cara bacanya.",
-    sectionGrammar: "3. Tata Bahasa (Bunpou)",
+    sectionGrammar: "Tata Bahasa (Bunpou)",
     sectionGrammarDesc: "Pahami pola kalimat yang menghubungkan kosakata unit.",
-    sectionDokkai: "4. Bacaan (Dokkai)",
+    sectionDokkai: "Bacaan (Dokkai)",
     sectionDokkaiDesc: "Terapkan kanji, kosakata, dan pola kalimat pada teks pendek.",
-    sectionMiniCheck: "5. Mini-Check",
+    sectionMiniCheck: "Mini-Check",
     sectionMiniCheckDesc:
-      "Kerjakan 5–8 soal singkat. Skor 80+ atau menuntaskan semua item membuka lencana unit.",
+      "Kerjakan soal kontekstual singkat. Skor 80+ menuntaskan tahap ini dan membuka lencana unit.",
     markComplete: "Tandai selesai",
     completed: "Selesai",
     openDetail: "Buka detail",
@@ -1208,10 +1263,69 @@ const ID_MESSAGES: UiMessages = {
     allUnitsCompleted: "Semua unit N5 sudah selesai. Hebat!",
     openUnit: "Buka unit",
     currentUnitBadge: "Unit ini",
-    sourceOriginal: "Materi & mini-check orisinal Hibi",
+    sourceOriginal: "Materi & Mini-Check orisinal Hibi",
     miniCheckNeedAnswers:
-      "Jawab semua soal terlebih dahulu untuk mengirim mini-check.",
+      "Jawab semua soal terlebih dahulu untuk mengirim Mini-Check.",
     dokkaiReadLink: "Baca teks lengkap",
+    reviewUnitBadge: "Review Unit",
+    targetLabel: "Target",
+    prerequisitesLabel: "Prasyarat disarankan",
+    coreProgressNote: "Bonus Vocabulary opsional dan tidak dihitung ke progres inti.",
+    loadingLabel: "Memuat progres unit",
+    errorTitle: "Progres lokal gagal dimuat",
+    errorBody:
+      "Kamu tetap bisa membaca materi unit ini. Coba muat ulang agar progres dan Mini-Check kembali tersimpan.",
+    retry: "Coba lagi",
+    outlineTitle: "Daftar Tahap Unit",
+    outlineNavLabel: "Navigasi Unit Phase",
+    outlineButtonLabel: "Tahap & Bantuan",
+    closeOutline: "Tutup ringkasan unit",
+    phaseStepperLabel: "Tahapan belajar unit",
+    phaseOpenerVocab: "Opener & Core Vocabulary",
+    phaseOpenerVocabShort: "Kosakata",
+    phaseGrammar: "Tata Bahasa",
+    phaseGrammarShort: "Grammar",
+    phaseContext: "Praktik Kontekstual",
+    phaseContextShort: "Konteks",
+    phaseMiniCheck: "Mini-Check",
+    phaseMiniCheckShort: "Check",
+    phaseCompleteStatus: "Selesai",
+    phaseCurrentStatus: "Aktif",
+    phaseIncompleteStatus: "Belum selesai",
+    markSectionAndContinue: "Tandai bagian selesai & lanjut ke",
+    markSectionComplete: "Tandai bagian selesai",
+    continueToPhase: "Lanjut ke",
+    sectionCompletedHint: "Semua item inti pada tahap ini sudah selesai.",
+    scaffoldingTitle: "Scaffolding Decay",
+    scaffoldingStageDefault: "Stage {stage} · Default: Romaji {romaji}, Furigana {furigana}",
+    scaffoldingFallbackDefault: "Default: Romaji {romaji}, Furigana {furigana}",
+    scaffoldingRomajiLabel: "Romaji",
+    scaffoldingFuriganaLabel: "Furigana",
+    scaffoldingReset: "Kembalikan ke default Stage",
+    scaffoldingOverridden: "Diubah manual",
+    scaffoldingOn: "ON",
+    scaffoldingOff: "OFF",
+    siblingUnitsLabel: "Unit dalam Stage ini",
+    coreVocabTitle: "Core Vocabulary",
+    bonusVocabToggle: "Bonus Vocabulary (opsional)",
+    bonusVocabOptionalNote:
+      "Kata tambahan untuk lookup & review SRS — tidak memengaruhi 100% progres inti Unit.",
+    reviewPatternTitle: "Peta Pola & Pasangan Rancu",
+    reviewPatternDesc:
+      "Ringkasan cepat untuk menyatukan seluruh pola pada Stage ini sebelum latihan.",
+    grammarFormationLabel: "Pembentukan",
+    commonMistakesTitle: "Jebakan Umum",
+    dialogueTitle: "Dialog Kontekstual",
+    dialoguePolite: "Sopan (です/ます)",
+    dialogueCasual: "Kasual (普通形)",
+    choukaiTitle: "Latihan Mendengar (Choukai)",
+    choukaiDesc:
+      "Dengarkan percakapan singkat yang terhubung langsung dengan unit ini.",
+    cultureNoteTitle: "Catatan Budaya & Pembelajar Indonesia",
+    returnToCurriculum: "Lihat Kurikulum JLPT N5",
+    recommendedNextCta: "Lanjut ke unit berikutnya",
+    backToCurriculumShort: "Kurikulum JLPT N5",
+    bridgePatternBadge: "Bridge Pattern (N5→N4)",
   },
   bunpou: {
     eyebrow: "Bank Referensi · JLPT N5",
@@ -2119,26 +2233,26 @@ const EN_MESSAGES: UiMessages = {
     retry: "Retry",
   },
   unit: {
-    eyebrow: "N5 Thematic Unit",
-    backToHub: "Back to N5 Foundation",
+    eyebrow: "Unit · JLPT N5",
+    backToHub: "Back to JLPT N5 Curriculum",
     orderLabel: "Unit",
     minutesLabel: "minutes",
-    progressLabel: "Unit progress",
-    progressItemsLabel: "items completed",
-    miniCheckBestLabel: "Best mini-check score",
+    progressLabel: "Core unit progress",
+    progressItemsLabel: "core items completed",
+    miniCheckBestLabel: "Best Mini-Check score",
     miniCheckAttemptsLabel: "attempts",
     completedBadge: "Unit complete",
-    sectionKanji: "1. Kanji",
+    sectionKanji: "Kanji",
     sectionKanjiDesc: "Learn the shape, core meaning, and basic readings of each character.",
-    sectionVocab: "2. Vocabulary",
+    sectionVocab: "Core Vocabulary",
     sectionVocabDesc: "Study this unit's core words with meanings and readings.",
-    sectionGrammar: "3. Grammar (Bunpou)",
+    sectionGrammar: "Grammar (Bunpou)",
     sectionGrammarDesc: "Understand the sentence patterns that connect the unit's vocabulary.",
-    sectionDokkai: "4. Reading (Dokkai)",
+    sectionDokkai: "Reading (Dokkai)",
     sectionDokkaiDesc: "Apply the kanji, vocabulary, and patterns to a short passage.",
-    sectionMiniCheck: "5. Mini-Check",
+    sectionMiniCheck: "Mini-Check",
     sectionMiniCheckDesc:
-      "Answer 5–8 short questions. Score 80+ or finish every item to unlock the unit badge.",
+      "Answer short contextual questions. Score 80+ to complete this phase and unlock the unit badge.",
     markComplete: "Mark complete",
     completed: "Completed",
     openDetail: "Open detail",
@@ -2162,10 +2276,68 @@ const EN_MESSAGES: UiMessages = {
     allUnitsCompleted: "All N5 units are complete. Nice work!",
     openUnit: "Open unit",
     currentUnitBadge: "Current unit",
-    sourceOriginal: "Original Hibi material & mini-checks",
+    sourceOriginal: "Original Hibi material & Mini-Checks",
     miniCheckNeedAnswers:
-      "Answer every question before submitting the mini-check.",
+      "Answer every question before submitting the Mini-Check.",
     dokkaiReadLink: "Read full passage",
+    reviewUnitBadge: "Review Unit",
+    targetLabel: "Can-do",
+    prerequisitesLabel: "Suggested prerequisite",
+    coreProgressNote: "Bonus Vocabulary is optional and excluded from core progress.",
+    loadingLabel: "Loading unit progress",
+    errorTitle: "Could not load local progress",
+    errorBody:
+      "You can still read this unit lesson. Retry to restore progress saving and Mini-Check logging.",
+    retry: "Retry",
+    outlineTitle: "Unit Outline",
+    outlineNavLabel: "Unit Phase navigation",
+    outlineButtonLabel: "Outline & Aids",
+    closeOutline: "Close unit outline",
+    phaseStepperLabel: "Unit study phases",
+    phaseOpenerVocab: "Opener & Core Vocabulary",
+    phaseOpenerVocabShort: "Vocab",
+    phaseGrammar: "Grammar",
+    phaseGrammarShort: "Grammar",
+    phaseContext: "Contextual Practice",
+    phaseContextShort: "Practice",
+    phaseMiniCheck: "Mini-Check",
+    phaseMiniCheckShort: "Check",
+    phaseCompleteStatus: "Completed",
+    phaseCurrentStatus: "Current",
+    phaseIncompleteStatus: "Not completed",
+    markSectionAndContinue: "Mark section complete & continue to",
+    markSectionComplete: "Mark section complete",
+    continueToPhase: "Continue to",
+    sectionCompletedHint: "Every core item in this section is complete.",
+    scaffoldingTitle: "Scaffolding Decay",
+    scaffoldingStageDefault: "Stage {stage} · Default: Romaji {romaji}, Furigana {furigana}",
+    scaffoldingFallbackDefault: "Default: Romaji {romaji}, Furigana {furigana}",
+    scaffoldingRomajiLabel: "Romaji",
+    scaffoldingFuriganaLabel: "Furigana",
+    scaffoldingReset: "Reset to Stage default",
+    scaffoldingOverridden: "Manual override",
+    scaffoldingOn: "ON",
+    scaffoldingOff: "OFF",
+    siblingUnitsLabel: "Units in this Stage",
+    coreVocabTitle: "Core Vocabulary",
+    bonusVocabToggle: "Bonus Vocabulary (optional)",
+    bonusVocabOptionalNote:
+      "Extra words for lookup & SRS review — excluded from 100% core Unit completion.",
+    reviewPatternTitle: "Pattern Map & Confused Pairs",
+    reviewPatternDesc:
+      "A quick consolidation map for every pattern in this Stage before practice.",
+    grammarFormationLabel: "Formation",
+    commonMistakesTitle: "Common Mistakes",
+    dialogueTitle: "Contextual Dialogue",
+    dialoguePolite: "Polite (です/ます)",
+    dialogueCasual: "Casual (普通形)",
+    choukaiTitle: "Listening Practice (Choukai)",
+    choukaiDesc: "Listen to short dialogues tied directly to this unit.",
+    cultureNoteTitle: "Culture & Learner Note",
+    returnToCurriculum: "View JLPT N5 Curriculum",
+    recommendedNextCta: "Continue to next unit",
+    backToCurriculumShort: "JLPT N5 Curriculum",
+    bridgePatternBadge: "Bridge Pattern (N5→N4)",
   },
   bunpou: {
     eyebrow: "Reference Bank · JLPT N5",

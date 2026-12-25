@@ -4,9 +4,12 @@ import { createDefaultSnapshot } from "@/lib/storage";
 import {
   MINI_CHECK_PASS_SCORE,
   applyUnitItemCompletion,
+  applyUnitItemsCompletion,
   applyUnitMiniCheckSubmission,
   calculateUnitProgress,
+  getUnitCoreVocabIds,
   getUnitItemIds,
+  getUnitVocabIds,
   recommendNextUnit,
   scoreMiniCheck,
 } from "./unit-progress";
@@ -340,22 +343,211 @@ describe("next unit recommendation", () => {
     expect(recommendNextUnit(units, unitProgress)).toBeNull();
   });
 
-  it("includes coreVocabIds, bonusVocabIds, and choukaiIds in unit item tracking", () => {
+  it("excludes bonusVocabIds from core item tracking while keeping full vocab lookup", () => {
     const unit = makeUnit({
-      vocabIds: [],
+      vocabIds: ["vocab-core-1", "vocab-bonus-1"],
       coreVocabIds: ["vocab-core-1"],
       bonusVocabIds: ["vocab-bonus-1"],
       choukaiIds: ["choukai-1"],
     });
 
+    expect(getUnitVocabIds(unit)).toEqual(["vocab-core-1", "vocab-bonus-1"]);
+    expect(getUnitCoreVocabIds(unit)).toEqual(["vocab-core-1"]);
     expect(getUnitItemIds(unit)).toEqual([
       "kanji-1",
       "kanji-2",
       "vocab-core-1",
-      "vocab-bonus-1",
       "grammar-1",
       "dokkai-1",
       "choukai-1",
     ]);
+
+    const bonusWithoutExplicitCore = makeUnit({
+      vocabIds: ["vocab-core-1", "vocab-bonus-1"],
+      bonusVocabIds: ["vocab-bonus-1"],
+    });
+    expect(getUnitCoreVocabIds(bonusWithoutExplicitCore)).toEqual([
+      "vocab-core-1",
+    ]);
+    expect(getUnitItemIds(bonusWithoutExplicitCore)).not.toContain(
+      "vocab-bonus-1",
+    );
+
+    const bonusOnlyWithoutCore = makeUnit({
+      vocabIds: ["vocab-bonus-1"],
+      coreVocabIds: [],
+      bonusVocabIds: ["vocab-bonus-1"],
+    });
+    expect(getUnitCoreVocabIds(bonusOnlyWithoutCore)).toEqual([]);
+    expect(getUnitItemIds(bonusOnlyWithoutCore)).not.toContain("vocab-bonus-1");
+  });
+
+  it("ignores previously saved bonus vocab IDs in completion math and completes at 100% core items", () => {
+    const unit = makeUnit({
+      kanjiIds: ["kanji-1"],
+      vocabIds: ["vocab-core-1", "vocab-bonus-1"],
+      coreVocabIds: ["vocab-core-1"],
+      bonusVocabIds: ["vocab-bonus-1"],
+      grammarIds: ["grammar-1"],
+      dokkaiIds: ["dokkai-1"],
+    });
+
+    const bonusOnly = calculateUnitProgress(unit, {
+      unitId: unit.id,
+      completedItemIds: ["vocab-bonus-1"],
+      miniCheckAttempts: 0,
+      lastVisitedAt: "2026-12-20T04:00:00.000Z",
+    });
+    expect(bonusOnly.totalItems).toBe(4);
+    expect(bonusOnly.completedItems).toBe(0);
+    expect(bonusOnly.completedItemIds).toEqual([]);
+    expect(bonusOnly.completionPercent).toBe(0);
+    expect(bonusOnly.isCompleted).toBe(false);
+
+    const allCoreWithLegacyBonus = calculateUnitProgress(unit, {
+      unitId: unit.id,
+      completedItemIds: [
+        "kanji-1",
+        "vocab-core-1",
+        "grammar-1",
+        "dokkai-1",
+        "vocab-bonus-1",
+      ],
+      miniCheckAttempts: 0,
+      lastVisitedAt: "2026-12-20T04:00:00.000Z",
+    });
+    expect(allCoreWithLegacyBonus.totalItems).toBe(4);
+    expect(allCoreWithLegacyBonus.completedItems).toBe(4);
+    expect(allCoreWithLegacyBonus.completionPercent).toBe(100);
+    expect(allCoreWithLegacyBonus.allItemsComplete).toBe(true);
+    expect(allCoreWithLegacyBonus.isCompleted).toBe(true);
+
+    const allCoreWithoutBonus = calculateUnitProgress(unit, {
+      unitId: unit.id,
+      completedItemIds: ["kanji-1", "vocab-core-1", "grammar-1", "dokkai-1"],
+      miniCheckAttempts: 0,
+      lastVisitedAt: "2026-12-20T04:00:00.000Z",
+    });
+    expect(allCoreWithoutBonus.completionPercent).toBe(100);
+    expect(allCoreWithoutBonus.allItemsComplete).toBe(true);
+    expect(allCoreWithoutBonus.isCompleted).toBe(true);
+  });
+
+  it("batches multiple core item completions atomically, idempotently, and preserves saved bonus IDs", () => {
+    const unit = makeUnit({
+      kanjiIds: ["kanji-1"],
+      vocabIds: ["vocab-core-1", "vocab-bonus-1"],
+      coreVocabIds: ["vocab-core-1"],
+      bonusVocabIds: ["vocab-bonus-1"],
+      grammarIds: ["grammar-1"],
+      dokkaiIds: ["dokkai-1"],
+    });
+    const base = {
+      ...createDefaultSnapshot("UTC"),
+      unitProgress: {
+        [unit.id]: {
+          unitId: unit.id,
+          completedItemIds: ["vocab-bonus-1"],
+          miniCheckAttempts: 0,
+          lastVisitedAt: "2026-12-20T04:00:00.000Z",
+        },
+      },
+    };
+
+    const ignoredOnly = applyUnitItemsCompletion(
+      base,
+      unit,
+      ["vocab-bonus-1", "unknown-id"],
+      "2026-12-21T04:00:00.000Z",
+      "UTC",
+    );
+    expect(ignoredOnly).toBe(base);
+
+    const batch1 = applyUnitItemsCompletion(
+      base,
+      unit,
+      ["kanji-1", "vocab-core-1", "kanji-1", "vocab-bonus-1", "unknown-id"],
+      "2026-12-21T04:00:00.000Z",
+      "UTC",
+    );
+    expect(batch1.unitProgress[unit.id]?.completedItemIds).toEqual([
+      "vocab-bonus-1",
+      "kanji-1",
+      "vocab-core-1",
+    ]);
+    expect(batch1.dailyActivity["2026-12-21"]?.actions).toBe(1);
+    expect(batch1.streak.activeDates).toContain("2026-12-21");
+    expect(batch1.unitProgress[unit.id]?.completedAt).toBeUndefined();
+
+    const idempotent = applyUnitItemsCompletion(
+      batch1,
+      unit,
+      ["kanji-1", "vocab-core-1"],
+      "2026-12-21T05:00:00.000Z",
+      "UTC",
+    );
+    expect(idempotent).toBe(batch1);
+
+    const finished = applyUnitItemsCompletion(
+      batch1,
+      unit,
+      ["grammar-1", "dokkai-1"],
+      "2026-12-21T06:00:00.000Z",
+      "UTC",
+    );
+    expect(finished.unitProgress[unit.id]?.completedAt).toBe(
+      "2026-12-21T06:00:00.000Z",
+    );
+    expect(finished.badges["unit-n5-01"]).toBeDefined();
+  });
+
+  it("ignores bonus vocab IDs in single-item completion as well", () => {
+    const unit = makeUnit({
+      vocabIds: ["vocab-core-1", "vocab-bonus-1"],
+      coreVocabIds: ["vocab-core-1"],
+      bonusVocabIds: ["vocab-bonus-1"],
+    });
+    const snapshot = createDefaultSnapshot("UTC");
+    expect(
+      applyUnitItemCompletion(
+        snapshot,
+        unit,
+        "vocab-bonus-1",
+        "2026-12-21T04:00:00.000Z",
+        "UTC",
+      ),
+    ).toBe(snapshot);
+  });
+
+  it("marks unit complete on passing 80% mini-check while still logging the wrong answer", () => {
+    const unit = makeUnit({
+      miniCheck: [
+        makeQuestion("q1", "a"),
+        makeQuestion("q2", "a"),
+        makeQuestion("q3", "a"),
+        makeQuestion("q4", "a"),
+        makeQuestion("q5", "a"),
+      ],
+    });
+    const { snapshot, result } = applyUnitMiniCheckSubmission(
+      createDefaultSnapshot("UTC"),
+      unit,
+      { q1: "a", q2: "a", q3: "a", q4: "a", q5: "b" },
+      "2026-12-21T08:00:00.000Z",
+      "UTC",
+    );
+    expect(result.score).toBe(80);
+    expect(result.passed).toBe(true);
+    expect(result.wrongQuestionIds).toEqual(["q5"]);
+    expect(snapshot.unitProgress[unit.id]?.completedAt).toBe(
+      "2026-12-21T08:00:00.000Z",
+    );
+    expect(snapshot.wrongAnswers["q5"]).toMatchObject({
+      questionId: "q5",
+      source: "unit",
+      wrongCount: 1,
+      resolved: false,
+    });
+    expect(snapshot.badges["unit-n5-01"]).toBeDefined();
   });
 });

@@ -33,6 +33,7 @@ import { markOnboardingStarted as applyMarkOnboardingStarted } from "@/lib/landi
 import type { LearningUnit } from "@/lib/content/schema";
 import {
   applyUnitItemCompletion,
+  applyUnitItemsCompletion,
   applyUnitMiniCheckSubmission,
   type MiniCheckResult,
 } from "@/lib/unit-progress";
@@ -105,6 +106,7 @@ interface AppPreferencesContextValue {
     source: WrongAnswerSource,
   ) => boolean;
   completeUnitItem: (unit: LearningUnit, itemId: string) => boolean;
+  completeUnitItems: (unit: LearningUnit, itemIds: readonly string[]) => boolean;
   submitUnitMiniCheck: (
     unit: LearningUnit,
     answers: Readonly<Record<string, string | undefined>>,
@@ -613,6 +615,23 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [persistSnapshot],
   );
 
+  const completeUnitItems = useCallback(
+    (unit: LearningUnit, itemIds: readonly string[]): boolean => {
+      if (statusRef.current !== "ready") return false;
+      const now = new Date();
+      const next = applyUnitItemsCompletion(
+        snapshotRef.current,
+        unit,
+        itemIds,
+        now,
+        getLocalTimezone(),
+      );
+      if (next === snapshotRef.current) return true;
+      return persistSnapshot(next);
+    },
+    [persistSnapshot],
+  );
+
   const submitUnitMiniCheck = useCallback(
     (
       unit: LearningUnit,
@@ -744,6 +763,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       restoreWrongAnswer,
       recordExamAttempt,
       completeUnitItem,
+      completeUnitItems,
       submitUnitMiniCheck,
       markOnboardingStarted,
       retrySync,
@@ -755,6 +775,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     [
       auth,
       completeUnitItem,
+      completeUnitItems,
       cycleTheme,
       error,
       importProgressSnapshot,

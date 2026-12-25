@@ -24,12 +24,21 @@ export function getUnitVocabIds(
 }
 
 export function getUnitCoreVocabIds(
-  unit: Pick<LearningUnit, "vocabIds" | "coreVocabIds">,
+  unit: Pick<LearningUnit, "vocabIds" | "coreVocabIds" | "bonusVocabIds">,
 ): string[] {
-  if (unit.coreVocabIds && unit.coreVocabIds.length > 0) {
-    return Array.from(new Set(unit.coreVocabIds));
+  if (unit.coreVocabIds !== undefined) {
+    if (
+      unit.coreVocabIds.length > 0 ||
+      (unit.bonusVocabIds?.length ?? 0) > 0 ||
+      unit.vocabIds.length === 0
+    ) {
+      return Array.from(new Set(unit.coreVocabIds));
+    }
   }
-  return Array.from(new Set(unit.vocabIds));
+  const bonusSet = new Set(unit.bonusVocabIds ?? []);
+  return Array.from(
+    new Set(unit.vocabIds.filter((itemId) => !bonusSet.has(itemId))),
+  );
 }
 
 export function getUnitBonusVocabIds(
@@ -53,7 +62,7 @@ export function getUnitItemIds(
   return Array.from(
     new Set([
       ...unit.kanjiIds,
-      ...getUnitVocabIds(unit),
+      ...getUnitCoreVocabIds(unit),
       ...unit.grammarIds,
       ...unit.dokkaiIds,
       ...(unit.choukaiIds ?? []),
@@ -178,26 +187,38 @@ function buildNextEntry(
   return merged;
 }
 
-export function applyUnitItemCompletion(
+export function applyUnitItemsCompletion(
   snapshot: ProgressSnapshot,
   unit: LearningUnit,
-  itemId: string,
+  itemIds: readonly string[],
   now: Date | string | number = new Date(),
   timezone = snapshot.streak.timezone,
 ): ProgressSnapshot {
-  const unitItemIds = getUnitItemIds(unit);
-  if (!unitItemIds.includes(itemId)) {
+  if (itemIds.length === 0) {
     return snapshot;
   }
+  const validCoreIds = new Set(getUnitItemIds(unit));
   const current = snapshot.unitProgress[unit.id];
-  if (current?.completedItemIds.includes(itemId)) {
+  const existingList = current?.completedItemIds ?? [];
+  const existingSet = new Set(existingList);
+  const newCoreIds: string[] = [];
+
+  for (const itemId of itemIds) {
+    if (!validCoreIds.has(itemId) || existingSet.has(itemId)) {
+      continue;
+    }
+    existingSet.add(itemId);
+    newCoreIds.push(itemId);
+  }
+
+  if (newCoreIds.length === 0) {
     return snapshot;
   }
 
   const nowDate = toDate(now);
   const nowIso = nowDate.toISOString();
   const completedItemIds = Array.from(
-    new Set([...(current?.completedItemIds ?? []), itemId]),
+    new Set([...existingList, ...newCoreIds]),
   );
   const nextEntry = buildNextEntry(unit, current, {
     completedItemIds,
@@ -217,6 +238,16 @@ export function applyUnitItemCompletion(
     nowDate,
     timezone,
   );
+}
+
+export function applyUnitItemCompletion(
+  snapshot: ProgressSnapshot,
+  unit: LearningUnit,
+  itemId: string,
+  now: Date | string | number = new Date(),
+  timezone = snapshot.streak.timezone,
+): ProgressSnapshot {
+  return applyUnitItemsCompletion(snapshot, unit, [itemId], now, timezone);
 }
 
 export interface UnitMiniCheckApplication {
