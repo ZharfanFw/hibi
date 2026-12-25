@@ -8,8 +8,11 @@ import {
   computeRecommendedAction,
   computeStageProgressSummaries,
   computeUnitsStageSummary,
+  filterStagesByTrack,
+  filterUnitsByTrack,
   isNewLearner,
   resolveActiveStage,
+  resolveActiveTrackScope,
   resolveUnitPrerequisites,
 } from "./learn-dashboard";
 
@@ -454,5 +457,104 @@ describe("learn-dashboard", () => {
     expect(
       resolveUnitPrerequisites({ prerequisiteUnitIds: [] }, unitById),
     ).toEqual([]);
+  });
+
+  it("filters stages, units, and recommendations by activeTrack with safe fallback to jlpt-n5", () => {
+    const n4Stage = {
+      ...N5_STAGES[0],
+      id: "n4-s1",
+      track: "jlpt-n4" as const,
+      level: "N4" as const,
+      order: 1,
+      unitIds: ["n4-s1-u01-potential"],
+      reviewUnitId: "n4-s1-r01-check",
+    };
+    const n4Unit = {
+      ...N5_UNITS[0],
+      id: "n4-s1-u01-potential",
+      slug: "n4-s1-u01-potential",
+      order: 1,
+      level: "N4" as const,
+      stageId: "n4-s1",
+    };
+    const n4Review = {
+      ...N5_UNITS[0],
+      id: "n4-s1-r01-check",
+      slug: "n4-s1-r01-check",
+      order: 2,
+      level: "N4" as const,
+      stageId: "n4-s1",
+      unitKind: "review" as const,
+    };
+    const combinedStages = [...N5_STAGES, n4Stage];
+    const combinedUnits = [...N5_UNITS, n4Unit, n4Review];
+
+    expect(filterStagesByTrack(combinedStages, "jlpt-n4").map((s) => s.id)).toEqual([
+      "n4-s1",
+    ]);
+    expect(filterUnitsByTrack(combinedUnits, "jlpt-n4").map((u) => u.id)).toEqual([
+      "n4-s1-u01-potential",
+      "n4-s1-r01-check",
+    ]);
+
+    const fallbackScope = resolveActiveTrackScope({
+      stages: N5_STAGES,
+      units: N5_UNITS,
+      activeTrack: "jlpt-n4",
+    });
+    expect(fallbackScope.requestedTrack).toBe("jlpt-n4");
+    expect(fallbackScope.effectiveTrack).toBe("jlpt-n5");
+    expect(fallbackScope.fellBackToN5).toBe(true);
+    expect(fallbackScope.stages).toHaveLength(N5_STAGES.length);
+
+    const n4Scope = resolveActiveTrackScope({
+      stages: combinedStages,
+      units: combinedUnits,
+      activeTrack: "jlpt-n4",
+    });
+    expect(n4Scope.effectiveTrack).toBe("jlpt-n4");
+    expect(n4Scope.fellBackToN5).toBe(false);
+    expect(n4Scope.units.map((u) => u.id)).toEqual([
+      "n4-s1-u01-potential",
+      "n4-s1-r01-check",
+    ]);
+
+    const n4Action = computeRecommendedAction({
+      snapshot: makeSnapshot({
+        unitProgress: {
+          [N5_UNITS[0].id]: makeCompletedEntry(N5_UNITS[0].id),
+        },
+      }),
+      units: combinedUnits,
+      stages: combinedStages,
+      activeTrack: "jlpt-n4",
+      now: new Date("2026-12-21T00:00:00.000Z"),
+      locale: "id",
+    });
+    expect(n4Action.kind).toBe("unit");
+    expect(n4Action.unit?.id).toBe("n4-s1-u01-potential");
+    expect(n4Action.href).toBe("/id/learn/n4-s1-u01-potential");
+
+    const n4NewLearnerAction = computeRecommendedAction({
+      snapshot: makeSnapshot(),
+      units: combinedUnits,
+      stages: combinedStages,
+      activeTrack: "jlpt-n4",
+      now: new Date("2026-12-21T00:00:00.000Z"),
+      locale: "en",
+    });
+    expect(n4NewLearnerAction.kind).toBe("unit");
+    expect(n4NewLearnerAction.unit?.id).toBe("n4-s1-u01-potential");
+
+    const fallbackAction = computeRecommendedAction({
+      snapshot: makeSnapshot(),
+      units: N5_UNITS,
+      stages: N5_STAGES,
+      activeTrack: "jlpt-n4",
+      now: new Date("2026-12-21T00:00:00.000Z"),
+      locale: "id",
+    });
+    expect(fallbackAction.kind).toBe("kana");
+    expect(fallbackAction.href).toBe("/id/kana");
   });
 });

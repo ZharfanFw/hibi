@@ -1,0 +1,222 @@
+{
+  "generatedAt": "2026-12-25",
+  "manifest": "scripts/data/n4-s1-kanji-manifest.json",
+  "total": 30,
+  "downloaded": 0,
+  "cached": 30,
+  "available": 30,
+  "missing": 0,
+  "missingChars": [],
+  "items": [
+    {
+      "char": "直",
+      "hex": "076f4",
+      "strokes": 8,
+      "status": "cached",
+      "svgPath": "/kanjivg/076f4.svg"
+    },
+    {
+      "char": "客",
+      "hex": "05ba2",
+      "strokes": 9,
+      "status": "cached",
+      "svgPath": "/kanjivg/05ba2.svg"
+    },
+    {
+      "char": "員",
+      "hex": "054e1",
+      "strokes": 10,
+      "status": "cached",
+      "svgPath": "/kanjivg/054e1.svg"
+    },
+    {
+      "char": "案",
+      "hex": "06848",
+      "strokes": 10,
+      "status": "cached",
+      "svgPath": "/kanjivg/06848.svg"
+    },
+    {
+      "char": "経",
+      "hex": "07d4c",
+      "strokes": 11,
+      "status": "cached",
+      "svgPath": "/kanjivg/07d4c.svg"
+    },
+    {
+      "char": "験",
+      "hex": "09a13",
+      "strokes": 18,
+      "status": "cached",
+      "svgPath": "/kanjivg/09a13.svg"
+    },
+    {
+      "char": "探",
+      "hex": "063a2",
+      "strokes": 11,
+      "status": "cached",
+      "svgPath": "/kanjivg/063a2.svg"
+    },
+    {
+      "char": "開",
+      "hex": "0958b",
+      "strokes": 12,
+      "status": "cached",
+      "svgPath": "/kanjivg/0958b.svg"
+    },
+    {
+      "char": "閉",
+      "hex": "09589",
+      "strokes": 11,
+      "status": "cached",
+      "svgPath": "/kanjivg/09589.svg"
+    },
+    {
+      "char": "消",
+      "hex": "06d88",
+      "strokes": 10,
+      "status": "cached",
+      "svgPath": "/kanjivg/06d88.svg"
+    },
+    {
+      "char": "終",
+      "hex": "07d42",
+      "strokes": 11,
+      "status": "cached",
+      "svgPath": "/kanjivg/07d42.svg"
+    },
+    {
+      "char": "止",
+      "hex": "06b62",
+      "strokes": 4,
+      "status": "cached",
+      "svgPath": "/kanjivg/06b62.svg"
+    },
+    {
+      "char": "並",
+      "hex": "04e26",
+      "strokes": 8,
+      "status": "cached",
+      "svgPath": "/kanjivg/04e26.svg"
+    },
+    {
+      "char": "壊",
+      "hex": "058ca",
+      "strokes": 16,
+      "status": "cached",
+      "svgPath": "/kanjivg/058ca.svg"
+    },
+    {
+      "char": "落",
+      "hex": "0843d",
+      "strokes": 12,
+      "status": "cached",
+      "svgPath": "/kanjivg/0843d.svg"
+    },
+    {
+      "char": "習",
+      "hex": "07fd2",
+      "strokes": 11,
+      "status": "cached",
+      "svgPath": "/kanjivg/07fd2.svg"
+    },
+    {
+      "char": "確",
+      "hex": "078ba",
+      "strokes": 15,
+      "status": "cached",
+      "svgPath": "/kanjivg/078ba.svg"
+    },
+    {
+      "char": "連",
+      "hex": "09023",
+      "strokes": 10,
+      "status": "cached",
+      "svgPath": "/kanjivg/09023.svg"
+    },
+    {
+      "char": "運",
+      "hex": "0904b",
+      "strokes": 12,
+      "status": "cached",
+      "svgPath": "/kanjivg/0904b.svg"
+    },
+    {
+      "char": "動",
+      "hex": "052d5",
+      "strokes": 11,
+      "status": "cached",
+      "svgPath": "/kanjivg/052d5.svg"
+    },
+    {
+      "char": "続",
+      "hex": "07d9a",
+      "strokes": 13,
+      "status": "cached",
+      "svgPath": "/kanjivg/07d9a.svg"
+    },
+    {
+      "char": "慣",
+      "hex": "06163",
+      "strokes": 14,
+      "status": "cached",
+      "svgPath": "/kanjivg/06163.svg"
+    },
+    {
+      "char": "予",
+      "hex": "04e88",
+      "strokes": 4,
+      "status": "cached",
+      "svgPath": "/kanjivg/04e88.svg"
+    },
+    {
+      "char": "定",
+      "hex": "05b9a",
+      "strokes": 8,
+      "status": "cached",
+      "svgPath": "/kanjivg/05b9a.svg"
+    },
+    {
+      "char": "決",
+      "hex": "06c7a",
+      "strokes": 7,
+      "status": "cached",
+      "svgPath": "/kanjivg/06c7a.svg"
+    },
+    {
+      "char": "変",
+      "hex": "05909",
+      "strokes": 9,
+      "status": "cached",
+      "svgPath": "/kanjivg/05909.svg"
+    },
+    {
+      "char": "相",
+      "hex": "076f8",
+      "strokes": 9,
+      "status": "cached",
+      "svgPath": "/kanjivg/076f8.svg"
+    },
+    {
+      "char": "談",
+      "hex": "08ac7",
+      "strokes": 15,
+      "status": "cached",
+      "svgPath": "/kanjivg/08ac7.svg"
+    },
+    {
+      "char": "参",
+      "hex": "053c2",
+      "strokes": 8,
+      "status": "cached",
+      "svgPath": "/kanjivg/053c2.svg"
+    },
+    {
+      "char": "会",
+      "hex": "04f1a",
+      "strokes": 6,
+      "status": "cached",
+      "svgPath": "/kanjivg/04f1a.svg"
+    }
+  ]
+}

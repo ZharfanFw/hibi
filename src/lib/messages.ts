@@ -5,12 +5,14 @@ export interface UiMessages {
     home: string;
     learn: string;
     curriculum: string;
+    curriculumN4: string;
     curriculumShort: string;
     review: string;
     reviewShort: string;
     wrongAnswers: string;
     kana: string;
     n5: string;
+    n4: string;
     exams: string;
     examsShort: string;
     kanji: string;
@@ -254,6 +256,8 @@ export interface UiMessages {
     romajiOffDefault: string;
     romajiOnShort: string;
     romajiOffShort: string;
+    beyondN5Default: string;
+    beyondN5Short: string;
     prerequisitesLabel: string;
     unitItemsLabel: string;
     unitCompletedBadge: string;
@@ -495,6 +499,8 @@ export interface UiMessages {
     formTe: string;
     formNai: string;
     formTa: string;
+    formPotential: string;
+    formVolitional: string;
     audioLabel: string;
     prevVocab: string;
     nextVocab: string;
@@ -915,6 +921,8 @@ export interface UiMessages {
     romajiOnDefault: string;
     romajiOffDefault: string;
     openCurriculumCta: string;
+    openCurriculumN4Cta: string;
+    examsNextN4Title: string;
     softGuidedNote: string;
     skipStage0ShortCta: string;
     reviewUnitLabel: string;
@@ -929,6 +937,31 @@ export interface UiMessages {
     examsAvailableLabel: string;
     attemptsLoggedLabel: string;
   };
+  n4: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+  };
+  track: {
+    switcherLabel: string;
+    n5Label: string;
+    n4Label: string;
+    n5Short: string;
+    n4Short: string;
+    openFullSyllabus: string;
+    n4EmptyTitle: string;
+    n4EmptyBody: string;
+    n4EmptyCtaN5: string;
+    n4EmptyCtaHome: string;
+    n4FallbackNotice: string;
+    n4FallbackLink: string;
+  };
+  reference: {
+    levelFilterLabel: string;
+    levelAll: string;
+    emptyLevelFilter: string;
+    resetLevelFilter: string;
+  };
 }
 
 const ID_MESSAGES: UiMessages = {
@@ -936,12 +969,14 @@ const ID_MESSAGES: UiMessages = {
     home: "Beranda",
     learn: "Kurikulum JLPT N5",
     curriculum: "Kurikulum JLPT N5",
+    curriculumN4: "Kurikulum JLPT N4",
     curriculumShort: "Kurikulum",
     review: "Review SRS",
     reviewShort: "Review",
     wrongAnswers: "Bank Soal Salah",
     kana: "Kana",
     n5: "N5",
+    n4: "N4",
     exams: "Simulasi Ujian",
     examsShort: "Ujian",
     kanji: "Kanji",
@@ -1208,6 +1243,8 @@ const ID_MESSAGES: UiMessages = {
     romajiOffDefault: "Scaffolding Decay: romaji nonaktif default",
     romajiOnShort: "Romaji aktif",
     romajiOffShort: "Romaji nonaktif",
+    beyondN5Default: "Furigana: mode beyond-n5 (kanji N5 tersembunyi)",
+    beyondN5Short: "Furigana beyond-n5",
     prerequisitesLabel: "Disarankan sebelumnya:",
     unitItemsLabel: "item selesai",
     unitCompletedBadge: "Selesai",
@@ -1332,14 +1369,14 @@ const ID_MESSAGES: UiMessages = {
     bridgePatternBadge: "Bridge Pattern (N5→N4)",
   },
   bunpou: {
-    eyebrow: "Bank Referensi · JLPT N5",
-    title: "Tata Bahasa (Bunpou) N5",
+    eyebrow: "Bank Referensi · JLPT",
+    title: "Tata Bahasa (Bunpou)",
     subtitle:
-      "10 pola kalimat inti N5 lengkap dengan penjelasan bilingual, catatan penggunaan, dan kalimat contoh beranotasi. Klik kosakata bergaris bawah untuk melihat arti singkat.",
-    backToHub: "Kembali ke Fondasi N5",
+      "Kumpulan pola kalimat JLPT N5 & N4 dengan penjelasan bilingual, catatan penggunaan, dan kalimat contoh beranotasi. Klik kosakata bergaris bawah untuk melihat arti singkat.",
+    backToHub: "Kembali ke Kurikulum",
     backToIndex: "Kembali ke Daftar Bunpou",
     countLabel: "pola terverifikasi",
-    emptyList: "Belum ada pola bunpou N5 yang tersedia.",
+    emptyList: "Belum ada pola bunpou yang tersedia.",
     patternLabel: "Pola kalimat",
     explanationLabel: "Penjelasan",
     notesLabel: "Catatan penggunaan",
@@ -1347,18 +1384,18 @@ const ID_MESSAGES: UiMessages = {
     popoverHint: "Klik kata bertanda titik-titik untuk membuka arti & tautan stroke order.",
     prevGrammar: "Pola sebelumnya",
     nextGrammar: "Pola berikutnya",
-    navLabel: "Navigasi bunpou N5",
+    navLabel: "Navigasi bunpou",
     sourceOriginal: "Penjelasan & contoh orisinal Hibi",
   },
   dokkai: {
-    eyebrow: "Bank Referensi · JLPT N5",
-    title: "Bacaan Pendek (Dokkai) N5",
+    eyebrow: "Bank Referensi · JLPT",
+    title: "Bacaan Pendek (Dokkai)",
     subtitle:
-      "Latih pemahaman paragraf pendek dengan toggle furigana/romaji, popover kosakata langsung, dan kuis pilihan ganda yang mencatat kesalahan ke Bank Soal Salah.",
-    backToHub: "Kembali ke Fondasi N5",
+      "Latih pemahaman paragraf pendek JLPT N5 & N4 dengan toggle furigana/romaji, popover kosakata langsung, dan kuis pilihan ganda yang mencatat kesalahan ke Bank Soal Salah.",
+    backToHub: "Kembali ke Kurikulum",
     backToIndex: "Kembali ke Daftar Dokkai",
     countLabel: "bacaan terverifikasi",
-    emptyList: "Belum ada teks dokkai N5 yang tersedia.",
+    emptyList: "Belum ada teks dokkai yang tersedia.",
     questionCountUnit: "soal",
     passageLabel: "Teks bacaan",
     popoverHint: "Klik kosakata atau kanji bergaris titik-titik untuk membuka popover arti & stroke order.",
@@ -1378,15 +1415,15 @@ const ID_MESSAGES: UiMessages = {
     scoreLabel: "Skor sementara",
     prevDokkai: "Bacaan sebelumnya",
     nextDokkai: "Bacaan berikutnya",
-    navLabel: "Navigasi dokkai N5",
+    navLabel: "Navigasi dokkai",
     sourceOriginal: "Bacaan & soal orisinal Hibi",
   },
   choukai: {
-    eyebrow: "Bank Referensi · JLPT N5",
-    title: "Slot Choukai (Listening)",
+    eyebrow: "Bank Referensi · JLPT",
+    title: "Latihan Dengar (Choukai)",
     subtitle:
-      "Halaman ini menandai secara jujur bahwa rekaman audio statis belum tersedia di MVP. Anda tetap dapat membaca transkrip sementara sambil menunggu aset audio siap.",
-    backToHub: "Kembali ke Fondasi N5",
+      "Daftar skenario listening JLPT N5 & N4 lengkap dengan pemutar audio atau transkrip sementara apabila aset audio belum tersedia.",
+    backToHub: "Kembali ke Kurikulum",
     emptyList: "Belum ada slot choukai yang terdaftar.",
     statusBadge: "Audio statis belum tersedia",
     unavailableTitle: "Rekaman audio belum tersedia",
@@ -1413,14 +1450,14 @@ const ID_MESSAGES: UiMessages = {
     kindDokkai: "Dokkai",
   },
   kanji: {
-    eyebrow: "Bank Referensi · JLPT N5",
-    title: "Daftar Kanji N5",
+    eyebrow: "Bank Referensi · JLPT",
+    title: "Daftar Kanji",
     subtitle:
-      "Pilih karakter kanji untuk melihat bacaan onyomi/kunyomi, arti bilingual, contoh kosakata tertaut, dan animasi urutan goresan KanjiVG yang dimuat saat dibuka.",
-    backToHub: "Kembali ke Fondasi N5",
+      "Pilih karakter kanji N5 atau N4 untuk melihat bacaan onyomi/kunyomi, arti bilingual, contoh kosakata tertaut, dan animasi urutan goresan KanjiVG.",
+    backToHub: "Kembali ke Kurikulum",
     backToIndex: "Kembali ke Daftar Kanji",
     countLabel: "kanji terverifikasi",
-    emptyList: "Belum ada entri kanji N5 yang tersedia.",
+    emptyList: "Belum ada entri kanji yang tersedia.",
     onyomiLabel: "Onyomi",
     kunyomiLabel: "Kunyomi",
     meaningLabel: "Arti",
@@ -1429,15 +1466,15 @@ const ID_MESSAGES: UiMessages = {
     openVocabHint: "Lihat detail kosakata",
     prevKanji: "Kanji sebelumnya",
     nextKanji: "Kanji berikutnya",
-    navLabel: "Navigasi kanji N5",
+    navLabel: "Navigasi kanji",
     sourceOriginal: "Penjelasan orisinal Hibi · SVG KanjiVG",
   },
   vocab: {
-    eyebrow: "Bank Referensi · JLPT N5",
-    title: "Daftar Kosakata N5",
+    eyebrow: "Bank Referensi · JLPT",
+    title: "Daftar Kosakata",
     subtitle:
-      "Saring kosakata berdasarkan kelas kata. Halaman kata kerja dan kata sifat menampilkan tabel konjugasi otomatis untuk bentuk dasar N5.",
-    backToHub: "Kembali ke Fondasi N5",
+      "Saring kosakata JLPT N5 & N4 berdasarkan level atau kelas kata. Halaman kata kerja dan kata sifat menampilkan tabel konjugasi otomatis.",
+    backToHub: "Kembali ke Kurikulum",
     backToIndex: "Kembali ke Daftar Kosakata",
     countLabel: "kosakata terverifikasi",
     filterLabel: "Saring berdasarkan kelas kata",
@@ -1454,7 +1491,7 @@ const ID_MESSAGES: UiMessages = {
     exampleLabel: "Contoh kalimat",
     conjugationTitle: "Tabel Konjugasi Otomatis",
     conjugationSubtitle:
-      "Bentuk dasar pembelajaran N5 yang dihasilkan secara otomatis. Gunakan tombol Furigana dan Romaji di bilah atas untuk menyesuaikan tampilan.",
+      "Bentuk dasar pembelajaran yang dihasilkan secara otomatis. Gunakan tombol Furigana dan Romaji di bilah atas untuk menyesuaikan tampilan.",
     conjugationExceptionBadge: "Pengecualian / Tidak beraturan",
     conjugationFormColumn: "Bentuk",
     conjugationResultColumn: "Perubahan",
@@ -1464,10 +1501,12 @@ const ID_MESSAGES: UiMessages = {
     formTe: "Te",
     formNai: "Nai (Negatif)",
     formTa: "Ta (Lampau)",
+    formPotential: "Bentuk Potensial (可能形)",
+    formVolitional: "Bentuk Ajakan (意向形)",
     audioLabel: "Audio kosakata (opsional)",
     prevVocab: "Sebelumnya",
     nextVocab: "Berikutnya",
-    navLabel: "Navigasi kosakata N5",
+    navLabel: "Navigasi kosakata",
     posLabels: {
       noun: "Kata benda",
       "godan-verb": "Kata kerja godan",
@@ -1929,6 +1968,8 @@ const ID_MESSAGES: UiMessages = {
     romajiOnDefault: "Romaji ON default",
     romajiOffDefault: "Romaji OFF default",
     openCurriculumCta: "Lihat Kurikulum JLPT N5",
+    openCurriculumN4Cta: "Lihat Kurikulum JLPT N4",
+    examsNextN4Title: "Semua Unit JLPT N4 selesai",
     softGuidedNote:
       "Soft-Guided Progression — semua Unit terbuka tanpa kunci; ikuti urutan yang disarankan atau lompat ke Stage yang dibutuhkan.",
     skipStage0ShortCta: "Sudah bisa kana? Lewati Stage 0",
@@ -1944,6 +1985,34 @@ const ID_MESSAGES: UiMessages = {
     examsAvailableLabel: "paket tersedia",
     attemptsLoggedLabel: "percobaan tercatat",
   },
+  n4: {
+    eyebrow: "Track JLPT N4",
+    title: "Kurikulum JLPT N4",
+    subtitle:
+      "Silabus JLPT N4 gratis dengan Soft-Guided Progression dan mode Scaffolding Decay beyond-n5: furigana kanji N5 otomatis disembunyikan agar kebiasaan membaca kanji asli terlatih.",
+  },
+  track: {
+    switcherLabel: "Pilih Track JLPT",
+    n5Label: "JLPT N5",
+    n4Label: "JLPT N4",
+    n5Short: "N5",
+    n4Short: "N4",
+    openFullSyllabus: "Buka silabus",
+    n4EmptyTitle: "Stage 1 JLPT N4 sedang disiapkan",
+    n4EmptyBody:
+      "Rute JLPT N4 sudah aktif dan gratis, namun belum ada Stage N4 terpublikasi di bundle saat ini. Sementara itu, kamu dapat mengulas kembali materi atau Bridge Pattern N5.",
+    n4EmptyCtaN5: "Buka Kurikulum JLPT N5",
+    n4EmptyCtaHome: "Kembali ke Beranda Belajar",
+    n4FallbackNotice:
+      "Stage JLPT N4 belum terpublikasi di bundle ini — rekomendasi sementara menampilkan Track JLPT N5.",
+    n4FallbackLink: "Lihat status /n4",
+  },
+  reference: {
+    levelFilterLabel: "Level JLPT",
+    levelAll: "Semua",
+    emptyLevelFilter: "Belum ada entri untuk filter level ini.",
+    resetLevelFilter: "Tampilkan semua level",
+  },
 };
 
 const EN_MESSAGES: UiMessages = {
@@ -1951,12 +2020,14 @@ const EN_MESSAGES: UiMessages = {
     home: "Home",
     learn: "JLPT N5 Curriculum",
     curriculum: "JLPT N5 Curriculum",
+    curriculumN4: "JLPT N4 Curriculum",
     curriculumShort: "Curriculum",
     review: "SRS Review",
     reviewShort: "Review",
     wrongAnswers: "Wrong-Answer Bank",
     kana: "Kana",
     n5: "N5",
+    n4: "N4",
     exams: "Mock Exams",
     examsShort: "Exams",
     kanji: "Kanji",
@@ -2223,6 +2294,8 @@ const EN_MESSAGES: UiMessages = {
     romajiOffDefault: "Scaffolding Decay: Romaji OFF default",
     romajiOnShort: "Romaji ON",
     romajiOffShort: "Romaji OFF",
+    beyondN5Default: "Furigana: beyond-n5 mode (N5 kanji hidden)",
+    beyondN5Short: "Furigana beyond-n5",
     prerequisitesLabel: "Suggested before:",
     unitItemsLabel: "items completed",
     unitCompletedBadge: "Completed",
@@ -2346,14 +2419,14 @@ const EN_MESSAGES: UiMessages = {
     bridgePatternBadge: "Bridge Pattern (N5→N4)",
   },
   bunpou: {
-    eyebrow: "Reference Bank · JLPT N5",
-    title: "N5 Grammar (Bunpou)",
+    eyebrow: "Reference Bank · JLPT",
+    title: "Grammar (Bunpou)",
     subtitle:
-      "10 core N5 sentence patterns with bilingual explanations, usage notes, and annotated examples. Select dotted-underlined words for quick meanings.",
-    backToHub: "Back to N5 Foundation",
+      "JLPT N5 & N4 sentence patterns with bilingual explanations, usage notes, and annotated examples. Select dotted-underlined words for quick meanings.",
+    backToHub: "Back to Curriculum",
     backToIndex: "Back to Grammar Index",
     countLabel: "verified patterns",
-    emptyList: "No N5 grammar patterns are available yet.",
+    emptyList: "No grammar patterns are available yet.",
     patternLabel: "Sentence pattern",
     explanationLabel: "Explanation",
     notesLabel: "Usage notes",
@@ -2361,18 +2434,18 @@ const EN_MESSAGES: UiMessages = {
     popoverHint: "Select dotted-underlined words to view quick meanings & stroke-order links.",
     prevGrammar: "Previous pattern",
     nextGrammar: "Next pattern",
-    navLabel: "N5 grammar navigation",
+    navLabel: "Grammar navigation",
     sourceOriginal: "Original Hibi explanations & examples",
   },
   dokkai: {
-    eyebrow: "Reference Bank · JLPT N5",
-    title: "N5 Short Reading (Dokkai)",
+    eyebrow: "Reference Bank · JLPT",
+    title: "Short Reading (Dokkai)",
     subtitle:
-      "Practice short passages with furigana/romaji toggles, inline word popovers, and comprehension quizzes that record mistakes to your Wrong Answer Bank.",
-    backToHub: "Back to N5 Foundation",
+      "Practice short JLPT N5 & N4 passages with furigana/romaji toggles, inline word popovers, and comprehension quizzes that record mistakes to your Wrong Answer Bank.",
+    backToHub: "Back to Curriculum",
     backToIndex: "Back to Reading Index",
     countLabel: "verified passages",
-    emptyList: "No N5 reading passages are available yet.",
+    emptyList: "No reading passages are available yet.",
     questionCountUnit: "questions",
     passageLabel: "Reading passage",
     popoverHint: "Select dotted-underlined words or kanji to open the meaning & stroke-order popover.",
@@ -2392,15 +2465,15 @@ const EN_MESSAGES: UiMessages = {
     scoreLabel: "Current score",
     prevDokkai: "Previous passage",
     nextDokkai: "Next passage",
-    navLabel: "N5 reading navigation",
+    navLabel: "Reading navigation",
     sourceOriginal: "Original Hibi passages & questions",
   },
   choukai: {
-    eyebrow: "Reference Bank · JLPT N5",
-    title: "Choukai (Listening) Slots",
+    eyebrow: "Reference Bank · JLPT",
+    title: "Listening Practice (Choukai)",
     subtitle:
-      "This page honestly marks that static audio files are not bundled in the MVP yet. You can still study the dialogues via temporary transcripts.",
-    backToHub: "Back to N5 Foundation",
+      "JLPT N5 & N4 listening scenarios with audio playback when bundled or temporary transcripts while recordings are pending.",
+    backToHub: "Back to Curriculum",
     emptyList: "No choukai slots are registered yet.",
     statusBadge: "Static audio not available yet",
     unavailableTitle: "Audio recording not available yet",
@@ -2427,14 +2500,14 @@ const EN_MESSAGES: UiMessages = {
     kindDokkai: "Reading",
   },
   kanji: {
-    eyebrow: "Reference Bank · JLPT N5",
-    title: "N5 Kanji Index",
+    eyebrow: "Reference Bank · JLPT",
+    title: "Kanji Index",
     subtitle:
-      "Select any kanji to study its onyomi/kunyomi readings, bilingual meanings, linked vocabulary examples, and lazy-loaded KanjiVG stroke order.",
-    backToHub: "Back to N5 Foundation",
+      "Select any N5 or N4 kanji to study its onyomi/kunyomi readings, bilingual meanings, linked vocabulary examples, and lazy-loaded KanjiVG stroke order.",
+    backToHub: "Back to Curriculum",
     backToIndex: "Back to Kanji Index",
     countLabel: "verified kanji",
-    emptyList: "No N5 kanji entries are available yet.",
+    emptyList: "No kanji entries are available yet.",
     onyomiLabel: "Onyomi",
     kunyomiLabel: "Kunyomi",
     meaningLabel: "Meaning",
@@ -2443,15 +2516,15 @@ const EN_MESSAGES: UiMessages = {
     openVocabHint: "View vocabulary detail",
     prevKanji: "Previous kanji",
     nextKanji: "Next kanji",
-    navLabel: "N5 kanji navigation",
+    navLabel: "Kanji navigation",
     sourceOriginal: "Original Hibi notes · KanjiVG SVG",
   },
   vocab: {
-    eyebrow: "Reference Bank · JLPT N5",
-    title: "N5 Vocabulary Index",
+    eyebrow: "Reference Bank · JLPT",
+    title: "Vocabulary Index",
     subtitle:
-      "Filter vocabulary by part of speech. Verb and adjective detail pages display automatic conjugation tables for core N5 forms.",
-    backToHub: "Back to N5 Foundation",
+      "Filter JLPT N5 & N4 vocabulary by level or part of speech. Verb and adjective detail pages display automatic conjugation tables.",
+    backToHub: "Back to Curriculum",
     backToIndex: "Back to Vocabulary Index",
     countLabel: "verified words",
     filterLabel: "Filter by part of speech",
@@ -2468,7 +2541,7 @@ const EN_MESSAGES: UiMessages = {
     exampleLabel: "Example sentence",
     conjugationTitle: "Automatic Conjugation Table",
     conjugationSubtitle:
-      "Core N5 forms generated deterministically. Use the Furigana and Romaji toggles in the top bar to adjust reading aids.",
+      "Core forms generated deterministically. Use the Furigana and Romaji toggles in the top bar to adjust reading aids.",
     conjugationExceptionBadge: "Exception / Irregular",
     conjugationFormColumn: "Form",
     conjugationResultColumn: "Inflection",
@@ -2478,10 +2551,12 @@ const EN_MESSAGES: UiMessages = {
     formTe: "Te",
     formNai: "Nai (Negative)",
     formTa: "Ta (Past)",
+    formPotential: "Potential (可能形)",
+    formVolitional: "Volitional (意向形)",
     audioLabel: "Vocabulary audio (optional)",
     prevVocab: "Previous",
     nextVocab: "Next",
-    navLabel: "N5 vocabulary navigation",
+    navLabel: "Vocabulary navigation",
     posLabels: {
       noun: "Noun",
       "godan-verb": "Godan verb",
@@ -2942,6 +3017,8 @@ const EN_MESSAGES: UiMessages = {
     romajiOnDefault: "Romaji ON default",
     romajiOffDefault: "Romaji OFF default",
     openCurriculumCta: "View JLPT N5 Curriculum",
+    openCurriculumN4Cta: "View JLPT N4 Curriculum",
+    examsNextN4Title: "All JLPT N4 Units completed",
     softGuidedNote:
       "Soft-Guided Progression — all Units stay open with no hard locks; follow the recommended order or jump to the Stage you need.",
     skipStage0ShortCta: "Already read kana? Skip Stage 0",
@@ -2956,6 +3033,34 @@ const EN_MESSAGES: UiMessages = {
     unitMiniCheckBest: "Best Mini-Check",
     examsAvailableLabel: "packages available",
     attemptsLoggedLabel: "attempts logged",
+  },
+  n4: {
+    eyebrow: "JLPT N4 Track",
+    title: "JLPT N4 Curriculum",
+    subtitle:
+      "Free JLPT N4 syllabus using Soft-Guided Progression and beyond-n5 Scaffolding Decay: furigana on N5 kanji hides automatically to build real kanji reading fluency.",
+  },
+  track: {
+    switcherLabel: "Select JLPT Track",
+    n5Label: "JLPT N5",
+    n4Label: "JLPT N4",
+    n5Short: "N5",
+    n4Short: "N4",
+    openFullSyllabus: "Open syllabus",
+    n4EmptyTitle: "JLPT N4 Stage 1 is being prepared",
+    n4EmptyBody:
+      "The JLPT N4 track route is live and free, with Stage 1 content not yet published in this bundle. Meanwhile, you can review N5 foundations and Bridge Patterns.",
+    n4EmptyCtaN5: "Open JLPT N5 Curriculum",
+    n4EmptyCtaHome: "Back to Learning Home",
+    n4FallbackNotice:
+      "No JLPT N4 stages are published yet — showing JLPT N5 recommendations for now.",
+    n4FallbackLink: "Check /n4 status",
+  },
+  reference: {
+    levelFilterLabel: "JLPT Level",
+    levelAll: "All",
+    emptyLevelFilter: "No entries are available for this level filter yet.",
+    resetLevelFilter: "Show all levels",
   },
 };
 

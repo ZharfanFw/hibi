@@ -1,4 +1,11 @@
-import type { FuriganaMode, LearningStage } from "@/lib/content/schema";
+import { KANJI_N5 } from "@/data/kanji-n5";
+import type {
+  FuriganaMode,
+  LearningStage,
+  TokenSegment,
+} from "@/lib/content/schema";
+
+const HAN_CHAR_REGEX = /\p{Script=Han}/gu;
 
 export interface ScaffoldingSettings {
   showRomaji: boolean;
@@ -7,9 +14,40 @@ export interface ScaffoldingSettings {
   locked: boolean;
 }
 
+export type FuriganaOverrideMode = "stage-default" | "all" | "off";
+
 export interface ScaffoldingOverrides {
   showRomaji?: boolean;
   showFurigana?: boolean;
+  furiganaMode?: FuriganaMode;
+}
+
+/**
+ * Builds a character lookup set from kanji entries for `beyond-n5` tapering.
+ */
+export function createKnownKanjiSet(
+  entries: readonly { char: string }[],
+): ReadonlySet<string> {
+  const chars = new Set<string>();
+  for (const entry of entries) {
+    if (entry.char.length > 0) {
+      chars.add(entry.char);
+    }
+  }
+  return chars;
+}
+
+export const N5_KANJI_SET: ReadonlySet<string> = createKnownKanjiSet(KANJI_N5);
+
+export function splitTrailingPunctuation(surface: string): {
+  core: string;
+  trailing: string;
+} {
+  const match = /^([\s\S]*?)([。、！？.,!?]+)$/.exec(surface);
+  if (!match || !match[1]) {
+    return { core: surface, trailing: "" };
+  }
+  return { core: match[1], trailing: match[2] };
 }
 
 /**
@@ -33,7 +71,8 @@ export function resolveStageScaffolding(
   }
 
   const defaultRomaji = stage?.defaultRomaji ?? false;
-  const furiganaMode = stage?.defaultFuriganaMode ?? "all";
+  const furiganaMode =
+    overrides.furiganaMode ?? stage?.defaultFuriganaMode ?? "all";
   const defaultFurigana = furiganaMode !== "selective";
 
   return {
@@ -42,4 +81,30 @@ export function resolveStageScaffolding(
     furiganaMode,
     locked: false,
   };
+}
+
+/**
+ * Determines whether furigana should render for a single segment or vocab word.
+ * Rule precedence matches spec §2 so strict hiding (`showFurigana: false`) always wins.
+ */
+export function shouldShowSegmentFurigana(
+  segment: Pick<TokenSegment, "surface" | "reading" | "preserveFurigana">,
+  settings: Pick<ScaffoldingSettings, "showFurigana" | "furiganaMode">,
+  knownKanjiSet: ReadonlySet<string>,
+): boolean {
+  if (!settings.showFurigana) return false;
+  const reading = segment.reading?.trim();
+  if (!reading) return false;
+  const { core } = splitTrailingPunctuation(segment.surface);
+  if (reading === core) return false;
+  if (segment.preserveFurigana === true) return true;
+  if (settings.furiganaMode === "all") return true;
+  if (settings.furiganaMode === "selective") return false;
+
+  // Exclude iteration mark `々` (matched by Script=Han in Unicode) so it inherits the preceding kanji's level.
+  const kanjiChars = core
+    .match(HAN_CHAR_REGEX)
+    ?.filter((char) => char !== "々");
+  if (!kanjiChars || kanjiChars.length === 0) return false;
+  return kanjiChars.some((char) => !knownKanjiSet.has(char));
 }

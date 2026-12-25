@@ -1,11 +1,14 @@
 import { ALL_KANA, HIRAGANA_LIST, KATAKANA_LIST } from "@/data/kana";
+import { getTrackLevel } from "@/lib/content/routes";
 import type { LearningStage, LearningUnit } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 import { getDueCardIds } from "@/lib/srs";
-import type {
-  LearningStatus,
-  ProgressSnapshot,
-  UnitProgressEntry,
+import {
+  resolveActiveTrack,
+  type ActiveTrack,
+  type LearningStatus,
+  type ProgressSnapshot,
+  type UnitProgressEntry,
 } from "@/lib/storage";
 import {
   calculateUnitProgress,
@@ -236,17 +239,94 @@ export function resolveActiveStage({
   return firstIncomplete?.stage ?? sortedStages[sortedStages.length - 1];
 }
 
+export interface ActiveTrackScope {
+  requestedTrack: ActiveTrack;
+  effectiveTrack: ActiveTrack;
+  fellBackToN5: boolean;
+  stages: LearningStage[];
+  units: LearningUnit[];
+}
+
+export function filterStagesByTrack(
+  stages: readonly LearningStage[],
+  track: ActiveTrack,
+): LearningStage[] {
+  return [...stages]
+    .filter((stage) => stage.track === track)
+    .sort((a, b) => a.order - b.order);
+}
+
+export function filterUnitsByTrack(
+  units: readonly LearningUnit[],
+  track: ActiveTrack,
+): LearningUnit[] {
+  const level = getTrackLevel(track);
+  return [...units]
+    .filter((unit) => unit.level === level)
+    .sort((a, b) => a.order - b.order);
+}
+
+export function resolveActiveTrackScope({
+  stages,
+  units,
+  activeTrack,
+}: {
+  stages: readonly LearningStage[];
+  units: readonly LearningUnit[];
+  activeTrack?: ActiveTrack;
+}): ActiveTrackScope {
+  const requestedTrack = resolveActiveTrack(activeTrack);
+  const requestedStages = filterStagesByTrack(stages, requestedTrack);
+  const requestedUnits = filterUnitsByTrack(units, requestedTrack);
+
+  if (
+    requestedTrack !== "jlpt-n5" &&
+    requestedStages.length === 0 &&
+    requestedUnits.length === 0
+  ) {
+    return {
+      requestedTrack,
+      effectiveTrack: "jlpt-n5",
+      fellBackToN5: true,
+      stages: filterStagesByTrack(stages, "jlpt-n5"),
+      units: filterUnitsByTrack(units, "jlpt-n5"),
+    };
+  }
+
+  return {
+    requestedTrack,
+    effectiveTrack: requestedTrack,
+    fellBackToN5: false,
+    stages: requestedStages,
+    units: requestedUnits,
+  };
+}
+
 export function computeRecommendedAction({
   snapshot,
   units,
+  stages,
+  activeTrack,
   now,
   locale,
 }: {
   snapshot: ProgressSnapshot;
   units: readonly LearningUnit[];
+  stages?: readonly LearningStage[];
+  activeTrack?: ActiveTrack;
   now: Date;
   locale: Locale;
 }): RecommendedAction {
+  const scope = activeTrack
+    ? resolveActiveTrackScope({
+        stages: stages ?? [],
+        units,
+        activeTrack,
+      })
+    : null;
+  const scopedUnits = scope ? scope.units : units;
+  const effectiveTrack = scope?.effectiveTrack ?? "jlpt-n5";
+
   const dueCount = getDueCardIds(snapshot.srsCards, now).length;
   if (dueCount > 0) {
     return {
@@ -256,14 +336,14 @@ export function computeRecommendedAction({
     };
   }
 
-  if (isNewLearner(snapshot)) {
+  if (effectiveTrack === "jlpt-n5" && isNewLearner(snapshot)) {
     return {
       kind: "kana",
       href: `/${locale}/kana`,
     };
   }
 
-  const nextUnit = recommendNextUnit(units, snapshot.unitProgress);
+  const nextUnit = recommendNextUnit(scopedUnits, snapshot.unitProgress);
   if (nextUnit) {
     return {
       kind: "unit",

@@ -6,9 +6,14 @@ import { ArrowRight, PenTool, X } from "lucide-react";
 import type { CrossLinkInfo, CrossLinkKind, CrossLinkMap } from "@/lib/content/cross-link";
 import type { ReadingPolicy } from "@/lib/exam-engine";
 import { resolveContentHref } from "@/lib/content/routes";
-import type { TokenSegment } from "@/lib/content/schema";
+import type { FuriganaMode, TokenSegment } from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import {
+  N5_KANJI_SET,
+  shouldShowSegmentFurigana,
+  splitTrailingPunctuation,
+} from "@/lib/scaffolding";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 
@@ -20,7 +25,13 @@ interface AnnotatedTextProps {
   romajiClassName?: string;
   readingPolicy?: ReadingPolicy;
   underlineText?: string;
+  furiganaMode?: FuriganaMode;
+  knownKanjiSet?: ReadonlySet<string>;
+  showFurigana?: boolean;
+  showRomaji?: boolean;
 }
+
+const EMPTY_KANJI_SET: ReadonlySet<string> = new Set<string>();
 
 function formatRomaji(segments: readonly TokenSegment[]): string {
   const joined = segments
@@ -30,17 +41,6 @@ function formatRomaji(segments: readonly TokenSegment[]): string {
     .replace(/\s+([,.\u3001\u3002!?])/g, "$1");
   if (!joined) return "";
   return joined.charAt(0).toUpperCase() + joined.slice(1);
-}
-
-function splitTrailingPunctuation(surface: string): {
-  core: string;
-  trailing: string;
-} {
-  const match = /^([\s\S]*?)([。、！？.,!?]+)$/.exec(surface);
-  if (!match || !match[1]) {
-    return { core: surface, trailing: "" };
-  }
-  return { core: match[1], trailing: match[2] };
 }
 
 function getKindLabel(kind: CrossLinkKind, locale: Locale): string {
@@ -170,6 +170,10 @@ export function AnnotatedText({
   romajiClassName = "mt-1.5 text-sm text-ink-secondary",
   readingPolicy,
   underlineText,
+  furiganaMode,
+  knownKanjiSet,
+  showFurigana: showFuriganaOverride,
+  showRomaji: showRomajiOverride,
 }: AnnotatedTextProps) {
   const { preferences } = useAppPreferences();
   const baseId = useId();
@@ -178,8 +182,18 @@ export function AnnotatedText({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [alignRight, setAlignRight] = useState(false);
   const disableCrossLinks = readingPolicy?.disableCrossLinks ?? false;
-  const showRomaji = !(readingPolicy?.forceHideRomaji ?? false) && preferences.showRomaji;
-  const showFurigana = !(readingPolicy?.forceHideFurigana ?? false) && preferences.showFurigana;
+  const showRomaji =
+    !(readingPolicy?.forceHideRomaji ?? false) &&
+    (showRomajiOverride ?? preferences.showRomaji);
+  const showFurigana =
+    !(readingPolicy?.forceHideFurigana ?? false) &&
+    (showFuriganaOverride ?? preferences.showFurigana);
+  const effectiveFuriganaMode: FuriganaMode = readingPolicy?.forceHideFurigana
+    ? "selective"
+    : (furiganaMode ?? "all");
+  const effectiveKnownKanjiSet =
+    knownKanjiSet ??
+    (effectiveFuriganaMode === "beyond-n5" ? N5_KANJI_SET : EMPTY_KANJI_SET);
   const romajiLine = showRomaji ? formatRomaji(segments) : "";
 
   useEffect(() => {
@@ -226,15 +240,22 @@ export function AnnotatedText({
           ) : (
             core
           );
-          const inner =
-            segment.reading && segment.reading !== core ? (
-              <ruby>
-                {coreNode}
-                {showFurigana ? <rt>{segment.reading}</rt> : null}
-              </ruby>
-            ) : (
-              coreNode
-            );
+          const showSegmentFurigana = shouldShowSegmentFurigana(
+            segment,
+            {
+              showFurigana,
+              furiganaMode: effectiveFuriganaMode,
+            },
+            effectiveKnownKanjiSet,
+          );
+          const inner = showSegmentFurigana ? (
+            <ruby>
+              {coreNode}
+              <rt>{segment.reading}</rt>
+            </ruby>
+          ) : (
+            coreNode
+          );
 
           if (disableCrossLinks) {
             return (

@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import type { BreadcrumbContext } from "@/lib/navigation";
 import {
   isEditableElement,
   readSidebarCollapsed,
@@ -35,6 +36,8 @@ export interface WorkspaceShellContextValue {
   localSidebar: ReactNode | null;
   /** Optional human-readable label for the last breadcrumb segment (avoids raw slugs). */
   breadcrumbDetailLabel: string | null;
+  /** Optional track/stage metadata for breadcrumb parent links (avoids loading CONTENT_BUNDLE in shell). */
+  breadcrumbContext: BreadcrumbContext | null;
   /** Toggle sidebar collapse/expand; respects Focus Mode override without mutating persisted state during Focus Mode. */
   toggleSidebar: () => void;
   /** Explicitly show/expand the sidebar (exits temporary Focus Mode collapse/hide override). */
@@ -43,6 +46,8 @@ export interface WorkspaceShellContextValue {
   setLocalSidebar: (content: ReactNode | null) => void;
   /** Register or clear a human-readable detail breadcrumb label. */
   setBreadcrumbDetailLabel: (label: string | null) => void;
+  /** Register or clear breadcrumb track/stage context. */
+  setBreadcrumbContext: (context: BreadcrumbContext | null) => void;
   /** Request or clear Focus Mode ("auto-collapse" | "hidden" | "none"). */
   setFocusMode: (mode: WorkspaceFocusMode) => void;
   /** Controlled GlobalSearch open state and opener shared across sidebar and top strip. */
@@ -75,6 +80,8 @@ export function WorkspaceShellProvider({
   const [breadcrumbDetailLabel, setBreadcrumbDetailLabelState] = useState<
     string | null
   >(null);
+  const [breadcrumbContext, setBreadcrumbContextState] =
+    useState<BreadcrumbContext | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement | null>(null);
@@ -103,6 +110,10 @@ export function WorkspaceShellProvider({
 
   const setBreadcrumbDetailLabel = useCallback((label: string | null) => {
     setBreadcrumbDetailLabelState(label);
+  }, []);
+
+  const setBreadcrumbContext = useCallback((context: BreadcrumbContext | null) => {
+    setBreadcrumbContextState(context);
   }, []);
 
   const effective = useMemo(
@@ -198,10 +209,12 @@ export function WorkspaceShellProvider({
       isFocusMode: effective.isFocusMode,
       localSidebar,
       breadcrumbDetailLabel,
+      breadcrumbContext,
       toggleSidebar,
       expandSidebar,
       setLocalSidebar,
       setBreadcrumbDetailLabel,
+      setBreadcrumbContext,
       setFocusMode,
       searchOpen,
       setSearchOpen,
@@ -221,6 +234,7 @@ export function WorkspaceShellProvider({
       focusMode,
       localSidebar,
       breadcrumbDetailLabel,
+      breadcrumbContext,
       openPreferences,
       openSearch,
       persistedCollapsed,
@@ -229,6 +243,7 @@ export function WorkspaceShellProvider({
       setFocusMode,
       setLocalSidebar,
       setBreadcrumbDetailLabel,
+      setBreadcrumbContext,
       toggleSidebar,
     ],
   );
@@ -274,6 +289,32 @@ export function useWorkspaceBreadcrumbLabel(label: string | null) {
       setBreadcrumbDetailLabel(null);
     };
   }, [setBreadcrumbDetailLabel, label]);
+}
+
+export function useWorkspaceBreadcrumbContext(
+  context: BreadcrumbContext | null,
+) {
+  const ctx = useContext(WorkspaceShellContext);
+  const setBreadcrumbContext = ctx?.setBreadcrumbContext;
+  const activeTrack = context?.activeTrack;
+  const unitTrack = context?.unitTrack;
+  const unitStageOrder = context?.unitStageOrder;
+
+  useEffect(() => {
+    if (!setBreadcrumbContext) return;
+    if (
+      activeTrack === undefined &&
+      unitTrack === undefined &&
+      unitStageOrder === undefined
+    ) {
+      setBreadcrumbContext(null);
+      return;
+    }
+    setBreadcrumbContext({ activeTrack, unitTrack, unitStageOrder });
+    return () => {
+      setBreadcrumbContext(null);
+    };
+  }, [setBreadcrumbContext, activeTrack, unitTrack, unitStageOrder]);
 }
 
 export function useWorkspaceFocusMode(mode: WorkspaceFocusMode) {

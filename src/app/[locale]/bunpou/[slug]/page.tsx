@@ -8,14 +8,14 @@ import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { GRAMMAR_N5, getGrammarBySlug, getGrammarSlug } from "@/data/grammar-n5";
 import { buildCrossLinkMap, collectSegmentRefIds } from "@/lib/content/cross-link";
+import { findGrammarBySlug, getGrammarSlug } from "@/lib/content/routes";
 import { isLocale, resolveBilingual } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
 export function generateStaticParams() {
   return APP_CONFIG.locales.flatMap((locale) =>
-    GRAMMAR_N5.map((entry) => ({
+    CONTENT_BUNDLE.grammar.map((entry) => ({
       locale,
       slug: getGrammarSlug(entry),
     })),
@@ -29,7 +29,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const entry = getGrammarBySlug(slug);
+  const entry = findGrammarBySlug(CONTENT_BUNDLE, slug);
   if (!entry) return {};
   const title = resolveBilingual(entry.title, locale).text;
 
@@ -54,7 +54,7 @@ export default async function BunpouDetailPage({
   if (!isLocale(locale)) {
     notFound();
   }
-  const entry = getGrammarBySlug(slug);
+  const entry = findGrammarBySlug(CONTENT_BUNDLE, slug);
   if (!entry) {
     notFound();
   }
@@ -65,11 +65,11 @@ export default async function BunpouDetailPage({
   );
   const crossLinks = buildCrossLinkMap(CONTENT_BUNDLE, refIds, locale);
 
-  const currentIndex = GRAMMAR_N5.findIndex((item) => item.id === entry.id);
-  const prevEntry = currentIndex > 0 ? GRAMMAR_N5[currentIndex - 1] : undefined;
+  const currentIndex = CONTENT_BUNDLE.grammar.findIndex((item) => item.id === entry.id);
+  const prevEntry = currentIndex > 0 ? CONTENT_BUNDLE.grammar[currentIndex - 1] : undefined;
   const nextEntry =
-    currentIndex >= 0 && currentIndex < GRAMMAR_N5.length - 1
-      ? GRAMMAR_N5[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < CONTENT_BUNDLE.grammar.length - 1
+      ? CONTENT_BUNDLE.grammar[currentIndex + 1]
       : undefined;
 
   return (
@@ -94,7 +94,7 @@ export default async function BunpouDetailPage({
             {entry.jlptLevel}
           </span>
           <span className="tabular-nums rounded-md border border-border-strong bg-elevated px-2.5 py-1 text-ink-secondary">
-            {currentIndex + 1} / {GRAMMAR_N5.length}
+            {currentIndex + 1} / {CONTENT_BUNDLE.grammar.length}
           </span>
         </div>
       </div>

@@ -241,6 +241,46 @@ describe("storage repository", () => {
     expect(loaded.data.preferences.theme).toBe("system");
   });
 
+  it("persists optional activeTrack and stays backward-compatible when omitted", () => {
+    const store = createMemoryStore();
+    const repo = createStorageRepository(store);
+
+    const initial = repo.load();
+    expect(initial.ok).toBe(true);
+    if (!initial.ok) return;
+    expect(initial.data.preferences.activeTrack).toBeUndefined();
+
+    const updated = repo.updatePreferences({ activeTrack: "jlpt-n4" });
+    expect(updated.ok).toBe(true);
+    if (!updated.ok) return;
+    expect(updated.data.preferences.activeTrack).toBe("jlpt-n4");
+
+    const reloaded = repo.load();
+    expect(reloaded.ok).toBe(true);
+    if (!reloaded.ok) return;
+    expect(reloaded.data.preferences.activeTrack).toBe("jlpt-n4");
+
+    const legacyV2 = createDefaultSnapshot();
+    store.setItem(STORAGE_KEY, JSON.stringify(legacyV2));
+    const fromLegacyV2 = repo.load();
+    expect(fromLegacyV2.ok).toBe(true);
+    if (!fromLegacyV2.ok) return;
+    expect(fromLegacyV2.data.preferences.activeTrack).toBeUndefined();
+
+    const invalid = createDefaultSnapshot();
+    store.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...invalid,
+        preferences: { ...invalid.preferences, activeTrack: "jlpt-n1" },
+      }),
+    );
+    const rejected = repo.load();
+    expect(rejected.ok).toBe(false);
+    if (rejected.ok) return;
+    expect(rejected.error.code).toBe("invalid_schema");
+  });
+
   it("records wrong answers and increments wrongCount on repeated mistakes", () => {
     const store = createMemoryStore();
     const repo = createStorageRepository(store);

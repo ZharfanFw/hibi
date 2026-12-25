@@ -1,0 +1,35 @@
+[
+  { "unitId": "n4-s1-u01-potential-form", "slug": "naosu", "char": "直", "meaningId": "memperbaiki, langsung" },
+  { "unitId": "n4-s1-u01-potential-form", "slug": "kyaku", "char": "客", "meaningId": "tamu, pelanggan" },
+  { "unitId": "n4-s1-u01-potential-form", "slug": "in", "char": "員", "meaningId": "anggota, staf" },
+  { "unitId": "n4-s1-u01-potential-form", "slug": "an", "char": "案", "meaningId": "panduan, usulan" },
+  { "unitId": "n4-s1-u01-potential-form", "slug": "kei", "char": "経", "meaningId": "melewati, pengalaman" },
+  { "unitId": "n4-s1-u01-potential-form", "slug": "ken", "char": "験", "meaningId": "menguji, pengalaman" },
+  { "unitId": "n4-s1-u01-potential-form", "slug": "sagasu", "char": "探", "meaningId": "mencari" },
+
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "hiraku", "char": "開", "meaningId": "membuka, terbuka" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "shimaru", "char": "閉", "meaningId": "menutup, tertutup" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "kieru", "char": "消", "meaningId": "padam, menghapus" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "oeru", "char": "終", "meaningId": "selesai, mengakhiri" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "tomeru", "char": "止", "meaningId": "berhenti, menghentikan" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "narabu", "char": "並", "meaningId": "berbaris, menyusun" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "kowasu", "char": "壊", "meaningId": "merusak, rusak" },
+  { "unitId": "n4-s1-u02-transitive-intransitive", "slug": "ochiru", "char": "落", "meaningId": "jatuh, menjatuhkan" },
+
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "shuu", "char": "習", "meaningId": "kebiasaan, belajar" },
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "tashika", "char": "確", "meaningId": "pasti, memastikan" },
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "ren", "char": "連", "meaningId": "menghubungi, merangkai" },
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "un", "char": "運", "meaningId": "mengangkut, nasib, bergerak" },
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "dou", "char": "動", "meaningId": "bergerak" },
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "tsuzuku", "char": "続", "meaningId": "berlanjut, meneruskan" },
+  { "unitId": "n4-s1-u03-prep-and-habits", "slug": "nareru", "char": "慣", "meaningId": "terbiasa" },
+
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "yo", "char": "予", "meaningId": "sebelumnya, jadwal" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "tei", "char": "定", "meaningId": "tetap, menetapkan" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "kimeru", "char": "決", "meaningId": "memutuskan" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "hen", "char": "変", "meaningId": "berubah, aneh" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "sou", "char": "相", "meaningId": "saling, berdiskusi" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "dan", "char": "談", "meaningId": "berbincang, diskusi" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "san-join", "char": "参", "meaningId": "ikut serta, hadir" },
+  { "unitId": "n4-s1-u04-plans-volitional", "slug": "kai-meet", "char": "会", "meaningId": "bertemu, rapat" }
+]

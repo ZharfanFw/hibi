@@ -20,6 +20,7 @@ import {
   type BadgeLoadStatus,
   type NavBadgeCounts,
 } from "@/lib/navigation";
+import { useAppPreferences } from "./AppPreferencesProvider";
 import { getNavIcon } from "./NavIcons";
 import { useWorkspaceShell } from "./WorkspaceShellContext";
 
@@ -43,6 +44,7 @@ export function StudySidebar({
   badgeStatus,
 }: StudySidebarProps) {
   const messages = getMessages(locale);
+  const { activeTrack } = useAppPreferences();
   const {
     sidebarVisible,
     sidebarCollapsed,
@@ -87,7 +89,7 @@ export function StudySidebar({
     return null;
   }
 
-  const groups = getSidebarNavGroups(locale, messages);
+  const groups = getSidebarNavGroups(locale, messages, activeTrack);
   const utilities = getUtilityNavItems(locale, messages);
   const collapseLabel = sidebarCollapsed
     ? messages.nav.sidebarExpand

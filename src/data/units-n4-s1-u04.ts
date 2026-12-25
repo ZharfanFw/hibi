@@ -1,0 +1,672 @@
+import type { LearningUnit, TokenSegment } from "@/lib/content/schema";
+
+const s = (
+  surface: string,
+  romaji?: string,
+  reading?: string,
+  preserveFurigana?: boolean,
+): TokenSegment => ({
+  surface,
+  ...(reading ? { reading } : {}),
+  ...(romaji ? { romaji } : {}),
+  ...(preserveFurigana ? { preserveFurigana: true } : {}),
+});
+
+/** Marks irregular/ateji readings so beyond-n5 preserves furigana. */
+const sf = (surface: string, romaji: string, reading: string): TokenSegment =>
+  s(surface, romaji, reading, true);
+
+const U04_CORE = [
+  "vocab-n4-yotei",
+  "vocab-n4-kettei",
+  "vocab-n4-soudan-suru",
+  "vocab-n4-teishutsu-suru",
+  "vocab-n4-sanka-suru",
+  "vocab-n4-moushikomu",
+  "vocab-n4-kengaku-suru",
+  "vocab-n4-kaigi",
+  "vocab-n4-shimekiri",
+  "vocab-n4-hikkosu",
+  "vocab-n4-sotsugyou-suru",
+  "vocab-n4-tenkin",
+  "vocab-n4-kimeru",
+  "vocab-n4-kimaru",
+  "vocab-n4-kaeru-change",
+  "vocab-n4-kawaru",
+  "vocab-n4-atsumeru",
+  "vocab-n4-atsumaru",
+  "vocab-n4-sansei",
+  "vocab-n4-hantai",
+  "vocab-n4-todoku",
+] as const;
+
+const U04_BONUS = [
+  "vocab-n4-mokuhyou",
+  "vocab-n4-shourai",
+  "vocab-n4-shucchou",
+] as const;
+
+const U04_KANJI = [
+  "kanji-n4-yo",
+  "kanji-n4-tei",
+  "kanji-n4-kimeru",
+  "kanji-n4-hen",
+  "kanji-n4-sou",
+  "kanji-n4-dan",
+  "kanji-n4-san-join",
+  "kanji-n4-kai-meet",
+] as const;
+
+/**
+ * JLPT N4 Stage 1 Unit 4 (order: 4 within Track jlpt-n4, tier: "free").
+ * Year-2 campus project deadlines & cafe shift coordination: volitional form,
+ * 〜ようと思う, 〜予定だ, and 〜ことにする vs 〜ことになる.
+ */
+export const UNIT_N4_S1_U04: LearningUnit = {
+  id: "n4-s1-u04-plans-volitional",
+  slug: "n4-s1-u04-plans-volitional",
+  stageId: "n4-s1",
+  unitKind: "study",
+  order: 4,
+  level: "N4",
+  tier: "free",
+  sourceType: "original",
+  estimatedMinutes: 30,
+  title: {
+    id: "Bentuk Ajakan & Rencana Lanjut (意向形・〜ようと思う・〜予定だ・〜ことにする/なる)",
+    en: "Volitional Form & Advanced Plans (意向形, 〜ようと思う, 〜予定だ, 〜ことにする/なる)",
+  },
+  summary: {
+    id: "Kuasai bentuk ajakan kasual (意向形: 〜よう/〜おう), cara menyampaikan niat halus (〜ようと思う/思っている), jadwal objektif (〜予定だ sebagai perluasan 〜つもり N5), serta perbedaan keputusan pribadi (〜ことにする) vs ketetapan eksternal (〜ことになる).",
+    en: "Master the casual volitional form (〜よう/〜おう), soft intentions (〜ようと思う/思っている), objective schedules (〜予定だ extending N5's 〜つもり), and personal decisions (〜ことにする) vs external outcomes (〜ことになる).",
+  },
+  canDo: {
+    id: "Setelah unit ini, kamu bisa mengajak teman secara santai, menyusun ulang jadwal proyek dan shift kerja, menyampaikan rencana yang sudah diagendakan, serta membedakan keputusanmu sendiri dari aturan atau ketetapan tim.",
+    en: "After this unit, you can invite peers casually, rearrange project and shift schedules, state arranged plans, and distinguish personal choices from external or group decisions.",
+  },
+  storyOpener: {
+    id: "Memasuki pertengahan semester tahun kedua, proyek seminar Raka, Siti, Haruka, dan Kenji tiba-tiba berbenturan dengan jadwal shift kafe milik Miki. Saat tenggat laporan dimajukan oleh dosen (〜ことになる), mereka harus cepat berdiskusi (相談しよう), membagi tugas dan slide bersama (〜ようと思う), menyesuaikan agenda kunjungan pabrik dan rapat (〜予定だ), serta mengambil keputusan shift secara tegas (〜ことにする).",
+    en: "Midway through sophomore semester, Raka, Siti, Haruka, and Kenji's seminar project suddenly clashes with shifts at Miki's cafe. When their professor moves the deadline forward (〜ことになる), they jump into discussion (相談しよう), plan slide duties (〜ようと思う), coordinate factory tours and meetings (〜予定だ), and decide on shift changes (〜ことにする).",
+  },
+  prerequisiteUnitIds: ["n4-s1-u03-prep-and-habits"],
+  kanjiIds: [...U04_KANJI],
+  coreVocabIds: [...U04_CORE],
+  bonusVocabIds: [...U04_BONUS],
+  vocabIds: [...U04_CORE, ...U04_BONUS],
+  grammarIds: [
+    "grammar-n4-volitional-form",
+    "grammar-n4-volitional-to-omou",
+    "grammar-n4-yotei-da",
+    "grammar-n4-koto-ni-suru-naru",
+  ],
+  dokkaiIds: ["dokkai-n4-s1-u04-project-schedule-notice"],
+  choukaiIds: ["choukai-n4-s1-u04-shift-deadline-plan"],
+  dialogues: [
+    {
+      id: "dlg-n4-s1-u04-polite",
+      register: "polite",
+      title: {
+        id: "Koordinasi Jadwal Rapat & Shift (Raka & Kenji — Sopan)",
+        en: "Coordinating Meetings & Shifts (Raka & Kenji — Polite)",
+      },
+      context: {
+        id: "Setelah kelas seminar, Raka dan Kenji memastikan jadwal rapat proyek minggu depan dan rencana penyesuaian shift bersama Miki.",
+        en: "After seminar, Raka and Kenji confirm next week's project meeting and plan a shift adjustment with Miki.",
+      },
+      audio: { url: "/audio/dialogues-n4/n4-s1-u04-polite.mp3" },
+      turns: [
+        {
+          speaker: "Raka",
+          segments: [
+            s("ケンジさん、", "Kenji-san,"),
+            s("来週", "raishuu", "らいしゅう"),
+            s("の", "no"),
+            s("会議", "kaigi", "かいぎ"),
+            s("の", "no"),
+            s("日程、", "nittei,", "にってい"),
+            s("もう", "mou"),
+            s("決まりましたか。", "kimarimashita ka.", "きまりましたか"),
+          ],
+          translation: {
+            id: "Kenji, apakah tanggal rapat minggu depan sudah ditetapkan?",
+            en: "Kenji, has the date for next week's meeting been set yet?",
+          },
+        },
+        {
+          speaker: "Kenji",
+          segments: [
+            s("はい、", "Hai,"),
+            s("水曜", "suiyou", "すいよう"),
+            s("の", "no"),
+            s("夕方", "yuugata", "ゆうがた"),
+            s("に", "ni"),
+            s("集まる", "atsumaru", "あつまる"),
+            s("こと", "koto"),
+            s("に", "ni"),
+            s("なりましたよ。", "narimashita yo."),
+            s("メール", "Meeru"),
+            s("は", "wa"),
+            s("届きましたか。", "todokimashita ka.", "とどきましたか"),
+          ],
+          translation: {
+            id: "Sudah, diputuskan kita berkumpul Rabu sore. Apakah emailnya sudah sampai?",
+            en: "Yes, it was decided that we will meet Wednesday evening. Did the email reach you?",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("今朝", "Kesa", "けさ"),
+            s("届きました。", "todokimashita.", "とどきました"),
+            s("ぼくも", "Boku mo"),
+            s("参加する", "sanka suru", "さんかする"),
+            s("予定", "yotei", "よてい"),
+            s("です。", "desu."),
+          ],
+          translation: {
+            id: "Sudah sampai pagi tadi. Saya juga dijadwalkan ikut serta.",
+            en: "It arrived this morning. I am scheduled to attend as well.",
+          },
+        },
+        {
+          speaker: "Kenji",
+          segments: [
+            s("よかった。", "Yokatta."),
+            s("じゃあ、", "Jaa,"),
+            s("資料", "shiryou", "しりょう"),
+            s("を", "o"),
+            s("提出する", "teishutsu suru", "ていしゅつする"),
+            s("前に、", "mae ni,", "まえに"),
+            s("一度", "ichido", "いちど"),
+            sf("二人", "futari", "ふたり"),
+            s("で", "de"),
+            s("確認しましょう。", "kakunin shimashou.", "かくにんしましょう"),
+          ],
+          translation: {
+            id: "Syukurlah. Kalau begitu, sebelum mengumpulkan materi, mari kita cek berdua sekali lagi.",
+            en: "Great. Then before submitting the materials, let's review them together once.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("ありがとうございます。", "Arigatou gozaimasu."),
+            s("シフト", "Shifuto", "しふと"),
+            s("が", "ga"),
+            s("重なる", "kasanaru", "かさなる"),
+            s("ので、", "node,"),
+            s("ミキさんに", "Miki-san ni"),
+            s("相談して", "soudan shite", "そうだんして"),
+            s("時間", "jikan", "じかん"),
+            s("を", "o"),
+            s("変えよう", "kaeyou", "かえよう"),
+            s("と", "to"),
+            s("思って", "omotte", "おもって"),
+            s("います。", "imasu."),
+          ],
+          translation: {
+            id: "Terima kasih. Karena shift saya bentrok, saya berniat berkonsultasi dengan Miki untuk mengubah waktunya.",
+            en: "Thank you. Since my shift overlaps, I am planning to consult Miki and change the time.",
+          },
+        },
+        {
+          speaker: "Kenji",
+          segments: [
+            s("賛成", "Sansei", "さんせい"),
+            s("です。", "desu."),
+            s("早め", "Hayame", "はやめ"),
+            s("に", "ni"),
+            s("決めて", "kimete", "きめて"),
+            s("おく", "oku"),
+            s("と", "to"),
+            s("安心", "anshin", "あんしん"),
+            s("ですからね。", "desu kara ne."),
+          ],
+          translation: {
+            id: "Setuju. Kalau diputuskan lebih awal rasanya jadi lebih tenang ya.",
+            en: "Agreed. Deciding ahead of time gives everyone peace of mind.",
+          },
+        },
+      ],
+    },
+    {
+      id: "dlg-n4-s1-u04-casual",
+      register: "casual",
+      title: {
+        id: "Obrolan Santai Persiapan Acara & Slide (Siti & Haruka — Kasual)",
+        en: "Casual Planning Chat for the Mixer & Slides (Siti & Haruka — Casual)",
+      },
+      context: {
+        id: "Siti dan Haruka membicarakan pendaftaran acara pertukaran dan pembagian tugas slide dengan ragam santai, memakai 意向形 (決めようか・連絡しよう) dan 〜ようと思ってる.",
+        en: "Siti and Haruka talk casually about signing up for the mixer and dividing slide prep using the volitional form and 〜ようと思ってる.",
+      },
+      audio: { url: "/audio/dialogues-n4/n4-s1-u04-casual.mp3" },
+      turns: [
+        {
+          speaker: "Siti",
+          segments: [
+            s("ハルカ、", "Haruka,"),
+            s("週末", "shuumatsu", "しゅうまつ"),
+            s("の", "no"),
+            s("交流会、", "kouryuu-kai,", "こうりゅうかい"),
+            s("もう", "mou"),
+            s("申し込んだ？", "moushikonda?", "もうしこんだ"),
+          ],
+          translation: {
+            id: "Haruka, acara pertukaran akhir pekan nanti sudah daftar belum?",
+            en: "Haruka, did you already sign up for this weekend's mixer?",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("うん、", "Un,"),
+            s("さっき", "sakki"),
+            s("申し込んだ", "moushikonda", "もうしこんだ"),
+            s("よ！", "yo!"),
+            s("ラカと", "Raka to"),
+            s("ケンジも", "Kenji mo"),
+            s("参加する", "sanka suru", "さんかする"),
+            s("こと", "koto"),
+            s("に", "ni"),
+            s("なった", "natta"),
+            s("ん", "n"),
+            s("だって。", "datte."),
+          ],
+          translation: {
+            id: "Udah, barusan aku daftar! Katanya Raka sama Kenji juga jadi ikut, lho.",
+            en: "Yeah, I just signed up! I heard Raka and Kenji ended up joining too.",
+          },
+        },
+        {
+          speaker: "Siti",
+          segments: [
+            s("へえ、", "Hee,"),
+            s("いいね！", "ii ne!"),
+            s("じゃあ、", "Jaa,"),
+            sf("今日", "kyou", "きょう"),
+            s("の", "no"),
+            s("うちに", "uchi ni"),
+            s("発表", "happyou", "はっぴょう"),
+            s("の", "no"),
+            s("担当", "tantou", "たんとう"),
+            s("を", "o"),
+            s("決めようか。", "kimeyou ka.", "きめようか"),
+          ],
+          translation: {
+            id: "Wah, seru! Kalau begitu, gimana kalau hari ini kita tentukan pembagian tugas presentasinya?",
+            en: "Oh, nice! Then shall we decide who takes each part of the presentation today?",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("賛成。", "Sansei.", "さんせい"),
+            s("わたし、", "Watashi,"),
+            s("みんな", "minna"),
+            s("の", "no"),
+            s("スライド", "suraido"),
+            s("を", "o"),
+            s("集めよう", "atsumeyou", "あつめよう"),
+            s("と", "to"),
+            s("思ってる", "omotteru", "おもってる"),
+            s("んだ。", "nda."),
+          ],
+          translation: {
+            id: "Setuju. Aku berencana ngumpulin slide dari semua orang nih.",
+            en: "I'm in. I'm thinking of gathering everyone's slides.",
+          },
+        },
+        {
+          speaker: "Siti",
+          segments: [
+            s("助かるよ。", "Tasukaru yo.", "たすかるよ"),
+            s("じゃあ", "Jaa"),
+            s("わたしは、", "watashi wa,"),
+            s("木曜", "mokuyou", "もくよう"),
+            s("の", "no"),
+            s("会議", "kaigi", "かいぎ"),
+            s("まで", "made"),
+            s("に", "ni"),
+            s("目標", "mokuhyou", "もくひょう"),
+            s("と", "to"),
+            s("予定", "yotei", "よてい"),
+            s("を", "o"),
+            s("まとめとくね。", "matometoku ne."),
+          ],
+          translation: {
+            id: "Ngebantu banget. Kalau gitu aku rangkum dulu target dan jadwalnya sebelum rapat Kamis ya.",
+            en: "That really helps. Then I'll wrap up the goals and schedule before Thursday's meeting.",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("ありがとう！", "Arigatou!"),
+            s("あ、", "A,"),
+            s("締め切り", "shimekiri", "しめきり"),
+            s("が", "ga"),
+            s("変わらない", "kawaranai", "かわらない"),
+            s("ように、", "you ni,"),
+            s("また", "mata"),
+            s("連絡しようね。", "renraku shiyou ne.", "れんらくしようね"),
+          ],
+          translation: {
+            id: "Makasih! Oh iya, supaya tenggatnya nggak berubah mendadak, nanti kita saling kabari lagi ya.",
+            en: "Thanks! Oh, let's check in again so the deadline doesn't slip by us.",
+          },
+        },
+      ],
+    },
+  ],
+  cultureNote: {
+    id: "Dalam kerja tim kampus maupun tempat baito di Jepang, menyampaikan perubahan jadwal lebih awal (早めの相談・連絡) dan memakai ungkapan yang sesuai hierarki sangat penting. Gunakan 「意向形 (決めよう/集まろう)」 bersama teman sebaya, tetapi tetap pakai 「〜ましょう / 〜ませんか」 kepada dosen atau manajer. Untuk keputusan yang disepakati bersama atau diumumkan organisasi, penutur Jepang kerap memilih 「〜ことになりました」 supaya terdengar objektif dan tidak memaksakan kehendak pribadi.",
+    en: "In Japanese campus teams and part-time workplaces, consulting early about schedule changes (早めの相談・連絡) and matching speech level matter. Use casual volitional (決めよう/集まろう) with peers, polite 〜ましょう/〜ませんか with professors or managers, and 〜ことになりました to report group or organizational decisions objectively.",
+  },
+  miniCheck: [
+    {
+      id: "n4-s1-u04-mc-q1",
+      type: "grammar",
+      prompt: {
+        id: "Haruka mengajak Raka dan Siti berkumpul di depan perpustakaan setelah kelas selesai dalam ragam santai.",
+        en: "Haruka casually invites Raka and Siti to gather in front of the library after class.",
+      },
+      segments: [
+        s("授業", "Jugyou", "じゅぎょう"),
+        s("の", "no"),
+        s("あと、", "ato,"),
+        s("図書館", "toshokan", "としょかん"),
+        s("の", "no"),
+        s("前", "mae", "まえ"),
+        s("に", "ni"),
+        s("（　）！", "()!"),
+      ],
+      options: [
+        { id: "a", label: { id: "集まろう", en: "集まろう" } },
+        { id: "b", label: { id: "集まりよう", en: "集まりよう" } },
+        { id: "c", label: { id: "集まれる", en: "集まれる" } },
+        { id: "d", label: { id: "集めよう", en: "集めよう" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "集まる (berkumpul, intransitif Godan) bentuk ajakan (意向形)-nya adalah 集まろう. Pilihan (b) salah konjugasi karena menempel 〜よう pada stem, (c) adalah bentuk potensial ('bisa berkumpul'), dan (d) berasal dari transitif 集める ('ayo mengumpulkan benda').",
+        en: "集まる (Godan intransitive 'gather') conjugates to volitional 集まろう. Option (b) wrongly attaches よう to the stem, (c) is potential ('can gather'), and (d) is from transitive 集める ('let's collect items').",
+      },
+      refIds: ["grammar-n4-volitional-form", "vocab-n4-atsumaru"],
+    },
+    {
+      id: "n4-s1-u04-mc-q2",
+      type: "grammar",
+      prompt: {
+        id: "Raka ingin mengatakan dalam bahasa sopan bahwa ia sudah berencana mendaftar kegiatan sukarelawan hari ini.",
+        en: "Raka wants to state politely that he has been planning to sign up for the volunteer program today.",
+      },
+      segments: [
+        sf("今日", "Kyou", "きょう"),
+        s("の", "no"),
+        s("うちに", "uchi ni"),
+        s("ボランティア", "borantia"),
+        s("に", "ni"),
+        s("（　）と", "() to"),
+        s("思って", "omotte", "おもって"),
+        s("います。", "imasu."),
+      ],
+      options: [
+        { id: "a", label: { id: "申し込む", en: "申し込む" } },
+        { id: "b", label: { id: "申し込んだ", en: "申し込んだ" } },
+        { id: "c", label: { id: "申し込もう", en: "申し込もう" } },
+        { id: "d", label: { id: "申し込める", en: "申し込める" } },
+      ],
+      answerOptionId: "c",
+      explanation: {
+        id: "Untuk menyatakan niat rencana sendiri dengan 〜と思っています, kata kerja wajib berada dalam bentuk volisional (意向形) → 申し込もう. Bentuk kamus (a) terdengar seperti opini/dugaan, lampau (b) mengacu kejadian yang sudah lewat, dan potensial (d) berarti 'bisa mendaftar'.",
+        en: "Stating one's own intention with 〜と思っています requires the volitional form: 申し込もう. Dictionary form (a) expresses a guess/opinion, past (b) refers to a completed act, and potential (d) means 'can apply'.",
+      },
+      refIds: ["grammar-n4-volitional-to-omou", "vocab-n4-moushikomu"],
+    },
+    {
+      id: "n4-s1-u04-mc-q3",
+      type: "grammar",
+      prompt: {
+        id: "Dalam pengumuman resmi kelas, Siti menulis bahwa rombongan seminar dijadwalkan meninjau pabrik minggu depan.",
+        en: "In an official class announcement, Siti writes that the seminar group is scheduled to tour a factory next week.",
+      },
+      segments: [
+        s("来週", "Raishuu", "らいしゅう"),
+        s("、", ","),
+        s("みんな", "minna"),
+        s("で", "de"),
+        s("工場", "koujou", "こうじょう"),
+        s("を", "o"),
+        s("（　）予定", "() yotei"),
+        s("です。", "desu."),
+      ],
+      options: [
+        { id: "a", label: { id: "見学", en: "見学" } },
+        { id: "b", label: { id: "見学する", en: "見学する" } },
+        { id: "c", label: { id: "見学した", en: "見学した" } },
+        { id: "d", label: { id: "見学しよう", en: "見学しよう" } },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Pola jadwal 〜予定です menempel langsung pada bentuk kamus kata kerja (見学する予定) atau N + の + 予定 (見学の予定). Kata benda polos tanpa の (a), bentuk lampau (c), dan bentuk volisional (d) tidak gramatikal di depan 予定です.",
+        en: "〜予定です attaches to dictionary-form verbs (見学する予定) or Noun + の (見学の予定). Bare noun (a), past tense (c), and volitional (d) cannot precede 予定です.",
+      },
+      refIds: ["grammar-n4-yotei-da", "vocab-n4-kengaku-suru"],
+    },
+    {
+      id: "n4-s1-u04-mc-q4",
+      type: "situation",
+      prompt: {
+        id: "Karena tenggat proyek sudah dekat, Raka sendiri mengambil keputusan tegas untuk mengubah shift hari Sabtu.",
+        en: "Because the project deadline is near, Raka personally decides to switch his Saturday shift.",
+      },
+      segments: [
+        s("締め切り", "Shimekiri", "しめきり"),
+        s("が", "ga"),
+        s("近い", "chikai", "ちかい"),
+        s("ので、", "node,"),
+        s("土曜", "doyou", "どよう"),
+        s("の", "no"),
+        s("シフト", "shifuto", "しふと"),
+        s("を", "o"),
+        s("変える", "kaeru", "かえる"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "ことにします", en: "ことにします" } },
+        { id: "b", label: { id: "ことになりました", en: "ことになりました" } },
+        { id: "c", label: { id: "ようになりました", en: "ようになりました" } },
+        { id: "d", label: { id: "ようにします", en: "ようにします" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Karena keputusan dibuat sendiri oleh Raka secara tegas (bukan perintah manajer/aturan eksternal), pola yang tepat adalah ことにします. Pilihan (b) menyatakan ketetapan dari pihak luar, sedangkan (c) dan (d) merujuk perubahan kemampuan atau usaha kebiasaan bertahap (Unit 3).",
+        en: "Since Raka makes this decision himself, choose ことにします. Option (b) implies an external decision, while (c) and (d) express gradual ability changes or ongoing habit efforts (Unit 3).",
+      },
+      refIds: ["grammar-n4-koto-ni-suru-naru", "vocab-n4-kaeru-change"],
+    },
+    {
+      id: "n4-s1-u04-mc-q5",
+      type: "grammar",
+      prompt: {
+        id: "Kakak laki-laki Kenji mendapat penugasan mutasi kerja dari perusahaannya ke cabang Osaka bulan depan.",
+        en: "Kenji's older brother was assigned a company job transfer to the Osaka branch next month.",
+      },
+      segments: [
+        s("兄", "Ani", "あに"),
+        s("は", "wa"),
+        s("来月", "raigetsu", "らいげつ"),
+        s("、", ","),
+        s("大阪", "Oosaka", "おおさか"),
+        s("へ", "e"),
+        s("転勤する", "tenkin suru", "てんきんする"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "ことにしました", en: "ことにしました" } },
+        { id: "b", label: { id: "ようと思います", en: "ようと思います" } },
+        { id: "c", label: { id: "ようにしました", en: "ようにしました" } },
+        { id: "d", label: { id: "ことになりました", en: "ことになりました" } },
+      ],
+      answerOptionId: "d",
+      explanation: {
+        id: "Mutasi kerja (転勤) diputuskan oleh perusahaan (pihak eksternal), sehingga wajib memakai ことになりました. Pilihan (a) dan (c) terdengar seperti keputusan/usaha mandiri si kakak, dan (b) adalah bentuk niat pembicara orang pertama.",
+        en: "A company transfer (転勤) is decided by the employer, so ことになりました is required. Options (a)/(c) sound self-initiated, and (b) is used only for a speaker's own intent.",
+      },
+      refIds: ["grammar-n4-koto-ni-suru-naru", "vocab-n4-tenkin"],
+    },
+    {
+      id: "n4-s1-u04-mc-q6",
+      type: "grammar",
+      prompt: {
+        id: "Bedakan pola Unit 3 dan Unit 4! Haruka memutuskan pindah rumah ke dekat kampus (keputusan sekali jadi, bukan latihan kebiasaan).",
+        en: "Distinguish Unit 3 vs Unit 4! Haruka made a one-time decision to move closer to campus.",
+      },
+      segments: [
+        s("ハルカさんは", "Haruka-san wa"),
+        s("春", "haru", "はる"),
+        s("に", "ni"),
+        s("大学", "daigaku", "だいがく"),
+        s("の", "no"),
+        s("近く", "chikaku", "ちかく"),
+        s("へ", "e"),
+        s("引っ越す", "hikkosu", "ひっこす"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "ようにしました", en: "ようにしました" } },
+        { id: "b", label: { id: "ことにしました", en: "ことにしました" } },
+        { id: "c", label: { id: "ようになりました", en: "ようになりました" } },
+        { id: "d", label: { id: "ようにしています", en: "ようにしています" } },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Pindah rumah adalah keputusan tegas sekali jadi → ことにしました. Pilihan (a), (c), dan (d) memakai よう yang dipakai untuk kebiasaan rutin atau perubahan kemampuan bertahap, bukan keputusan memilih pindah.",
+        en: "Moving house is a clear one-time decision, so use ことにしました. Options (a), (c), and (d) use よう, reserved for ongoing habits or gradual shifts in ability.",
+      },
+      refIds: ["grammar-n4-koto-ni-suru-naru", "grammar-n4-you-ni-suru", "vocab-n4-hikkosu"],
+    },
+    {
+      id: "n4-s1-u04-mc-q7",
+      type: "vocab",
+      prompt: {
+        id: "Dosen mengabari bahwa batas akhir pengumpulan laporan berubah dari Jumat menjadi Kamis.",
+        en: "The professor announced that the report's final cut-off date moved from Friday to Thursday.",
+      },
+      segments: [
+        s("レポート", "Repooto"),
+        s("の", "no"),
+        s("（　）が", "() ga"),
+        s("金曜", "kinyou", "きんよう"),
+        s("から", "kara"),
+        s("木曜", "mokuyou", "もくよう"),
+        s("に", "ni"),
+        s("変わりました。", "kawarimashita.", "かわりました"),
+      ],
+      options: [
+        { id: "a", label: { id: "出張", en: "出張" } },
+        { id: "b", label: { id: "賛成", en: "賛成" } },
+        { id: "c", label: { id: "締め切り", en: "締め切り" } },
+        { id: "d", label: { id: "見学", en: "見学" } },
+      ],
+      answerOptionId: "c",
+      explanation: {
+        id: "Batas waktu pengumpulan tugas adalah 締め切り (tenggat/deadline). 出張 berarti perjalanan dinas, 賛成 berarti setuju, dan 見学 berarti kunjungan studi lapangan.",
+        en: "A report deadline is 締め切り. 出張 is a business trip, 賛成 is agreement, and 見学 is a study tour.",
+      },
+      refIds: ["vocab-n4-shimekiri", "vocab-n4-kawaru"],
+    },
+    {
+      id: "n4-s1-u04-mc-q8",
+      type: "kanji",
+      prompt: {
+        id: "Di email Siti tertulis 「国際交流会に参加します」. Cara baca yang tepat untuk kata 「参加」 adalah...",
+        en: "Siti's email reads 「国際交流会に参加します」. What is the correct reading of 「参加」?",
+      },
+      options: [
+        { id: "a", label: { id: "さんせい", en: "さんせい" } },
+        { id: "b", label: { id: "そうだん", en: "そうだん" } },
+        { id: "c", label: { id: "けってい", en: "けってい" } },
+        { id: "d", label: { id: "さんか", en: "さんか" } },
+      ],
+      answerOptionId: "d",
+      explanation: {
+        id: "Kanji 参 (サン) + 加 (カ) dibaca さんか ('ikut serta/berpartisipasi'). さんせい adalah 賛成 ('setuju'), そうだん adalah 相談 ('berkonsultasi'), dan けってい adalah 決定 ('keputusan').",
+        en: "参 (サン) + 加 (カ) reads さんか ('participate'). さんせい is 賛成 ('agree'), そうだん is 相談 ('consult'), and けってい is 決定 ('decision').",
+      },
+      refIds: ["kanji-n4-san-join", "vocab-n4-sanka-suru"],
+    },
+    {
+      id: "n4-s1-u04-mc-q9",
+      type: "grammar",
+      prompt: {
+        id: "Susun 4 potongan menjadi kalimat 「Atas keputusan manajer departemen, mulai bulan depan diputuskan saya dimutasi ke Osaka.」 lalu pilih potongan di slot ★.",
+        en: "Arrange the 4 chunks into 'By the department manager's decision, it was decided that I transfer to Osaka next month.' and pick slot ★.",
+      },
+      options: [
+        { id: "a", label: { id: "転勤", en: "転勤" } },
+        { id: "b", label: { id: "大阪へ", en: "大阪へ" } },
+        { id: "c", label: { id: "ことに", en: "ことに" } },
+        { id: "d", label: { id: "する", en: "する" } },
+      ],
+      answerOptionId: "d",
+      starOrder: {
+        prefix: "部長の決定で、来月から",
+        starSlotIndex: 2,
+        correctOrderOptionIds: ["b", "a", "d", "c"],
+        suffix: "なりました。",
+      },
+      explanation: {
+        id: "Urutan tepat: 部長の決定で、来月から大阪へ (b) 転勤 (a) ★する (d) ことに (c) なりました。Arah tujuan 大阪へ langsung diikuti kata benda kerja 転勤, lalu する membentuk bentuk kamus sebelum ことに なりました.",
+        en: "Correct order: 部長の決定で、来月から大阪へ(b) 転勤(a) ★する(d) ことに(c) なりました。大阪へ leads into 転勤する before the external-decision pattern ことに なりました.",
+      },
+      refIds: ["grammar-n4-koto-ni-suru-naru", "vocab-n4-tenkin", "vocab-n4-kettei"],
+    },
+    {
+      id: "n4-s1-u04-mc-q10",
+      type: "listening",
+      prompt: {
+        id: "Dengarkan audio percakapan Miki, Raka, dan Haruka. Apa yang dijadwalkan Raka pada hari Sabtu siang?",
+        en: "Listen to the conversation between Miki, Raka, and Haruka. What is Raka scheduled to do on Saturday afternoon?",
+      },
+      options: [
+        {
+          id: "a",
+          label: {
+            id: "Menyerahkan laporan seminar ke dosen",
+            en: "Submit his seminar report to the professor",
+          },
+        },
+        {
+          id: "b",
+          label: {
+            id: "Meninjau pabrik di depan stasiun",
+            en: "Tour a factory in front of the station",
+          },
+        },
+        {
+          id: "c",
+          label: {
+            id: "Menggantikan shift malam milik Kenji",
+            en: "Cover Kenji's evening shift",
+          },
+        },
+        {
+          id: "d",
+          label: {
+            id: "Menghadiri rapat pembukaan cabang baru",
+            en: "Attend the new-branch opening meeting",
+          },
+        },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Raka menjelaskan 「土曜の午後は駅前の工場を見学する予定なんです」 — jadwal Sabtu siangnya adalah meninjau pabrik di depan stasiun. Tenggat laporan jatuh hari Kamis, shift Kamis malam dipindah ke Jumat, dan rapat cabang baru diadakan bulan depan.",
+        en: "Raka states he is scheduled to tour the factory in front of the station on Saturday afternoon. The report deadline is Thursday, the shifted work is Friday, and the new-branch meeting is next month.",
+      },
+      audio: { url: "/audio/choukai-n4/choukai-n4-s1-u04-shift-deadline-plan.mp3" },
+      refIds: ["grammar-n4-yotei-da", "vocab-n4-kengaku-suru", "vocab-n4-yotei"],
+    },
+  ],
+};

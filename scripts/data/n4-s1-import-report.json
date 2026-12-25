@@ -1,0 +1,42 @@
+{
+  "importedAt": "2026-12-25",
+  "scope": "n4-s1",
+  "kanjiCount": 30,
+  "kanjidicMatched": 30,
+  "kanjiVgPresentCount": 30,
+  "missingKanjiVgChars": [],
+  "strokeMismatches": [],
+  "vocabCount": 96,
+  "coreVocabCount": 84,
+  "bonusVocabCount": 12,
+  "coreByUnit": {
+    "n4-s1-u01-potential-form": 21,
+    "n4-s1-u02-transitive-intransitive": 21,
+    "n4-s1-u03-prep-and-habits": 21,
+    "n4-s1-u04-plans-volitional": 21
+  },
+  "bonusByUnit": {
+    "n4-s1-u01-potential-form": 3,
+    "n4-s1-u02-transitive-intransitive": 3,
+    "n4-s1-u03-prep-and-habits": 3,
+    "n4-s1-u04-plans-volitional": 3
+  },
+  "jmdictMatched": 96,
+  "jmdictFallback": 0,
+  "jmdictMatchBreakdown": {
+    "exactWordReading": 73,
+    "lookupHint": 1,
+    "suruStem": 17,
+    "katakanaWord": 5,
+    "wordOnly": 0,
+    "readingOnly": 0,
+    "unmatched": 0
+  },
+  "unmatchedWords": [],
+  "n5Checks": {
+    "n5KanjiChecked": 100,
+    "n5VocabChecked": 702,
+    "kanjiCollisions": 0,
+    "vocabCollisions": 0
+  }
+}

@@ -1,0 +1,240 @@
+import type { DokkaiEntry, TokenSegment } from "@/lib/content/schema";
+
+const s = (
+  surface: string,
+  romaji?: string,
+  reading?: string,
+  preserveFurigana?: boolean,
+): TokenSegment => ({
+  surface,
+  ...(reading ? { reading } : {}),
+  ...(romaji ? { romaji } : {}),
+  ...(preserveFurigana ? { preserveFurigana: true } : {}),
+});
+
+/** Marks irregular/ateji readings so beyond-n5 preserves furigana. */
+const sf = (surface: string, romaji: string, reading: string): TokenSegment =>
+  s(surface, romaji, reading, true);
+
+/**
+ * Original JLPT N4 Stage 1 Unit 2 mini dokkai starring Raka, Miki, and Kenji.
+ * Scenario: Closing & opening checklist posted on the cafe bulletin board.
+ */
+export const DOKKAI_N4_S1_U02: readonly DokkaiEntry[] = [
+  {
+    id: "dokkai-n4-s1-u02-closing-checklist",
+    title: {
+      id: "Daftar Cek Tutup Kafe di Papan Pengumuman",
+      en: "Cafe Closing Checklist on the Bulletin Board",
+    },
+    segments: [
+      s("閉店", "Heiten", "へいてん"),
+      s("の", "no"),
+      s("チェックリスト\n", "chekkurisuto\n"),
+      sf("今日", "Kyou", "きょう"),
+      s("の", "no"),
+      s("シフト", "shifuto", "しふと"),
+      s("おつかれさま", "otsukaresama"),
+      s("です。", "desu."),
+      s("ラカさんと", "Raka-san to"),
+      s("ケンジさん", "Kenji-san"),
+      s("は", "wa"),
+      sf("二人", "futari", "ふたり"),
+      s("で", "de"),
+      s("帰る", "kaeru", "かえる"),
+      s("前に", "mae ni", "まえに"),
+      s("下", "shita", "した"),
+      s("を", "o"),
+      s("確認", "kakunin", "かくにん"),
+      s("して", "shite"),
+      s("ください。\n", "kudasai.\n"),
+      s("１．", "1. "),
+      s("入口", "Iriguchi", "いりぐち"),
+      s("の", "no"),
+      s("ドア", "doa"),
+      s("と", "to"),
+      s("窓", "mado", "まど"),
+      s("が", "ga"),
+      s("全部", "zenbu", "ぜんぶ"),
+      s("閉まって", "shimatte", "しまって"),
+      s("いますか。\n", "imasu ka.\n"),
+      s("２．", "2. "),
+      s("外", "Soto", "そと"),
+      s("の", "no"),
+      s("電灯", "dentou", "でんとう"),
+      s("は", "wa"),
+      s("もう", "mou"),
+      s("消して", "keshite", "けして"),
+      s("ありますが、", "arimasu ga,"),
+      s("厨房", "chuubou", "ちゅうぼう"),
+      s("の", "no"),
+      s("エアコン", "eakon"),
+      s("も", "mo"),
+      s("必ず", "kanarazu", "かならず"),
+      s("止めて", "tomete", "とめて"),
+      s("ください。\n", "kudasai.\n"),
+      s("３．", "3. "),
+      sf("昨日", "Kinou", "きのう"),
+      s("の", "no"),
+      s("雨", "ame", "あめ"),
+      s("で", "de"),
+      s("床", "yuka", "ゆか"),
+      s("が", "ga"),
+      s("汚れて", "yogorete", "よごれて"),
+      s("いました。", "imashita."),
+      s("片付け", "Katazuke", "かたづけ"),
+      s("を", "o"),
+      s("終えたら、", "oetara,"),
+      s("いす", "isu"),
+      s("を", "o"),
+      s("きれいに", "kirei ni"),
+      s("並べて", "narabete", "ならべて"),
+      s("ください。\n", "kudasai.\n"),
+      s("４．", "4. "),
+      s("奥", "Oku", "おく"),
+      s("の", "no"),
+      s("丸い", "marui", "まるい"),
+      s("テーブル", "teeburu"),
+      s("が", "ga"),
+      s("一つ", "hitotsu", "ひとつ"),
+      s("壊れて", "kowarete", "こわれて"),
+      s("います。", "imasu."),
+      s("危ない", "abunai", "あぶない"),
+      s("ので、", "node,"),
+      s("掲示板", "keijiban", "けいじばん"),
+      s("の", "no"),
+      s("横", "yoko", "よこ"),
+      s("に", "ni"),
+      s("メモ", "memo"),
+      s("を", "o"),
+      s("貼って", "hatte", "はって"),
+      s("おきます。\n", "okimasu.\n"),
+      sf("明日", "Ashita", "あした"),
+      s("は", "wa"),
+      sf("大人", "otona", "おとな"),
+      s("の", "no"),
+      s("お客さん", "okyakusan", "おきゃくさん"),
+      s("が", "ga"),
+      s("朝", "asa", "あさ"),
+      s("から", "kara"),
+      s("並ぶ", "narabu", "ならぶ"),
+      s("ので、", "node,"),
+      s("レジ", "reji", "れじ"),
+      s("は", "wa"),
+      sf("一人", "hitori", "ひとり"),
+      s("に", "ni"),
+      s("ならない", "naranai"),
+      s("ように", "you ni"),
+      s("手伝って", "tetsudatte", "てつだって"),
+      s("ください。", "kudasai."),
+      s(" — ミキ", " — Miki"),
+    ],
+    translation: {
+      id: "Daftar Cek Tutup Kafe. Terima kasih atas kerja shift hari ini. Raka dan Kenji, sebelum kalian berdua pulang, tolong periksa hal di bawah ini. 1. Apakah pintu masuk dan seluruh jendela sudah tertutup? 2. Lampu listrik di luar memang sudah sengaja dimatikan, tetapi AC di dapur juga wajib dimatikan ya. 3. Karena hujan kemarin, lantai menjadi kotor. Setelah menyelesaikan beres-beres, tolong tata kursi dengan rapi berjajar. 4. Satu meja bundar di bagian belakang rusak. Karena berbahaya, saya akan menempelkan memo di samping papan pengumuman. Besok pelanggan dewasa akan mengantre sejak pagi, jadi tolong saling membantu agar kasir tidak dijaga sendirian. — Miki",
+      en: "Cafe Closing Checklist. Good work on today's shift. Raka and Kenji, before the two of you leave, please check the points below. 1. Are the entrance door and all windows closed? 2. The outside electric light has already been turned off, but please be sure to turn off the kitchen air conditioner too. 3. Yesterday's rain made the floor dirty. Once you finish tidying up, please line up the chairs neatly. 4. One round table in the back is broken. Since it is unsafe, I am posting a memo beside the bulletin board. Tomorrow adult guests will line up from the morning, so please help each other so no one works the register alone. — Miki",
+    },
+    questions: [
+      {
+        id: "dokkai-n4-s1-u02-closing-checklist-q1",
+        type: "reading",
+        prompt: {
+          id: "Berdasarkan daftar cek Miki, hal apa yang SUDAH dilakukan sebelum memo ini ditulis?",
+          en: "According to Miki's checklist, what had ALREADY been done before she wrote this note?",
+        },
+        options: [
+          {
+            id: "a",
+            label: {
+              id: "AC di dapur sudah dimatikan oleh Kenji",
+              en: "The kitchen air conditioner was turned off by Kenji",
+            },
+          },
+          {
+            id: "b",
+            label: {
+              id: "Lampu listrik di luar sudah sengaja dimatikan",
+              en: "The outside electric light had already been turned off",
+            },
+          },
+          {
+            id: "c",
+            label: {
+              id: "Meja bundar di belakang sudah selesai diperbaiki",
+              en: "The round table in the back had been repaired",
+            },
+          },
+          {
+            id: "d",
+            label: {
+              id: "Kursi-kursi kafe sudah selesai ditata untuk besok",
+              en: "The cafe chairs had already been arranged for tomorrow",
+            },
+          },
+        ],
+        answerOptionId: "b",
+        explanation: {
+          id: "Poin 2 menulis 「外の電灯はもう消してありますが」 yang berarti lampu luar sudah sengaja dimatikan (〜てあります). AC dapur justru masih diminta dimatikan, meja bundar masih rusak (壊れています), dan kursi baru diminta ditata setelah beres-beres.",
+          en: "Item 2 says the outside light has already been turned off (消してあります). The kitchen AC still needs turning off, the back table is still broken, and the chairs should be lined up after cleanup.",
+        },
+        refIds: [
+          "grammar-n4-te-aru",
+          "vocab-n4-dentou",
+          "vocab-n4-eakon",
+          "vocab-n4-tomeru",
+        ],
+      },
+      {
+        id: "dokkai-n4-s1-u02-closing-checklist-q2",
+        type: "reading",
+        prompt: {
+          id: "Mengapa Miki menempelkan memo di samping papan pengumuman?",
+          en: "Why is Miki posting a memo beside the bulletin board?",
+        },
+        options: [
+          {
+            id: "a",
+            label: {
+              id: "Karena satu meja bundar di bagian belakang rusak dan berbahaya",
+              en: "Because one round table in the back is broken and unsafe",
+            },
+          },
+          {
+            id: "b",
+            label: {
+              id: "Karena kafe akan libur sepanjang minggu depan",
+              en: "Because the cafe will be closed all next week",
+            },
+          },
+          {
+            id: "c",
+            label: {
+              id: "Karena semua jendela tidak bisa ditutup saat hujan",
+              en: "Because all the windows cannot be closed in the rain",
+            },
+          },
+          {
+            id: "d",
+            label: {
+              id: "Karena mesin kasir rusak dan tidak bisa digunakan besok",
+              en: "Because the cash register broke and cannot be used tomorrow",
+            },
+          },
+        ],
+        answerOptionId: "a",
+        explanation: {
+          id: "Poin 4 menjelaskan 「奥の丸いテーブルが一つ壊れています。危ないので、掲示板の横にメモを貼っておきます。」 — alasan memo ditempel adalah karena meja belakang rusak dan berbahaya. Kafe tetap buka besok pagi (tidak libur), jendela hanya perlu dicek apakah tertutup, dan kasir hanya diminta tidak dijaga sendirian.",
+          en: "Item 4 explicitly states the memo warns staff about a broken, unsafe round table in the back. The cafe opens tomorrow, windows only need checking, and the register is working normally.",
+        },
+        refIds: [
+          "grammar-n4-te-aru-vs-te-iru",
+          "vocab-n4-kowareru",
+          "vocab-n4-keijiban",
+        ],
+      },
+    ],
+    jlptLevel: "N4",
+    tier: "free",
+    sourceType: "original",
+    translationStatus: { id: "reviewed", en: "reviewed" },
+  },
+];

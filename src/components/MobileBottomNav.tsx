@@ -15,6 +15,7 @@ import {
   type BadgeLoadStatus,
   type NavBadgeCounts,
 } from "@/lib/navigation";
+import { useAppPreferences } from "./AppPreferencesProvider";
 import { getMobileSlotIcon, getNavIcon } from "./NavIcons";
 import { PreferencesPanel } from "./PreferencesPanel";
 
@@ -40,6 +41,7 @@ export function MobileBottomNav({
   onRequestSignOut,
 }: MobileBottomNavProps) {
   const messages = getMessages(locale);
+  const { activeTrack } = useAppPreferences();
   const drawerId = useId();
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -104,8 +106,8 @@ export function MobileBottomNav({
     return null;
   }
 
-  const slots = getMobileBottomNavSlots(locale, messages);
-  const sections = getMoreDrawerSections(locale, messages);
+  const slots = getMobileBottomNavSlots(locale, messages, activeTrack);
+  const sections = getMoreDrawerSections(locale, messages, activeTrack);
   const moreRouteActive = isMoreDrawerRouteActive(pathname, locale);
 
   return (

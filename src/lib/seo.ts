@@ -1,12 +1,14 @@
 import type { Metadata, MetadataRoute } from "next";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { getDokkaiSlug } from "@/data/dokkai-n5";
 import { getExamSlug } from "@/data/exams";
-import { getGrammarSlug } from "@/data/grammar-n5";
 import { getKanaSlug } from "@/data/kana";
-import { getKanjiSlug } from "@/data/kanji-n5";
-import { getVocabSlug } from "@/data/vocab-n5";
+import {
+  getDokkaiSlug,
+  getGrammarSlug,
+  getKanjiSlug,
+  getVocabSlug,
+} from "@/lib/content/routes";
 import type { Locale } from "@/lib/i18n";
 
 const DEFAULT_SITE_URL = "https://hibi.app";
@@ -16,6 +18,7 @@ const CORE_ROUTES: readonly string[] = [
   "/learn",
   "/kana",
   "/n5",
+  "/n4",
   "/kanji",
   "/vocab",
   "/bunpou",

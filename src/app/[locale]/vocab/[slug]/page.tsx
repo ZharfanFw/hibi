@@ -10,14 +10,15 @@ import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { VocabHeaderTerm } from "@/components/VocabHeaderTerm";
 import { APP_CONFIG } from "@/config/app";
-import { VOCAB_N5, getVocabBySlug, getVocabSlug } from "@/data/vocab-n5";
+import { CONTENT_BUNDLE } from "@/data/bundle";
 import { conjugateVocab } from "@/lib/conjugation";
+import { findVocabBySlug, getVocabSlug } from "@/lib/content/routes";
 import { isLocale, resolveBilingual } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
 export function generateStaticParams() {
   return APP_CONFIG.locales.flatMap((locale) =>
-    VOCAB_N5.map((entry) => ({
+    CONTENT_BUNDLE.vocab.map((entry) => ({
       locale,
       slug: getVocabSlug(entry),
     })),
@@ -31,7 +32,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const entry = getVocabBySlug(slug);
+  const entry = findVocabBySlug(CONTENT_BUNDLE, slug);
   if (!entry) return {};
   const meaning = resolveBilingual(entry.meaning, locale).text;
 
@@ -56,7 +57,7 @@ export default async function VocabDetailPage({
   if (!isLocale(locale)) {
     notFound();
   }
-  const entry = getVocabBySlug(slug);
+  const entry = findVocabBySlug(CONTENT_BUNDLE, slug);
   if (!entry) {
     notFound();
   }
@@ -64,11 +65,11 @@ export default async function VocabDetailPage({
   const messages = getMessages(locale);
   const conjugationTable = conjugateVocab(entry);
 
-  const currentIndex = VOCAB_N5.findIndex((item) => item.id === entry.id);
-  const prevEntry = currentIndex > 0 ? VOCAB_N5[currentIndex - 1] : undefined;
+  const currentIndex = CONTENT_BUNDLE.vocab.findIndex((item) => item.id === entry.id);
+  const prevEntry = currentIndex > 0 ? CONTENT_BUNDLE.vocab[currentIndex - 1] : undefined;
   const nextEntry =
-    currentIndex >= 0 && currentIndex < VOCAB_N5.length - 1
-      ? VOCAB_N5[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < CONTENT_BUNDLE.vocab.length - 1
+      ? CONTENT_BUNDLE.vocab[currentIndex + 1]
       : undefined;
 
   return (

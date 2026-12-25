@@ -1,7 +1,8 @@
 import type { ExamStage } from "./exam-engine";
+import { getTrackRoute } from "./content/routes";
 import type { Locale } from "./i18n";
 import type { UiMessages } from "./messages";
-import type { WrongAnswerEntry } from "./storage";
+import type { ActiveTrack, WrongAnswerEntry } from "./storage";
 
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = "hibi.ui.sidebarCollapsed.v1";
 
@@ -82,6 +83,12 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
+export interface BreadcrumbContext {
+  activeTrack?: ActiveTrack;
+  unitTrack?: ActiveTrack;
+  unitStageOrder?: number;
+}
+
 export interface FocusModeExitLink {
   href: string;
   label: string;
@@ -106,8 +113,12 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
 function buildItemMap(
   locale: Locale,
   messages: UiMessages,
+  activeTrack: ActiveTrack = "jlpt-n5",
 ): Record<NavItemId, NavItemConfig> {
   const n = messages.nav;
+  const curriculumHref = getTrackRoute(activeTrack, locale);
+  const curriculumLabel =
+    activeTrack === "jlpt-n4" ? n.curriculumN4 : n.curriculum;
   return {
     home: {
       id: "home",
@@ -118,10 +129,10 @@ function buildItemMap(
     },
     curriculum: {
       id: "curriculum",
-      href: `/${locale}/n5`,
-      label: n.curriculum,
+      href: curriculumHref,
+      label: curriculumLabel,
       shortLabel: n.curriculumShort,
-      tooltip: n.curriculum,
+      tooltip: curriculumLabel,
     },
     kana: {
       id: "kana",
@@ -191,8 +202,9 @@ function buildItemMap(
 export function getSidebarNavGroups(
   locale: Locale,
   messages: UiMessages,
+  activeTrack?: ActiveTrack,
 ): readonly NavGroupConfig[] {
-  const items = buildItemMap(locale, messages);
+  const items = buildItemMap(locale, messages, activeTrack);
   return [
     {
       id: "study",
@@ -252,8 +264,9 @@ export function getUtilityNavItems(
 export function getMobileBottomNavSlots(
   locale: Locale,
   messages: UiMessages,
+  activeTrack?: ActiveTrack,
 ): readonly MobileBottomSlotConfig[] {
-  const items = buildItemMap(locale, messages);
+  const items = buildItemMap(locale, messages, activeTrack);
   return [
     {
       id: "home",
@@ -285,8 +298,9 @@ export function getMobileBottomNavSlots(
 export function getMoreDrawerSections(
   locale: Locale,
   messages: UiMessages,
+  activeTrack?: ActiveTrack,
 ): readonly MoreDrawerSectionConfig[] {
-  const items = buildItemMap(locale, messages);
+  const items = buildItemMap(locale, messages, activeTrack);
   return [
     {
       id: "study",
@@ -329,6 +343,7 @@ export function isNavItemActive(
     case "curriculum":
       return (
         matchesPrefix(path, `/${locale}/n5`) ||
+        matchesPrefix(path, `/${locale}/n4`) ||
         path.startsWith(`/${locale}/learn/`)
       );
     case "kana":
@@ -414,6 +429,7 @@ export function getWorkspaceBreadcrumbs(
   locale: Locale,
   messages: UiMessages,
   detailLabelOverride?: string | null,
+  context?: BreadcrumbContext,
 ): readonly BreadcrumbItem[] {
   const path = normalizePathname(pathname);
   const prefix = `/${locale}/`;
@@ -430,8 +446,13 @@ export function getWorkspaceBreadcrumbs(
   switch (section) {
     case "learn":
       if (detailLabel && detail) {
+        const track: ActiveTrack =
+          context?.unitTrack ?? context?.activeTrack ?? "jlpt-n5";
         return [
-          { label: n.curriculum, href: `/${locale}/n5` },
+          {
+            label: track === "jlpt-n4" ? n.curriculumN4 : n.curriculum,
+            href: getTrackRoute(track, locale, context?.unitStageOrder),
+          },
           { label: detailLabel, href: `/${locale}/learn/${detail}` },
         ];
       }
@@ -440,6 +461,11 @@ export function getWorkspaceBreadcrumbs(
       return [
         { label: n.home, href: `/${locale}/learn` },
         { label: n.curriculum, href: `/${locale}/n5` },
+      ];
+    case "n4":
+      return [
+        { label: n.home, href: `/${locale}/learn` },
+        { label: n.curriculumN4, href: `/${locale}/n4` },
       ];
     case "review":
       return [

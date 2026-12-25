@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { N5CurriculumAccordion } from "@/components/N5CurriculumAccordion";
+import { CurriculumAccordion } from "@/components/CurriculumAccordion";
+import { TrackSwitcher } from "@/components/TrackSwitcher";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { N5_STAGES } from "@/data/stages-n5";
 import { isLocale } from "@/lib/i18n";
+import {
+  filterStagesByTrack,
+  filterUnitsByTrack,
+} from "@/lib/learn-dashboard";
 import { getMessages } from "@/lib/messages";
 
 export async function generateMetadata({
@@ -39,15 +43,22 @@ export default async function N5HubPage({
   }
   const messages = getMessages(locale);
 
-  const stages = [...N5_STAGES].sort((a, b) => a.order - b.order);
-  const units = [...CONTENT_BUNDLE.units].sort((a, b) => a.order - b.order);
+  const stages = filterStagesByTrack(CONTENT_BUNDLE.stages ?? [], "jlpt-n5");
+  const units = filterUnitsByTrack(CONTENT_BUNDLE.units, "jlpt-n5");
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-xs font-medium text-accent">
-          {messages.n5.eyebrow}
-        </p>
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs font-medium text-accent">
+            {messages.n5.eyebrow}
+          </p>
+          <TrackSwitcher
+            locale={locale}
+            currentTrack="jlpt-n5"
+            mode="link"
+          />
+        </div>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {messages.n5.title}
@@ -65,8 +76,9 @@ export default async function N5HubPage({
         </p>
       </header>
 
-      <N5CurriculumAccordion
+      <CurriculumAccordion
         locale={locale}
+        track="jlpt-n5"
         stages={stages}
         units={units}
       />

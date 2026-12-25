@@ -9,16 +9,19 @@ import { LearningStatusControls } from "@/components/LearningStatusControls";
 import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { StrokeOrderViewer } from "@/components/StrokeOrderViewer";
 import { APP_CONFIG } from "@/config/app";
-import { KANJI_N5, getKanjiBySlug, getKanjiSlug } from "@/data/kanji-n5";
-import { STROKE_ORDER_REF_MAP } from "@/data/stroke-order-refs";
-import { resolveContentHref } from "@/lib/content/routes";
+import { CONTENT_BUNDLE } from "@/data/bundle";
+import {
+  findKanjiBySlug,
+  getKanjiSlug,
+  resolveContentHref,
+} from "@/lib/content/routes";
 import type { StrokeOrderRef } from "@/lib/content/schema";
 import { isLocale, resolveBilingual } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
 export function generateStaticParams() {
   return APP_CONFIG.locales.flatMap((locale) =>
-    KANJI_N5.map((entry) => ({
+    CONTENT_BUNDLE.kanji.map((entry) => ({
       locale,
       slug: getKanjiSlug(entry),
     })),
@@ -32,13 +35,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const entry = getKanjiBySlug(slug);
+  const entry = findKanjiBySlug(CONTENT_BUNDLE, slug);
   if (!entry) return {};
   const meaning = resolveBilingual(entry.meaning, locale).text;
 
   return {
-    title: `${entry.char} (${meaning}) — Kanji N5 · ${APP_CONFIG.name}`,
-    description: `Kanji N5 ${entry.char} — ${meaning}`,
+    title: `${entry.char} (${meaning}) — Kanji ${entry.jlptLevel} · ${APP_CONFIG.name}`,
+    description: `Kanji ${entry.jlptLevel} ${entry.char} — ${meaning}`,
     alternates: {
       languages: {
         id: `/id/kanji/${slug}`,
@@ -57,21 +60,24 @@ export default async function KanjiDetailPage({
   if (!isLocale(locale)) {
     notFound();
   }
-  const entry = getKanjiBySlug(slug);
+  const entry = findKanjiBySlug(CONTENT_BUNDLE, slug);
   if (!entry) {
     notFound();
   }
 
   const messages = getMessages(locale);
+  const strokeOrderRefMap = new Map(
+    CONTENT_BUNDLE.strokeOrderRefs.map((ref) => [ref.id, ref]),
+  );
   const strokeOrderRefs: StrokeOrderRef[] = entry.strokeOrderRefIds
-    .map((id) => STROKE_ORDER_REF_MAP.get(id))
+    .map((id) => strokeOrderRefMap.get(id))
     .filter((ref): ref is StrokeOrderRef => ref !== undefined);
 
-  const currentIndex = KANJI_N5.findIndex((item) => item.id === entry.id);
-  const prevEntry = currentIndex > 0 ? KANJI_N5[currentIndex - 1] : undefined;
+  const currentIndex = CONTENT_BUNDLE.kanji.findIndex((item) => item.id === entry.id);
+  const prevEntry = currentIndex > 0 ? CONTENT_BUNDLE.kanji[currentIndex - 1] : undefined;
   const nextEntry =
-    currentIndex >= 0 && currentIndex < KANJI_N5.length - 1
-      ? KANJI_N5[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < CONTENT_BUNDLE.kanji.length - 1
+      ? CONTENT_BUNDLE.kanji[currentIndex + 1]
       : undefined;
 
   return (

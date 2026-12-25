@@ -1,0 +1,39 @@
+{
+  "choukai": {
+    "choukai-n4-s1-u01-baito-interview": {
+      "unit": "n4-s1-u01-potential-form",
+      "turns": [
+        { "speaker": "miki", "text": "ラカさん、今日から よろしくお願いします。まず、できる ことを 確認しますね。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "はい。英語と インドネシア語が 話せますし、重たい 箱も 一人で 運べます。", "pauseMs": 320 },
+        { "speaker": "miki", "text": "助かります。レジは どうですか。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "すみません、カフェの 経験が ないので、まだ 一人では できません。", "pauseMs": 320 },
+        { "speaker": "kenji", "text": "大丈夫ですよ。金曜の 夜は ぼくが 横で 教えますから、土曜の 昼から 案内を お願いできますか。", "pauseMs": 340 },
+        { "speaker": "raka", "text": "はい、がんばります！", "pauseMs": 300 }
+      ]
+    }
+  },
+  "dialogues": {
+    "n4-s1-u01-polite": {
+      "unit": "n4-s1-u01-potential-form",
+      "turns": [
+        { "speaker": "miki", "text": "ラカさん、窓の 席から 駅の 入口が よく 見えますよ。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "本当ですね。あ、奥に いても ドアの 音が 聞こえますか。", "pauseMs": 300 },
+        { "speaker": "miki", "text": "はい、しっかり 聞こえます。お客さんが 来たら、席まで 案内してください。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "わかりました。メニューの 説明は 英語でも できます。", "pauseMs": 300 },
+        { "speaker": "miki", "text": "それは いいですね。あと、予約の 電話が あったら ケンジさんに 聞いてください。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "はい、よろしくお願いします。", "pauseMs": 280 }
+      ]
+    },
+    "n4-s1-u01-casual": {
+      "unit": "n4-s1-u01-potential-form",
+      "turns": [
+        { "speaker": "haruka", "text": "ラカ、新しい バイト どう？ もう レジ 打てる？", "pauseMs": 280 },
+        { "speaker": "raka", "text": "ううん、まだ 一人じゃ できないよ。ケンジさんに 手伝って もらってる。", "pauseMs": 300 },
+        { "speaker": "haruka", "text": "そっか。でも ラカは 英語が 話せるし、案内も できるから すごいよ。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "ありがとう。あした 昼の シフトに 入るから、よかったら コーヒー 飲みに 来て。", "pauseMs": 300 },
+        { "speaker": "haruka", "text": "いいね！ 明日 授業が 終わったら 行けるかも。", "pauseMs": 280 },
+        { "speaker": "raka", "text": "やった、待ってるね。", "pauseMs": 280 }
+      ]
+    }
+  }
+}

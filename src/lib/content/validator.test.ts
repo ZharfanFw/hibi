@@ -620,7 +620,7 @@ describe("validateContentBundle", () => {
     expect(result.valid).toBe(false);
     expect(
       result.errors.some(
-        (e) => e.code === "duplicate_id" && e.path === "units[1].slug",
+        (e) => e.code === "duplicate_slug" && e.path === "units[1].slug",
       ),
     ).toBe(true);
   });
@@ -926,5 +926,307 @@ describe("validateContentBundle", () => {
     expect(result.errors.some((e) => e.code === "template_example_detected")).toBe(true);
     expect(result.errors.some((e) => e.code === "unmapped_n5_item")).toBe(true);
     expect(result.warnings.some((w) => w.code === "duplicate_vocab_unit_assignment")).toBe(true);
+  });
+
+  it("rejects unmapped N4 items across kanji, vocab, grammar, dokkai, and choukai", () => {
+    const bundle = makeValidBundle();
+    bundle.kanji[0].jlptLevel = "N4";
+    bundle.vocab[0].jlptLevel = "N4";
+    bundle.grammar[0].jlptLevel = "N4";
+    bundle.dokkai[0].jlptLevel = "N4";
+    bundle.choukai = [
+      {
+        id: "choukai-n4-unmapped",
+        title: { id: "Latihan Dengar N4", en: "N4 Listening Practice" },
+        context: { id: "Konteks uji.", en: "Test context." },
+        jlptLevel: "N4",
+        segments: [{ surface: "食べられます。" }],
+        audio: { url: "/audio/choukai-n4/test.mp3" },
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+      availableAudioPaths: new Set(["/audio/choukai-n4/test.mp3"]),
+    });
+
+    expect(result.valid).toBe(false);
+    const unmappedN4 = result.errors.filter((e) => e.code === "unmapped_n4_item");
+    expect(unmappedN4.map((e) => e.path).sort()).toEqual([
+      "choukai",
+      "dokkai",
+      "grammar",
+      "kanji",
+      "vocab",
+    ]);
+  });
+
+  it("rejects cross-level flat slug collisions within the same Reference Bank domain while allowing same slug across domains", () => {
+    const bundle = makeValidBundle();
+    bundle.kanji.push(
+      {
+        ...bundle.kanji[0],
+        id: "kanji-n5-mizu",
+        jlptLevel: "N5",
+      },
+      {
+        ...bundle.kanji[0],
+        id: "kanji-n4-mizu",
+        jlptLevel: "N4",
+      },
+    );
+    bundle.vocab.push(
+      {
+        ...bundle.vocab[0],
+        id: "vocab-n5-mizu",
+        jlptLevel: "N5",
+      },
+      {
+        ...bundle.vocab[0],
+        id: "vocab-n4-taberu",
+        jlptLevel: "N4",
+      },
+    );
+    bundle.grammar.push(
+      {
+        ...bundle.grammar[0],
+        id: "grammar-n5-you",
+        jlptLevel: "N5",
+      },
+      {
+        ...bundle.grammar[0],
+        id: "grammar-n4-you",
+        jlptLevel: "N4",
+      },
+    );
+    bundle.dokkai.push(
+      {
+        ...bundle.dokkai[0],
+        id: "dokkai-n5-station",
+        jlptLevel: "N5",
+        questions: [{ ...bundle.dokkai[0].questions[0], id: "q-dokkai-n5-station" }],
+      },
+      {
+        ...bundle.dokkai[0],
+        id: "dokkai-n4-station",
+        jlptLevel: "N4",
+        questions: [{ ...bundle.dokkai[0].questions[0], id: "q-dokkai-n4-station" }],
+      },
+    );
+    bundle.units = [
+      {
+        id: "n5-s1-u01-fixture",
+        slug: "fixture",
+        order: 1,
+        level: "N5",
+        title: { id: "Unit N5", en: "N5 Unit" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 15,
+        kanjiIds: [bundle.kanji[0].id, "kanji-n5-mizu", "kanji-n4-mizu"],
+        vocabIds: [bundle.vocab[0].id, "vocab-n5-mizu", "vocab-n4-taberu"],
+        grammarIds: [bundle.grammar[0].id, "grammar-n5-you", "grammar-n4-you"],
+        dokkaiIds: [bundle.dokkai[0].id, "dokkai-n5-station", "dokkai-n4-station"],
+        miniCheck: [
+          {
+            id: "q-fixture-slug-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "A.", en: "A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    const slugErrors = result.errors.filter((e) => e.code === "duplicate_slug");
+    expect(slugErrors.map((e) => e.itemId).sort()).toEqual([
+      "dokkai-n4-station",
+      "grammar-n4-you",
+      "kanji-n4-mizu",
+    ]);
+  });
+
+  it("validates N4 choukai and dialogue local audio paths on disk", () => {
+    const bundle = makeValidBundle();
+    bundle.choukai = [
+      {
+        id: "choukai-n4-ok",
+        title: { id: "Dengar N4 Valid", en: "Valid N4 Listening" },
+        context: { id: "Konteks.", en: "Context." },
+        jlptLevel: "N4",
+        segments: [{ surface: "行けます。" }],
+        audio: { url: "/audio/choukai-n4/ok.mp3" },
+        sourceType: "original",
+      },
+      {
+        id: "choukai-n4-missing",
+        title: { id: "Dengar N4 Hilang", en: "Missing N4 Listening" },
+        context: { id: "Konteks.", en: "Context." },
+        jlptLevel: "N4",
+        segments: [{ surface: "行けません。" }],
+        audio: { url: "/audio/choukai-n4/missing.mp3" },
+        sourceType: "original",
+      },
+    ];
+    bundle.units = [
+      {
+        id: "n4-s1-u01-test",
+        slug: "n4-audio-test",
+        order: 1,
+        level: "N4",
+        title: { id: "Unit N4", en: "N4 Unit" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 15,
+        kanjiIds: bundle.kanji.map((item) => item.id),
+        vocabIds: bundle.vocab.map((item) => item.id),
+        grammarIds: bundle.grammar.map((item) => item.id),
+        dokkaiIds: bundle.dokkai.map((item) => item.id),
+        choukaiIds: ["choukai-n4-ok", "choukai-n4-missing"],
+        dialogues: [
+          {
+            id: "dialogue-n4-ok",
+            register: "polite",
+            title: { id: "Dialog Valid", en: "Valid Dialogue" },
+            context: { id: "Konteks.", en: "Context." },
+            turns: [
+              { speaker: "Raka", segments: [{ surface: "こんにちは。" }], translation: { id: "Halo.", en: "Hello." } },
+              { speaker: "Haruka", segments: [{ surface: "こんにちは。" }], translation: { id: "Halo.", en: "Hello." } },
+            ],
+            audio: { url: "/audio/dialogues-n4/ok.mp3" },
+          },
+          {
+            id: "dialogue-n4-missing",
+            register: "casual",
+            title: { id: "Dialog Hilang", en: "Missing Dialogue" },
+            context: { id: "Konteks.", en: "Context." },
+            turns: [
+              { speaker: "Raka", segments: [{ surface: "やあ。" }], translation: { id: "Hai.", en: "Hey." } },
+              { speaker: "Kenji", segments: [{ surface: "おう。" }], translation: { id: "Yo.", en: "Yo." } },
+            ],
+            audio: { url: "/audio/dialogues-n4/missing.mp3" },
+          },
+        ],
+        miniCheck: [
+          {
+            id: "q-n4-audio-1",
+            type: "vocab",
+            prompt: { id: "Pilih.", en: "Choose." },
+            options: [
+              { id: "a", label: { id: "A", en: "A" } },
+              { id: "b", label: { id: "B", en: "B" } },
+            ],
+            answerOptionId: "a",
+            explanation: { id: "A.", en: "A." },
+          },
+        ],
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+      availableAudioPaths: new Set([
+        "/audio/choukai-n4/ok.mp3",
+        "/audio/dialogues-n4/ok.mp3",
+      ]),
+    });
+
+    const missingAudio = result.errors.filter((e) => e.code === "missing_audio_file");
+    expect(missingAudio.map((e) => e.itemId).sort()).toEqual([
+      "choukai-n4-missing",
+      "dialogue-n4-missing",
+    ]);
+  });
+
+  it("rejects N4 draft translations, templated examples, and duplicate core vocab assignments as blocking errors", () => {
+    const bundle = makeValidBundle();
+    bundle.vocab.push({
+      ...bundle.vocab[0],
+      id: "vocab-n4-test-item",
+      word: "直す",
+      reading: "なおす",
+      romaji: "naosu",
+      jlptLevel: "N4",
+      translationStatus: { id: "draft", en: "reviewed" },
+      examples: [
+        {
+          segments: [{ surface: "直します。", reading: "なおします。", romaji: "naoshimasu." }],
+          translation: { id: "Ini adalah contoh template.", en: "Template example." },
+        },
+      ],
+      provenance: {
+        source: "jmdict",
+        sourceId: "jmdict:1430950",
+        license: "CC BY-SA 4.0",
+        importedAt: "2026-12-25",
+      },
+    });
+    const baseMc = [
+      {
+        id: "q-n4-gate-1",
+        type: "vocab" as const,
+        prompt: { id: "Pilih.", en: "Choose." },
+        options: [
+          { id: "a", label: { id: "A", en: "A" } },
+          { id: "b", label: { id: "B", en: "B" } },
+        ],
+        answerOptionId: "a",
+        explanation: { id: "A.", en: "A." },
+      },
+    ];
+    bundle.units = [
+      {
+        id: "n4-s1-u01-fixture",
+        slug: "n4-s1-u01-fixture",
+        order: 1,
+        level: "N4",
+        title: { id: "Unit 1", en: "Unit 1" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 20,
+        kanjiIds: [],
+        vocabIds: ["vocab-n4-test-item"],
+        coreVocabIds: ["vocab-n4-test-item"],
+        grammarIds: [],
+        dokkaiIds: [],
+        miniCheck: baseMc,
+        sourceType: "original",
+      },
+      {
+        id: "n4-s1-u02-fixture",
+        slug: "n4-s1-u02-fixture",
+        order: 2,
+        level: "N4",
+        title: { id: "Unit 2", en: "Unit 2" },
+        summary: { id: "Ringkasan.", en: "Summary." },
+        estimatedMinutes: 20,
+        kanjiIds: [],
+        vocabIds: ["vocab-n4-test-item"],
+        coreVocabIds: ["vocab-n4-test-item"],
+        grammarIds: [],
+        dokkaiIds: [],
+        miniCheck: [{ ...baseMc[0], id: "q-n4-gate-2" }],
+        sourceType: "original",
+      },
+    ];
+
+    const result = validateContentBundle(bundle, {
+      availableSvgPaths: VALID_SVGS,
+    });
+
+    expect(result.valid).toBe(false);
+    expect(result.errors.some((e) => e.code === "draft_translation" && e.itemId === "vocab-n4-test-item")).toBe(true);
+    expect(result.errors.some((e) => e.code === "template_example_detected" && e.itemId === "vocab-n4-test-item")).toBe(true);
+    expect(result.errors.some((e) => e.code === "duplicate_vocab_unit_assignment" && e.itemId === "vocab-n4-test-item")).toBe(true);
   });
 });

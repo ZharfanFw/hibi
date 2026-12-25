@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { VocabBrowser, type VocabSummaryItem, type VocabUnitOption } from "@/components/VocabBrowser";
 import { APP_CONFIG } from "@/config/app";
-import { N5_UNITS } from "@/data/units-n5";
-import { VOCAB_N5, getVocabSlug } from "@/data/vocab-n5";
+import { CONTENT_BUNDLE } from "@/data/bundle";
 import { isConjugatablePartOfSpeech } from "@/lib/conjugation";
+import { getVocabSlug } from "@/lib/content/routes";
 import { isLocale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
@@ -41,10 +41,14 @@ export default async function VocabIndexPage({
   }
   const messages = getMessages(locale);
 
-  const sortedUnits = [...N5_UNITS].sort((a, b) => a.order - b.order);
+  const sortedUnits = [...CONTENT_BUNDLE.units].sort((a, b) => {
+    if (a.level !== b.level) return a.level === "N5" ? -1 : 1;
+    return a.order - b.order;
+  });
   const unitOptions: VocabUnitOption[] = sortedUnits.map((unit) => ({
     id: unit.id,
     order: unit.order,
+    level: unit.level,
     title: unit.title,
   }));
 
@@ -57,7 +61,7 @@ export default async function VocabIndexPage({
     }
   }
 
-  const summaryItems: VocabSummaryItem[] = VOCAB_N5.map((entry) => ({
+  const summaryItems: VocabSummaryItem[] = CONTENT_BUNDLE.vocab.map((entry) => ({
     id: entry.id,
     slug: getVocabSlug(entry),
     word: entry.word,
@@ -65,6 +69,7 @@ export default async function VocabIndexPage({
     romaji: entry.romaji,
     meaning: entry.meaning,
     partOfSpeech: entry.partOfSpeech,
+    jlptLevel: entry.jlptLevel,
     hasConjugation: isConjugatablePartOfSpeech(entry.partOfSpeech),
     unitIds: unitIdsByVocab.get(entry.id) ?? [],
   }));

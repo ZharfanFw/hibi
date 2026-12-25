@@ -57,6 +57,17 @@ describe("navigation catalog", () => {
     expect(enGroups[0].items.find((i) => i.id === "curriculum")?.href).toBe(
       "/en/n5",
     );
+    const n4Groups = getSidebarNavGroups("en", enMessages, "jlpt-n4");
+    expect(n4Groups[0].items.find((i) => i.id === "curriculum")?.href).toBe(
+      "/en/n4",
+    );
+    expect(n4Groups[0].items.find((i) => i.id === "curriculum")?.label).toBe(
+      "JLPT N4 Curriculum",
+    );
+    const n4MobileSlots = getMobileBottomNavSlots("id", idMessages, "jlpt-n4");
+    expect(n4MobileSlots.find((s) => s.id === "curriculum")?.href).toBe(
+      "/id/n4",
+    );
     expect(enGroups[1].items.find((i) => i.id === "wrong-answers")?.label).toBe(
       "Wrong-Answer Bank",
     );
@@ -105,6 +116,8 @@ describe("route matching", () => {
     expect(isNavItemActive("home", "/id/learn/s1-self-intro", "id")).toBe(false);
 
     expect(isNavItemActive("curriculum", "/id/n5", "id")).toBe(true);
+    expect(isNavItemActive("curriculum", "/id/n4", "id")).toBe(true);
+    expect(isNavItemActive("curriculum", "/en/n4/", "en")).toBe(true);
     expect(isNavItemActive("curriculum", "/id/learn/s1-self-intro", "id")).toBe(
       true,
     );
@@ -147,6 +160,7 @@ describe("route matching", () => {
     expect(isMoreDrawerRouteActive("/id/licenses", "id")).toBe(false);
     expect(isMoreDrawerRouteActive("/id/learn", "id")).toBe(false);
     expect(isMoreDrawerRouteActive("/id/n5", "id")).toBe(false);
+    expect(isMoreDrawerRouteActive("/id/n4", "id")).toBe(false);
     expect(isMoreDrawerRouteActive("/id/learn/s1-self-intro", "id")).toBe(false);
     expect(isMoreDrawerRouteActive("/id/review", "id")).toBe(false);
     expect(isMoreDrawerRouteActive("/id/exams", "id")).toBe(false);
@@ -224,6 +238,34 @@ describe("breadcrumbs", () => {
     expect(getWorkspaceBreadcrumbs("/en/n5", "en", en)).toEqual([
       { label: en.nav.home, href: "/en/learn" },
       { label: en.nav.curriculum, href: "/en/n5" },
+    ]);
+    expect(getWorkspaceBreadcrumbs("/en/n4", "en", en)).toEqual([
+      { label: en.nav.home, href: "/en/learn" },
+      { label: en.nav.curriculumN4, href: "/en/n4" },
+    ]);
+    expect(
+      getWorkspaceBreadcrumbs(
+        "/en/learn/n4-s1-u01-potential-form",
+        "en",
+        en,
+        "Potential Form",
+        { unitTrack: "jlpt-n4", unitStageOrder: 1 },
+      ),
+    ).toEqual([
+      { label: en.nav.curriculumN4, href: "/en/n4#stage-1" },
+      { label: "Potential Form", href: "/en/learn/n4-s1-u01-potential-form" },
+    ]);
+    expect(
+      getWorkspaceBreadcrumbs(
+        "/id/learn/s1-self-intro",
+        "id",
+        getMessages("id"),
+        "Perkenalan",
+        { unitTrack: "jlpt-n5", unitStageOrder: 1 },
+      ),
+    ).toEqual([
+      { label: getMessages("id").nav.curriculum, href: "/id/n5#stage-1" },
+      { label: "Perkenalan", href: "/id/learn/s1-self-intro" },
     ]);
     expect(getWorkspaceBreadcrumbs("/en/learn/s1-self-intro", "en", en)).toEqual(
       [

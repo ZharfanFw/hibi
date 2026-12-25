@@ -1,0 +1,122 @@
+{
+  "n4-s1-u01-potential-form": {
+    "core": [
+      ["アルバイト", "あるばいと", "arubaito", "noun", "kerja paruh waktu", "part-time job"],
+      ["店長", "てんちょう", "tenchou", "noun", "manajer toko", "store manager"],
+      ["店員", "てんいん", "tenin", "noun", "staf toko, pramuniaga", "store clerk"],
+      ["手伝う", "てつだう", "tetsudau", "godan-verb", "membantu", "to help, to assist"],
+      ["接客", "せっきゃく", "sekkyaku", "noun", "pelayanan pelanggan", "customer service"],
+      ["お客さん", "おきゃくさん", "okyakusan", "noun", "pelanggan, tamu", "customer, guest"],
+      ["シフト", "しふと", "shifuto", "noun", "jadwal shift kerja", "work shift"],
+      ["見える", "みえる", "mieru", "ichidan-verb", "terlihat, tampak", "to be visible"],
+      ["聞こえる", "きこえる", "kikoeru", "ichidan-verb", "terdengar", "to be audible"],
+      ["予約する", "よやくする", "yoyaku-suru", "irregular-verb", "memesan, reservasi", "to make a reservation"],
+      ["経験", "けいけん", "keiken", "noun", "pengalaman", "experience"],
+      ["案内する", "あんないする", "annai-suru", "irregular-verb", "memandu, mengantar", "to guide, to show around"],
+      ["翻訳する", "ほんやくする", "honyaku-suru", "irregular-verb", "menerjemahkan (tulisan)", "to translate"],
+      ["探す", "さがす", "sagasu", "godan-verb", "mencari", "to search for"],
+      ["見つける", "みつける", "mitsukeru", "ichidan-verb", "menemukan", "to find"],
+      ["見つかる", "みつかる", "mitsukaru", "godan-verb", "ditemukan, ketemu", "to be found"],
+      ["直す", "なおす", "naosu", "godan-verb", "memperbaiki, membetulkan", "to fix, to correct"],
+      ["調べる", "しらべる", "shiraberu", "ichidan-verb", "memeriksa, mencari tahu", "to check, to look up"],
+      ["運ぶ", "はこぶ", "hakobu", "godan-verb", "mengangkut, membawa", "to carry, to transport"],
+      ["趣味", "しゅみ", "shumi", "noun", "hobi", "hobby"],
+      ["レジ", "れじ", "reji", "noun", "mesin kasir, kasir", "cash register"]
+    ],
+    "bonus": [
+      ["通訳", "つうやく", "tsuuyaku", "noun", "juru bahasa, penerjemah lisan", "interpreting, interpreter"],
+      ["描く", "えがく", "egaku", "godan-verb", "menggambar, melukis", "to draw, to paint"],
+      ["建てる", "たてる", "tateru", "ichidan-verb", "membangun", "to build"]
+    ]
+  },
+  "n4-s1-u02-transitive-intransitive": {
+    "core": [
+      ["開く", "あく", "aku", "godan-verb", "terbuka", "to open (intransitive)"],
+      ["閉まる", "しまる", "shimaru", "godan-verb", "tertutup", "to close (intransitive)"],
+      ["つく", "つく", "tsuku", "godan-verb", "menyala, terpasang", "to turn on, to light up", "tsuku-turn-on", "点く"],
+      ["消える", "きえる", "kieru", "ichidan-verb", "padam, hilang", "to go out, to disappear"],
+      ["終える", "おえる", "oeru", "ichidan-verb", "menyelesaikan, mengakhiri", "to finish (transitive)"],
+      ["止める", "とめる", "tomeru", "ichidan-verb", "menghentikan, memarkir", "to stop (transitive), to park"],
+      ["並べる", "ならべる", "naraberu", "ichidan-verb", "menyusun, menata berjajar", "to line up (transitive)"],
+      ["並ぶ", "ならぶ", "narabu", "godan-verb", "berjajar, mengantre", "to line up, to queue"],
+      ["壊す", "こわす", "kowasu", "godan-verb", "merusak", "to break (transitive)"],
+      ["壊れる", "こわれる", "kowareru", "ichidan-verb", "rusak", "to break (intransitive)"],
+      ["汚す", "よごす", "yogosu", "godan-verb", "mengotori", "to make dirty"],
+      ["汚れる", "よごれる", "yogoreru", "ichidan-verb", "menjadi kotor", "to get dirty"],
+      ["落とす", "おとす", "otosu", "godan-verb", "menjatuhkan, menghilangkan", "to drop, to lose"],
+      ["落ちる", "おちる", "ochiru", "ichidan-verb", "jatuh, gugur", "to fall"],
+      ["割る", "わる", "waru", "godan-verb", "memecahkan, membagi", "to crack, to break (transitive)"],
+      ["割れる", "われる", "wareru", "ichidan-verb", "pecah", "to crack, to break (intransitive)"],
+      ["折る", "おる", "oru", "godan-verb", "mematahkan, melipat", "to fold, to snap (transitive)"],
+      ["折れる", "おれる", "oreru", "ichidan-verb", "patah, terlipat", "to break, to snap (intransitive)"],
+      ["電灯", "でんとう", "dentou", "noun", "lampu listrik", "electric light"],
+      ["掲示板", "けいじばん", "keijiban", "noun", "papan pengumuman", "bulletin board"],
+      ["エアコン", "えあこん", "eakon", "noun", "pendingin ruangan (AC)", "air conditioner"]
+    ],
+    "bonus": [
+      ["濡れる", "ぬれる", "nureru", "ichidan-verb", "basah", "to get wet"],
+      ["乾く", "かわく", "kawaku", "godan-verb", "kering", "to get dry"],
+      ["沸く", "わく", "waku", "godan-verb", "mendidih", "to boil (intransitive)"]
+    ]
+  },
+  "n4-s1-u03-prep-and-habits": {
+    "core": [
+      ["準備する", "じゅんびする", "junbi-suru", "irregular-verb", "mempersiapkan", "to prepare"],
+      ["片付ける", "かたづける", "katazukeru", "ichidan-verb", "membereskan, merapikan", "to tidy up"],
+      ["確認する", "かくにんする", "kakunin-suru", "irregular-verb", "memastikan, mengonfirmasi", "to confirm, to check"],
+      ["連絡する", "れんらくする", "renraku-suru", "irregular-verb", "menghubungi", "to contact"],
+      ["習慣", "しゅうかん", "shuukan", "noun", "kebiasaan", "habit, custom"],
+      ["運動する", "うんどうする", "undou-suru", "irregular-verb", "berolahraga", "to exercise"],
+      ["続ける", "つづける", "tsuzukeru", "ichidan-verb", "melanjutkan, meneruskan", "to continue (transitive)"],
+      ["続く", "つづく", "tsuzuku", "godan-verb", "berlanjut, terus-menerus", "to continue (intransitive)"],
+      ["慣れる", "なれる", "nareru", "ichidan-verb", "terbiasa", "to get used to"],
+      ["眠る", "ねむる", "nemuru", "godan-verb", "tidur, terlelap", "to sleep"],
+      ["早起き", "はやおき", "hayaoki", "noun", "bangun pagi", "waking up early"],
+      ["残業", "ざんぎょう", "zangyou", "noun", "lembur", "overtime work"],
+      ["規則", "きそく", "kisoku", "noun", "peraturan, tata tertib", "rule, regulation"],
+      ["整理する", "せいりする", "seiri-suru", "irregular-verb", "merapikan, menata ulang", "to organize, to sort"],
+      ["メモ", "めも", "memo", "noun", "catatan singkat", "memo, note"],
+      ["録音する", "ろくおんする", "rokuon-suru", "irregular-verb", "merekam suara", "to record (audio)"],
+      ["貯金する", "ちょきんする", "chokin-suru", "irregular-verb", "menabung", "to save money"],
+      ["間に合う", "まにあう", "maniau", "godan-verb", "sempat, tepat waktu", "to be in time"],
+      ["復習する", "ふくしゅうする", "fukushuu-suru", "irregular-verb", "mengulas pelajaran", "to review lessons"],
+      ["予習する", "よしゅうする", "yoshuu-suru", "irregular-verb", "mempersiapkan pelajaran", "to prepare for lessons"],
+      ["伝える", "つたえる", "tsutaeru", "ichidan-verb", "menyampaikan pesan", "to convey, to pass on"]
+    ],
+    "bonus": [
+      ["遅刻", "ちこく", "chikoku", "noun", "keterlambatan", "lateness, tardiness"],
+      ["日記", "にっき", "nikki", "noun", "buku harian", "diary"],
+      ["休憩", "きゅうけい", "kyuukei", "noun", "istirahat sejenak", "break, rest"]
+    ]
+  },
+  "n4-s1-u04-plans-volitional": {
+    "core": [
+      ["予定", "よてい", "yotei", "noun", "jadwal, rencana", "schedule, plan"],
+      ["決定", "けってい", "kettei", "noun", "keputusan", "decision"],
+      ["相談する", "そうだんする", "soudan-suru", "irregular-verb", "berdiskusi, berkonsultasi", "to consult, to discuss"],
+      ["提出する", "ていしゅつする", "teishutsu-suru", "irregular-verb", "mengumpulkan, menyerahkan tugas", "to submit"],
+      ["参加する", "さんかする", "sanka-suru", "irregular-verb", "berpartisipasi, ikut serta", "to participate"],
+      ["申し込む", "もうしこむ", "moushikomu", "godan-verb", "mendaftar, mengajukan", "to apply, to sign up"],
+      ["見学する", "けんがくする", "kengaku-suru", "irregular-verb", "mengunjungi untuk observasi", "to visit for study"],
+      ["会議", "かいぎ", "kaigi", "noun", "rapat", "meeting"],
+      ["締め切り", "しめきり", "shimekiri", "noun", "tenggat waktu", "deadline"],
+      ["引っ越す", "ひっこす", "hikkosu", "godan-verb", "pindah rumah", "to move house"],
+      ["卒業する", "そつぎょうする", "sotsugyou-suru", "irregular-verb", "lulus sekolah atau kuliah", "to graduate"],
+      ["転勤", "てんきん", "tenkin", "noun", "mutasi kerja", "job transfer"],
+      ["決める", "きめる", "kimeru", "ichidan-verb", "memutuskan", "to decide (transitive)"],
+      ["決まる", "きまる", "kimaru", "godan-verb", "diputuskan, ditetapkan", "to be decided"],
+      ["変える", "かえる", "kaeru", "ichidan-verb", "mengubah", "to change (transitive)", "kaeru-change"],
+      ["変わる", "かわる", "kawaru", "godan-verb", "berubah", "to change (intransitive)"],
+      ["集める", "あつめる", "atsumeru", "ichidan-verb", "mengumpulkan", "to collect, to gather"],
+      ["集まる", "あつまる", "atsumaru", "godan-verb", "berkumpul", "to gather (intransitive)"],
+      ["賛成", "さんせい", "sansei", "noun", "setuju, mendukung", "agreement, approval"],
+      ["反対", "はんたい", "hantai", "noun", "menentang, berlawanan", "opposition, opposite"],
+      ["届く", "とどく", "todoku", "godan-verb", "sampai, tiba (kiriman)", "to arrive, to reach"]
+    ],
+    "bonus": [
+      ["目標", "もくひょう", "mokuhyou", "noun", "target, tujuan", "goal, target"],
+      ["将来", "しょうらい", "shourai", "noun", "masa depan", "future"],
+      ["出張", "しゅっちょう", "shucchou", "noun", "perjalanan dinas", "business trip"]
+    ]
+  }
+}

@@ -35,11 +35,20 @@ import type {
   LearningUnit,
   VocabEntry,
 } from "@/lib/content/schema";
-import { resolveContentHref } from "@/lib/content/routes";
+import {
+  getTrackRoute,
+  getUnitTrack,
+  resolveContentHref,
+} from "@/lib/content/routes";
 import { resolveBilingual, type Locale } from "@/lib/i18n";
 import { resolveUnitPrerequisites } from "@/lib/learn-dashboard";
 import { getMessages } from "@/lib/messages";
-import { resolveStageScaffolding } from "@/lib/scaffolding";
+import {
+  N5_KANJI_SET,
+  resolveStageScaffolding,
+  shouldShowSegmentFurigana,
+  type FuriganaOverrideMode,
+} from "@/lib/scaffolding";
 import {
   buildUnitPhaseUrl,
   deriveUnitPhases,
@@ -54,6 +63,7 @@ import {
   recommendNextUnit,
   type MiniCheckResult,
 } from "@/lib/unit-progress";
+import { AnnotatedText } from "./AnnotatedText";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import {
@@ -63,6 +73,7 @@ import {
   getUnitPhaseLabel,
 } from "./UnitOutline";
 import {
+  useWorkspaceBreadcrumbContext,
   useWorkspaceBreadcrumbLabel,
   useWorkspaceLocalSidebar,
 } from "./WorkspaceShellContext";
@@ -77,6 +88,8 @@ interface UnitLearningViewProps {
   dokkai: readonly DokkaiEntry[];
   choukai?: readonly ChoukaiEntry[];
   units: readonly LearningUnit[];
+  knownKanjiSet?: ReadonlySet<string>;
+  strictExam?: boolean;
 }
 
 function SectionHeading({
@@ -115,6 +128,8 @@ function UnitLearningViewInner({
   dokkai,
   choukai = [],
   units,
+  knownKanjiSet = N5_KANJI_SET,
+  strictExam = false,
 }: UnitLearningViewProps) {
   const messages = getMessages(locale);
   const t = messages.unit;
@@ -184,24 +199,55 @@ function UnitLearningViewInner({
   const [furiganaOverride, setFuriganaOverride] = useState<boolean | undefined>(
     undefined,
   );
+  const [furiganaOverrideMode, setFuriganaOverrideMode] =
+    useState<FuriganaOverrideMode>("stage-default");
   const [dialogueRegister, setDialogueRegister] = useState<"polite" | "casual">(
     "polite",
   );
 
+  const isBeyondN5Stage = stage?.defaultFuriganaMode === "beyond-n5";
   const defaultScaffolding = useMemo(
-    () => resolveStageScaffolding(stage),
-    [stage],
+    () => resolveStageScaffolding(stage, {}, { strictExam }),
+    [stage, strictExam],
   );
   const scaffolding = useMemo(
     () =>
-      resolveStageScaffolding(stage, {
-        showRomaji: romajiOverride,
-        showFurigana: furiganaOverride,
-      }),
-    [stage, romajiOverride, furiganaOverride],
+      resolveStageScaffolding(
+        stage,
+        isBeyondN5Stage
+          ? {
+              showRomaji: romajiOverride,
+              ...(furiganaOverrideMode === "all"
+                ? { showFurigana: true, furiganaMode: "all" as const }
+                : furiganaOverrideMode === "off"
+                  ? { showFurigana: false, furiganaMode: "selective" as const }
+                  : {}),
+            }
+          : {
+              showRomaji: romajiOverride,
+              showFurigana: furiganaOverride,
+            },
+        { strictExam },
+      ),
+    [stage, isBeyondN5Stage, romajiOverride, furiganaOverrideMode, furiganaOverride, strictExam],
   );
   const hasScaffoldingOverride =
-    romajiOverride !== undefined || furiganaOverride !== undefined;
+    !scaffolding.locked &&
+    (romajiOverride !== undefined ||
+      (isBeyondN5Stage
+        ? furiganaOverrideMode !== "stage-default"
+        : furiganaOverride !== undefined));
+  const unitReadingPolicy = useMemo(
+    () =>
+      scaffolding.locked
+        ? {
+            forceHideRomaji: true,
+            forceHideFurigana: true,
+            disableCrossLinks: true,
+          }
+        : undefined,
+    [scaffolding.locked],
+  );
 
   useEffect(() => {
     if (status === "loading" || didInitPhaseRef.current) return;
@@ -266,22 +312,33 @@ function UnitLearningViewInner({
   }, []);
 
   const handleToggleRomaji = useCallback(() => {
+    if (scaffolding.locked) return;
     setRomajiOverride((prev) => {
       const current = prev ?? defaultScaffolding.showRomaji;
       return !current;
     });
-  }, [defaultScaffolding.showRomaji]);
+  }, [scaffolding.locked, defaultScaffolding.showRomaji]);
 
   const handleToggleFurigana = useCallback(() => {
+    if (scaffolding.locked) return;
     setFuriganaOverride((prev) => {
       const current = prev ?? defaultScaffolding.showFurigana;
       return !current;
     });
-  }, [defaultScaffolding.showFurigana]);
+  }, [scaffolding.locked, defaultScaffolding.showFurigana]);
+
+  const handleSetFuriganaOverrideMode = useCallback(
+    (mode: FuriganaOverrideMode) => {
+      if (scaffolding.locked) return;
+      setFuriganaOverrideMode(mode);
+    },
+    [scaffolding.locked],
+  );
 
   const handleResetScaffolding = useCallback(() => {
     setRomajiOverride(undefined);
     setFuriganaOverride(undefined);
+    setFuriganaOverrideMode("stage-default");
   }, []);
 
   const closeOutline = useCallback(() => {
@@ -337,6 +394,10 @@ function UnitLearningViewInner({
       onToggleRomaji: handleToggleRomaji,
       onToggleFurigana: handleToggleFurigana,
       onResetScaffolding: handleResetScaffolding,
+      furiganaMode: scaffolding.furiganaMode,
+      furiganaOverrideMode,
+      onSetFuriganaOverrideMode: handleSetFuriganaOverrideMode,
+      scaffoldingLocked: scaffolding.locked,
       siblingUnits,
       unitProgressMap: snapshot.unitProgress,
       progressReady: ready,
@@ -352,11 +413,15 @@ function UnitLearningViewInner({
       navigateToPhase,
       scaffolding.showRomaji,
       scaffolding.showFurigana,
+      scaffolding.furiganaMode,
+      scaffolding.locked,
       defaultScaffolding.showRomaji,
       defaultScaffolding.showFurigana,
       hasScaffoldingOverride,
+      furiganaOverrideMode,
       handleToggleRomaji,
       handleToggleFurigana,
+      handleSetFuriganaOverrideMode,
       handleResetScaffolding,
       siblingUnits,
       snapshot.unitProgress,
@@ -374,6 +439,15 @@ function UnitLearningViewInner({
     [locale, unit.title],
   );
   useWorkspaceBreadcrumbLabel(unitBreadcrumbLabel);
+  const unitTrack = getUnitTrack(unit);
+  const unitBreadcrumbContext = useMemo(
+    () => ({
+      unitTrack,
+      ...(stage?.order !== undefined ? { unitStageOrder: stage.order } : {}),
+    }),
+    [unitTrack, stage?.order],
+  );
+  useWorkspaceBreadcrumbContext(unitBreadcrumbContext);
 
   const answeredCount = unit.miniCheck.filter((question) =>
     Boolean(answers[question.id]),
@@ -431,15 +505,14 @@ function UnitLearningViewInner({
       )
     : null;
 
-  const curriculumHref = stage
-    ? `/${locale}/n5#stage-${stage.order}`
-    : `/${locale}/n5`;
+  const curriculumHref = getTrackRoute(unitTrack, locale, stage?.order);
 
   const scaffoldingSummary = formatScaffoldingRule(
     stage,
     defaultScaffolding.showRomaji,
     defaultScaffolding.showFurigana,
     t,
+    locale,
   );
 
   const bonusSection =
@@ -477,6 +550,11 @@ function UnitLearningViewInner({
           <div className="grid gap-3 sm:grid-cols-2">
             {bonusVocab.map((entry) => {
               const relatedHref = resolveContentHref(entry.id, locale);
+              const showEntryFurigana = shouldShowSegmentFurigana(
+                { surface: entry.word, reading: entry.reading },
+                scaffolding,
+                knownKanjiSet,
+              );
               return (
                 <article
                   key={entry.id}
@@ -486,10 +564,10 @@ function UnitLearningViewInner({
                     <p className="jp-text text-base font-semibold text-ink">
                       {entry.word}
                     </p>
-                    {scaffolding.showFurigana || scaffolding.showRomaji ? (
+                    {showEntryFurigana || scaffolding.showRomaji ? (
                       <p className="text-xs text-ink-secondary">
-                        {scaffolding.showFurigana ? entry.reading : null}
-                        {scaffolding.showFurigana && scaffolding.showRomaji
+                        {showEntryFurigana ? entry.reading : null}
+                        {showEntryFurigana && scaffolding.showRomaji
                           ? " · "
                           : null}
                         {scaffolding.showRomaji ? entry.romaji : null}
@@ -995,6 +1073,11 @@ function UnitLearningViewInner({
                 <div className="grid gap-3 sm:grid-cols-2">
                   {coreVocab.map((entry) => {
                     const relatedHref = resolveContentHref(entry.id, locale);
+                    const showEntryFurigana = shouldShowSegmentFurigana(
+                      { surface: entry.word, reading: entry.reading },
+                      scaffolding,
+                      knownKanjiSet,
+                    );
                     return (
                       <article
                         key={entry.id}
@@ -1004,10 +1087,10 @@ function UnitLearningViewInner({
                           <p className="jp-text text-lg font-semibold text-ink">
                             {entry.word}
                           </p>
-                          {scaffolding.showFurigana || scaffolding.showRomaji ? (
+                          {showEntryFurigana || scaffolding.showRomaji ? (
                             <p className="text-xs text-ink-secondary">
-                              {scaffolding.showFurigana ? entry.reading : null}
-                              {scaffolding.showFurigana && scaffolding.showRomaji
+                              {showEntryFurigana ? entry.reading : null}
+                              {showEntryFurigana && scaffolding.showRomaji
                                 ? " · "
                                 : null}
                               {scaffolding.showRomaji ? entry.romaji : null}
@@ -1246,14 +1329,24 @@ function UnitLearningViewInner({
                         <div className="space-y-2.5 border-t border-border pt-3">
                           {dialogue.turns.map((turn, tIdx) => (
                             <div key={tIdx} className="space-y-0.5 text-sm">
-                              <p className="jp-text text-ink">
-                                <span className="mr-2 font-semibold text-accent">
+                              <div className="flex items-baseline gap-2">
+                                <span className="shrink-0 font-semibold text-accent">
                                   {turn.speaker}:
                                 </span>
-                                {turn.segments
-                                  .map((seg) => seg.surface)
-                                  .join("")}
-                              </p>
+                                <div className="min-w-0 flex-1">
+                                  <AnnotatedText
+                                    segments={turn.segments}
+                                    locale={locale}
+                                    showFurigana={scaffolding.showFurigana}
+                                    showRomaji={scaffolding.showRomaji}
+                                    furiganaMode={scaffolding.furiganaMode}
+                                    knownKanjiSet={knownKanjiSet}
+                                    readingPolicy={unitReadingPolicy}
+                                    textClassName="jp-text text-sm leading-loose text-ink"
+                                    romajiClassName="mt-0.5 text-xs text-ink-muted"
+                                  />
+                                </div>
+                              </div>
                               <p className="text-xs text-ink-secondary">
                                 <BilingualCopy
                                   content={turn.translation}
@@ -1279,9 +1372,6 @@ function UnitLearningViewInner({
                 <div className="space-y-4">
                   {dokkai.map((entry) => {
                     const relatedHref = resolveContentHref(entry.id, locale);
-                    const passage = entry.segments
-                      .map((segment) => segment.surface)
-                      .join("");
                     return (
                       <article
                         key={entry.id}
@@ -1300,9 +1390,17 @@ function UnitLearningViewInner({
                           </p>
                         </div>
                         <div className="rounded-lg bg-surface p-4">
-                          <p className="jp-text text-base leading-relaxed text-ink">
-                            {passage}
-                          </p>
+                          <AnnotatedText
+                            segments={entry.segments}
+                            locale={locale}
+                            showFurigana={scaffolding.showFurigana}
+                            showRomaji={scaffolding.showRomaji}
+                            furiganaMode={scaffolding.furiganaMode}
+                            knownKanjiSet={knownKanjiSet}
+                            readingPolicy={unitReadingPolicy}
+                            textClassName="jp-text text-base leading-loose text-ink"
+                            romajiClassName="mt-2 text-xs text-ink-secondary"
+                          />
                           <p className="mt-3 border-t border-border pt-3 text-sm leading-relaxed text-ink-secondary">
                             <BilingualCopy
                               content={entry.translation}

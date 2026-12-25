@@ -8,7 +8,15 @@ export const STORAGE_SCHEMA_VERSION = 2;
 export const LEGACY_STORAGE_SCHEMA_VERSION = 1;
 
 export type ThemePreference = "system" | "light" | "dark";
+export type ActiveTrack = "jlpt-n5" | "jlpt-n4";
 export type LearningStatus = "new" | "learning" | "mastered";
+
+export const ACTIVE_TRACKS: readonly ActiveTrack[] = ["jlpt-n5", "jlpt-n4"];
+export const DEFAULT_ACTIVE_TRACK: ActiveTrack = "jlpt-n5";
+
+export function resolveActiveTrack(track?: ActiveTrack): ActiveTrack {
+  return track ?? DEFAULT_ACTIVE_TRACK;
+}
 
 export type DailyGoalOption =
   | { kind: "minutes"; target: 5 | 10 | 20 }
@@ -36,6 +44,7 @@ export interface UserPreferences {
   showFurigana: boolean;
   showRomaji: boolean;
   dailyGoal: DailyGoalOption;
+  activeTrack?: ActiveTrack;
 }
 
 export interface SrsCardState {
@@ -221,8 +230,11 @@ export const dailyGoalSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+export const activeTrackSchema = z.enum(["jlpt-n5", "jlpt-n4"]);
+
 export const preferencesSchema = basePreferencesSchema.extend({
   dailyGoal: dailyGoalSchema,
+  activeTrack: activeTrackSchema.optional(),
 });
 
 const dateKeySchema = z

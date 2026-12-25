@@ -381,4 +381,122 @@ describe("search index and matcher", () => {
     ]);
     expect(searchIndex(index, "a", { limit: 2 }).length).toBeLessThanOrEqual(2);
   });
+
+  it("indexes N4 items with N4 meta tags and canonical hrefs using unit slugs", () => {
+    const bundle: ContentBundle = {
+      ...makeBundle(),
+      kanji: [
+        {
+          id: "kanji-n4-naosu",
+          char: "直",
+          onyomi: ["チョク"],
+          kunyomi: ["なお.す"],
+          meaning: { id: "memperbaiki", en: "to fix" },
+          strokeCount: 8,
+          strokeOrderRefIds: [],
+          examples: [],
+          jlptLevel: "N4",
+          sourceType: "kanjidic2",
+        },
+      ],
+      vocab: [
+        {
+          id: "vocab-n4-naosu",
+          word: "直す",
+          reading: "なおす",
+          romaji: "naosu",
+          meaning: { id: "memperbaiki", en: "to fix" },
+          partOfSpeech: "godan-verb",
+          jlptLevel: "N4",
+          examples: [],
+          sourceType: "jmdict",
+        },
+      ],
+      grammar: [
+        {
+          id: "grammar-n4-potential-form",
+          pattern: "可能形",
+          title: { id: "Bentuk potensial", en: "Potential form" },
+          explanation: { id: "Menyatakan kemampuan.", en: "Expresses ability." },
+          examples: [],
+          jlptLevel: "N4",
+          sourceType: "original",
+        },
+      ],
+      dokkai: [
+        {
+          id: "dokkai-n4-s1-u01-baito-memo",
+          title: { id: "Memo Shift", en: "Shift Memo" },
+          segments: [{ surface: "直", reading: "なお", romaji: "nao" }],
+          translation: { id: "Memo", en: "Memo" },
+          questions: [],
+          jlptLevel: "N4",
+          sourceType: "original",
+        },
+      ],
+      choukai: [
+        {
+          id: "choukai-n4-s1-u01-baito-interview",
+          title: { id: "Wawancara Baito", en: "Part-time Interview" },
+          context: { id: "Kafe", en: "Cafe" },
+          jlptLevel: "N4",
+          segments: [{ surface: "直", reading: "なお", romaji: "nao" }],
+          audio: { durationSec: 20, url: "/audio/n4/u01.mp3" },
+          questions: [],
+          sourceType: "original",
+        },
+      ],
+      stages: [
+        {
+          id: "n4-s1",
+          track: "jlpt-n4",
+          level: "N4",
+          order: 1,
+          title: { id: "Stage 1 N4", en: "N4 Stage 1" },
+          description: { id: "Kemampuan", en: "Ability" },
+          defaultRomaji: false,
+          defaultFuriganaMode: "beyond-n5",
+          optionalSkip: false,
+          unitIds: ["n4-s1-u01-potential-form"],
+          reviewUnitId: "n4-s1-r01-s1-checkpoint",
+        },
+      ],
+      units: [
+        {
+          ...makeBundle().units[0],
+          id: "n4-s1-u01-potential-form",
+          slug: "n4-s1-u01-potential-form",
+          stageId: "n4-s1",
+          level: "N4",
+          order: 1,
+        },
+      ],
+    };
+
+    const index = buildSearchIndex(bundle);
+    const byId = new Map(index.items.map((item) => [item.id, item]));
+
+    expect(byId.get("kanji-n4-naosu")).toMatchObject({ meta: "N4", href: "/kanji/naosu" });
+    expect(byId.get("vocab-n4-naosu")).toMatchObject({ meta: "N4", href: "/vocab/naosu" });
+    expect(byId.get("grammar-n4-potential-form")).toMatchObject({
+      meta: "N4",
+      href: "/bunpou/potential-form",
+    });
+    expect(byId.get("dokkai-n4-s1-u01-baito-memo")).toMatchObject({
+      meta: "N4",
+      href: "/dokkai/s1-u01-baito-memo",
+    });
+    expect(byId.get("choukai-n4-s1-u01-baito-interview")).toMatchObject({
+      meta: "N4",
+      href: "/choukai",
+    });
+    expect(byId.get("n4-s1")).toMatchObject({
+      meta: "N4 · Stage 1",
+      href: "/n4#stage-1",
+    });
+    expect(byId.get("n4-s1-u01-potential-form")).toMatchObject({
+      meta: "N4 · 18m",
+      href: "/learn/n4-s1-u01-potential-form",
+    });
+  });
 });

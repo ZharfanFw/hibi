@@ -1,7 +1,7 @@
 import { ALL_KANA, HIRAGANA_LIST, KATAKANA_LIST } from "@/data/kana";
 import { CONTENT_BUNDLE } from "@/data/bundle";
 import { resolveCanonicalUnitId } from "@/lib/content/legacy-migration";
-import type { LearningUnit } from "@/lib/content/schema";
+import type { LearningStage, LearningUnit } from "@/lib/content/schema";
 import type { BilingualText } from "./i18n";
 import {
   DEFAULT_FREEZE_TOKENS_PER_WEEK,
@@ -367,6 +367,14 @@ export function getDailyGoalProgress(
 
 export const computeDailyGoalProgress = getDailyGoalProgress;
 
+const STAGE_MILESTONE_BADGES = [
+  {
+    id: "stage-n4-s1",
+    stageId: "n4-s1",
+    title: { id: "JLPT N4 Stage 1", en: "JLPT N4 Stage 1" },
+  },
+] as const;
+
 export const BADGE_RULES = [
   {
     id: "hiragana-complete",
@@ -409,6 +417,13 @@ export const BADGE_RULES = [
         isUnitCompleted(snapshot, unitNumber, units),
     };
   }),
+  ...STAGE_MILESTONE_BADGES.map((milestone) => ({
+    id: milestone.id,
+    category: "stage" as const,
+    title: milestone.title,
+    evaluate: ({ snapshot, stages, units }: BadgeEvaluationContext) =>
+      isStageCompleted(snapshot, milestone.stageId, stages, units),
+  })),
   {
     id: "streak-7",
     category: "streak",
@@ -427,7 +442,7 @@ export const BADGE_RULES = [
 
 export interface BadgeRule {
   id: string;
-  category: "kana" | "unit" | "streak";
+  category: "kana" | "unit" | "stage" | "streak";
   title: BilingualText;
   evaluate: (context: BadgeEvaluationContext) => boolean;
 }
@@ -437,6 +452,7 @@ export interface BadgeEvaluationContext {
   currentStreak: number;
   longestStreak: number;
   units?: readonly LearningUnit[];
+  stages?: readonly LearningStage[];
 }
 
 const LEGACY_UNIT_ID_PATTERNS = [
@@ -477,10 +493,48 @@ function isUnitCompleted(
     const canonicalId = resolveCanonicalUnitId(rawId);
     const meta = metadataById.get(rawId) ?? metadataById.get(canonicalId);
     if (meta) {
-      return meta.order === unitNumber;
+      return meta.level === "N5" && meta.order === unitNumber;
     }
     return getLegacyUnitNumber(rawId) === unitNumber;
   });
+}
+
+/**
+ * Evaluates whether every study and review unit belonging to `stageId` has a
+ * recorded `completedAt` timestamp. Safely returns `false` when `stageId` is
+ * not present in `stages`.
+ */
+export function isStageCompleted(
+  snapshot: ProgressSnapshot,
+  stageId: string,
+  stages: readonly LearningStage[] = CONTENT_BUNDLE.stages ?? [],
+  units: readonly LearningUnit[] = CONTENT_BUNDLE.units,
+): boolean {
+  const stage = stages.find((item) => item.id === stageId);
+  if (!stage) return false;
+
+  const requiredUnitIds = Array.from(
+    new Set([
+      ...stage.unitIds,
+      ...(stage.reviewUnitId ? [stage.reviewUnitId] : []),
+      ...units.filter((unit) => unit.stageId === stageId).map((unit) => unit.id),
+    ]),
+  );
+  if (requiredUnitIds.length === 0) return false;
+
+  const completedUnitIds = new Set<string>();
+  for (const [key, entry] of Object.entries(snapshot.unitProgress)) {
+    if (!entry.completedAt) continue;
+    const rawId = entry.unitId || key;
+    completedUnitIds.add(rawId);
+    completedUnitIds.add(resolveCanonicalUnitId(rawId));
+  }
+
+  return requiredUnitIds.every(
+    (unitId) =>
+      completedUnitIds.has(unitId) ||
+      completedUnitIds.has(resolveCanonicalUnitId(unitId)),
+  );
 }
 
 export function evaluateBadges(
@@ -488,6 +542,7 @@ export function evaluateBadges(
   now: Date | string | number = new Date(),
   timezone = snapshot.streak.timezone,
   units?: readonly LearningUnit[],
+  stages?: readonly LearningStage[],
 ): ProgressSnapshot {
   const tz = resolveTimezone(timezone || snapshot.streak.timezone);
   const evaluated = evaluateStreak(snapshot.streak, now, tz);
@@ -496,6 +551,7 @@ export function evaluateBadges(
     currentStreak: evaluated.current,
     longestStreak: evaluated.longest,
     ...(units ? { units } : {}),
+    ...(stages ? { stages } : {}),
   };
   const unlockedAt = toDate(now).toISOString();
   const nextBadges: Record<string, BadgeUnlock> = { ...snapshot.badges };

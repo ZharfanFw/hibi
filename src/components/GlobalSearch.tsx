@@ -17,6 +17,7 @@ import { isEditableElement } from "@/lib/navigation";
 import {
   searchIndex,
   type SearchIndex,
+  type SearchIndexItem,
   type SearchItemKind,
 } from "@/lib/search";
 import { BilingualCopy } from "./BilingualCopy";
@@ -209,8 +210,10 @@ export function GlobalSearch({
   }, [open, clampedActiveIndex]);
 
   const navigateToItem = useCallback(
-    (itemId: string) => {
-      const href = resolveContentHref(itemId, locale);
+    (item: SearchIndexItem) => {
+      const href = item.href
+        ? `/${locale}${item.href}`
+        : resolveContentHref(item.id, locale);
       if (!href) return;
       setOpen(false);
       setQuery("");
@@ -250,7 +253,7 @@ export function GlobalSearch({
         !(event.target instanceof HTMLButtonElement);
       if (isInputOrDialog) {
         event.preventDefault();
-        navigateToItem(results[clampedActiveIndex].id);
+        navigateToItem(results[clampedActiveIndex]);
       }
     }
   };
@@ -526,7 +529,7 @@ export function GlobalSearch({
                         <button
                           type="button"
                           onMouseEnter={() => setActiveIndex(idx)}
-                          onClick={() => navigateToItem(item.id)}
+                          onClick={() => navigateToItem(item)}
                           className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
                             isSelected
                               ? "border-accent/50 bg-accent-soft text-ink"

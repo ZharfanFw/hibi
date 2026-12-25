@@ -10,10 +10,12 @@ import type { LearningStatus } from "@/lib/storage";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { KanaRomajiText } from "./KanaRomajiText";
+import { LevelFilterPills, type LevelFilterValue } from "./LevelFilterPills";
 
 export interface VocabUnitOption {
   id: string;
   order: number;
+  level?: VocabEntry["jlptLevel"];
   title: BilingualText;
 }
 
@@ -25,6 +27,7 @@ export interface VocabSummaryItem {
   romaji: string;
   meaning: BilingualText;
   partOfSpeech: VocabEntry["partOfSpeech"];
+  jlptLevel: VocabEntry["jlptLevel"];
   hasConjugation: boolean;
   unitIds?: readonly string[];
 }
@@ -54,6 +57,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
   const { status: prefsStatus, snapshot, preferences } = useAppPreferences();
   const searchInputId = useId();
   const [query, setQuery] = useState("");
+  const [levelFilter, setLevelFilter] = useState<LevelFilterValue>("all");
   const [activeFilter, setActiveFilter] = useState<"all" | VocabEntry["partOfSpeech"]>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | LearningStatus>("all");
   const [unitFilter, setUnitFilter] = useState<string>("all");
@@ -61,13 +65,33 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
   const learningStates: Record<string, LearningStatus> =
     prefsStatus === "ready" ? snapshot.learningStates : {};
 
+  const levelCounts = useMemo(() => {
+    let n5 = 0;
+    let n4 = 0;
+    for (const item of items) {
+      if (item.jlptLevel === "N5") n5 += 1;
+      else if (item.jlptLevel === "N4") n4 += 1;
+    }
+    return { all: items.length, N5: n5, N4: n4 };
+  }, [items]);
+
+  const levelScopedItems = useMemo(() => {
+    if (levelFilter === "all") return items;
+    return items.filter((item) => item.jlptLevel === levelFilter);
+  }, [items, levelFilter]);
+
+  const visibleUnits = useMemo(() => {
+    if (levelFilter === "all") return units;
+    return units.filter((unit) => (unit.level ?? "N5") === levelFilter);
+  }, [levelFilter, units]);
+
   const countsByPos = useMemo(() => {
     const map = new Map<string, number>();
-    for (const item of items) {
+    for (const item of levelScopedItems) {
       map.set(item.partOfSpeech, (map.get(item.partOfSpeech) ?? 0) + 1);
     }
     return map;
-  }, [items]);
+  }, [levelScopedItems]);
 
   const availableFilters = FILTER_ORDER.filter(
     (key) => key === "all" || (countsByPos.get(key) ?? 0) > 0,
@@ -75,7 +99,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
 
   const visibleItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase().normalize("NFKC");
-    return items.filter((item) => {
+    return levelScopedItems.filter((item) => {
       if (activeFilter !== "all" && item.partOfSpeech !== activeFilter) {
         return false;
       }
@@ -107,10 +131,21 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
       }
       return true;
     });
-  }, [activeFilter, items, learningStates, query, statusFilter, unitFilter]);
+  }, [activeFilter, learningStates, levelScopedItems, query, statusFilter, unitFilter]);
+
+  function handleLevelChange(nextLevel: LevelFilterValue) {
+    setLevelFilter(nextLevel);
+    if (nextLevel !== "all" && unitFilter !== "all") {
+      const selectedUnit = units.find((u) => u.id === unitFilter);
+      if (selectedUnit && (selectedUnit.level ?? "N5") !== nextLevel) {
+        setUnitFilter("all");
+      }
+    }
+  }
 
   function resetAllFilters() {
     setQuery("");
+    setLevelFilter("all");
     setActiveFilter("all");
     setStatusFilter("all");
     setUnitFilter("all");
@@ -157,6 +192,13 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
           ) : null}
         </div>
 
+        <LevelFilterPills
+          locale={locale}
+          value={levelFilter}
+          onChange={handleLevelChange}
+          counts={levelCounts}
+        />
+
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div
             role="group"
@@ -186,7 +228,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
             })}
           </div>
 
-          {units.length > 0 ? (
+          {visibleUnits.length > 0 ? (
             <div
               role="group"
               aria-label={messages.vocab.unitFilterLabel}
@@ -207,7 +249,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
               >
                 {messages.vocab.unitAll}
               </button>
-              {units.map((unit) => {
+              {visibleUnits.map((unit) => {
                 const selected = unitFilter === unit.id;
                 return (
                   <button
@@ -221,7 +263,9 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
                         : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
                     }`}
                   >
-                    Unit {unit.order}
+                    {unit.level === "N4"
+                      ? `N4 Unit ${unit.order}`
+                      : `Unit ${unit.order}`}
                   </button>
                 );
               })}
@@ -244,7 +288,7 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
                 : messages.vocab.posLabels[filterKey];
             const count =
               filterKey === "all"
-                ? items.length
+                ? levelScopedItems.length
                 : (countsByPos.get(filterKey) ?? 0);
 
             return (
@@ -350,9 +394,14 @@ export function VocabBrowser({ locale, items, units = [] }: VocabBrowserProps) {
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-[11px]">
-                  <span className="rounded bg-elevated px-2 py-0.5 font-medium text-ink-secondary">
-                    {messages.vocab.posLabels[item.partOfSpeech]}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                      {item.jlptLevel}
+                    </span>
+                    <span className="rounded bg-elevated px-2 py-0.5 font-medium text-ink-secondary">
+                      {messages.vocab.posLabels[item.partOfSpeech]}
+                    </span>
+                  </div>
                   {item.hasConjugation ? (
                     <span className="font-medium text-accent">
                       {messages.vocab.formMasu} · {messages.vocab.formTe} · {messages.vocab.formNai}

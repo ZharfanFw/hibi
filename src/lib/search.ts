@@ -1,4 +1,10 @@
 import type { ChoukaiSlotItem } from "@/data/choukai-n5";
+import {
+  getDokkaiSlug,
+  getGrammarSlug,
+  getKanjiSlug,
+  getVocabSlug,
+} from "@/lib/content/routes";
 import type { ContentBundle } from "@/lib/content/schema";
 import type { BilingualText } from "@/lib/i18n";
 
@@ -20,6 +26,7 @@ export interface SearchIndexItem {
   romaji?: string;
   meaning: BilingualText;
   meta: string;
+  href?: string;
   keywords: string[];
 }
 
@@ -76,6 +83,7 @@ export function buildSearchIndex(
         en: `${scriptLabel} “${entry.romaji}”`,
       },
       meta: scriptLabel,
+      href: `/kana/${entry.id.slice("kana-".length)}`,
       keywords: uniqueKeywords([
         entry.script,
         entry.category,
@@ -107,6 +115,7 @@ export function buildSearchIndex(
       reading: readingLabel,
       meaning: entry.meaning,
       meta: entry.jlptLevel,
+      href: `/kanji/${getKanjiSlug(entry)}`,
       keywords: uniqueKeywords([
         ...readings,
         ...cleanReadings,
@@ -130,6 +139,7 @@ export function buildSearchIndex(
       romaji: entry.romaji,
       meaning: entry.meaning,
       meta: entry.jlptLevel,
+      href: `/vocab/${getVocabSlug(entry)}`,
       keywords: uniqueKeywords([entry.partOfSpeech]),
     });
   }
@@ -143,6 +153,7 @@ export function buildSearchIndex(
       reading: stripped !== entry.pattern ? stripped : entry.jlptLevel,
       meaning: entry.title,
       meta: entry.jlptLevel,
+      href: `/bunpou/${getGrammarSlug(entry)}`,
       keywords: uniqueKeywords([
         stripped,
         entry.explanation.id,
@@ -161,6 +172,7 @@ export function buildSearchIndex(
       reading: stage.level,
       meaning: stage.title,
       meta: `${stage.level} · Stage ${stage.order}`,
+      href: `/${stage.level.toLowerCase()}#stage-${stage.order}`,
       keywords: uniqueKeywords([
         "stage",
         "tahap",
@@ -183,6 +195,7 @@ export function buildSearchIndex(
       reading: unit.level,
       meaning: unit.title,
       meta: `${unit.level} · ${unit.estimatedMinutes}m`,
+      href: `/learn/${unit.slug}`,
       keywords: uniqueKeywords([
         unit.slug,
         unit.stageId,
@@ -207,6 +220,7 @@ export function buildSearchIndex(
       reading: entry.jlptLevel,
       meaning: entry.title,
       meta: entry.jlptLevel,
+      href: `/dokkai/${getDokkaiSlug(entry)}`,
       keywords: uniqueKeywords([
         "dokkai",
         "bacaan",
@@ -236,6 +250,7 @@ export function buildSearchIndex(
       reading: slot.jlptLevel,
       meaning: slot.title,
       meta: slot.jlptLevel,
+      href: "/choukai",
       keywords: uniqueKeywords([
         "choukai",
         "listening",
@@ -261,6 +276,7 @@ export function buildSearchIndex(
       reading: pkg.sector ?? "",
       meaning: pkg.title,
       meta: pkg.sector ? `${typeLabel} · ${pkg.sector}` : typeLabel,
+      href: `/exams/${pkg.id.replace(/^exam-/, "")}`,
       keywords: uniqueKeywords([
         pkg.examType,
         pkg.sector,

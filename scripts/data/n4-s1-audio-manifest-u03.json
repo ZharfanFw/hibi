@@ -1,0 +1,39 @@
+{
+  "choukai": {
+    "choukai-n4-s1-u03-study-baito-balance": {
+      "unit": "n4-s1-u03-prep-and-habits",
+      "turns": [
+        { "speaker": "raka", "text": "シティさん、今日の 授業の 予習は もう 終わりましたか。", "pauseMs": 320 },
+        { "speaker": "siti", "text": "はい。昨日、先生の 説明を 録音して おいたので、今朝 復習できましたよ。", "pauseMs": 340 },
+        { "speaker": "kenji", "text": "すごいですね。二年生に なって、授業と アルバイトが 続きますよね。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "そうなんです。前は よく 遅刻しそうに なりましたが、最近は 早起きする ように しています。", "pauseMs": 340 },
+        { "speaker": "siti", "text": "わたしも、シフトの 前に メモを 整理して おく ように しました。おかげで、連絡を 忘れる ことが なくなりました。", "pauseMs": 340 },
+        { "speaker": "kenji", "text": "いいですね。明日の 休憩時間に、一緒に テストの 準備を 確認しましょう。", "pauseMs": 300 }
+      ]
+    }
+  },
+  "dialogues": {
+    "n4-s1-u03-polite": {
+      "unit": "n4-s1-u03-prep-and-habits",
+      "turns": [
+        { "speaker": "raka", "text": "シティさん、来週の ゼミの 準備は もう 始めましたか。", "pauseMs": 300 },
+        { "speaker": "siti", "text": "はい、資料を 整理して、大事な ところは メモを 取って おきました。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "さすがですね。ぼくは バイトの 残業が 続いて いて、なかなか 予習の 時間が 取れません。", "pauseMs": 340 },
+        { "speaker": "siti", "text": "大変ですね。でも、毎日 少しずつ 復習する ように すれば、きっと 慣れますよ。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "そうですね。これからは 夜 早く 眠って、電車に 間に合う ように 早起きします。", "pauseMs": 320 },
+        { "speaker": "siti", "text": "いい 習慣ですね。あ、資料に 変更が あったら、すぐ わたしに 連絡して くださいね。", "pauseMs": 300 }
+      ]
+    },
+    "n4-s1-u03-casual": {
+      "unit": "n4-s1-u03-prep-and-habits",
+      "turns": [
+        { "speaker": "haruka", "text": "ラカ、最近 バイトにも だいぶ 慣れた？", "pauseMs": 280 },
+        { "speaker": "raka", "text": "うん、やっと 仕事が 覚えられる ように なったよ。前に 比べて、店長に 聞く ことも 少なくなった。", "pauseMs": 320 },
+        { "speaker": "haruka", "text": "すごいじゃん！ 授業の 予習とか 復習は 大丈夫？", "pauseMs": 300 },
+        { "speaker": "raka", "text": "大丈夫。大事な 話は 録音しとくし、帰ったら すぐ 机を 片付ける ように してるんだ。", "pauseMs": 320 },
+        { "speaker": "haruka", "text": "えらいね。あ、そういえば 前は よく 遅刻してたけど、最近は 全然 しないね。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "へへ、規則正しく 眠るように したら、遅刻しなく なったよ。あと、お給料も 少し 貯金してる！", "pauseMs": 300 }
+      ]
+    }
+  }
+}

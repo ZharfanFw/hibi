@@ -251,6 +251,7 @@ function WorkspaceShellInner({
   const {
     status,
     snapshot,
+    activeTrack,
     logout,
     retryLoad,
     resetLocalData,
@@ -261,6 +262,7 @@ function WorkspaceShellInner({
     focusMode,
     isFocusMode,
     breadcrumbDetailLabel,
+    breadcrumbContext,
     expandSidebar,
     searchOpen,
     setSearchOpen,
@@ -290,8 +292,17 @@ function WorkspaceShellInner({
         locale,
         messages,
         breadcrumbDetailLabel,
+        {
+          activeTrack,
+          ...(breadcrumbContext?.unitTrack
+            ? { unitTrack: breadcrumbContext.unitTrack }
+            : {}),
+          ...(breadcrumbContext?.unitStageOrder !== undefined
+            ? { unitStageOrder: breadcrumbContext.unitStageOrder }
+            : {}),
+        },
       ),
-    [pathname, locale, messages, breadcrumbDetailLabel],
+    [pathname, locale, messages, breadcrumbDetailLabel, activeTrack, breadcrumbContext],
   );
 
   const closePreferences = useCallback(() => {

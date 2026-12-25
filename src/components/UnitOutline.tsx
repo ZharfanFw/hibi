@@ -9,9 +9,15 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import type { LearningStage, LearningUnit } from "@/lib/content/schema";
+import { getTrackRoute, getUnitTrack } from "@/lib/content/routes";
+import type {
+  FuriganaMode,
+  LearningStage,
+  LearningUnit,
+} from "@/lib/content/schema";
 import type { Locale } from "@/lib/i18n";
 import { getMessages, type UiMessages } from "@/lib/messages";
+import type { FuriganaOverrideMode } from "@/lib/scaffolding";
 import type { UnitProgressEntry } from "@/lib/storage";
 import type { UnitPhaseDescriptor, UnitPhaseId } from "@/lib/unit-phases";
 import {
@@ -58,6 +64,35 @@ export interface UnitOutlineProps {
   unitProgressMap: Readonly<Record<string, UnitProgressEntry>>;
   progressReady: boolean;
   onNavigate?: () => void;
+  furiganaMode?: FuriganaMode;
+  furiganaOverrideMode?: FuriganaOverrideMode;
+  onSetFuriganaOverrideMode?: (mode: FuriganaOverrideMode) => void;
+  scaffoldingLocked?: boolean;
+}
+
+function getBeyondN5Labels(locale: Locale) {
+  if (locale === "en") {
+    return {
+      groupLabel: "Furigana mode (beyond-n5)",
+      modeStageDefault: "Beyond N5",
+      modeAll: "All",
+      modeOff: "Off",
+      hintBeyondN5:
+        "Automatically hides N5 kanji furigana (except special readings).",
+      lockedNote: "Locked by strict exam mode.",
+      ruleBeyondN5: "new kanji only (beyond-n5)",
+    };
+  }
+  return {
+    groupLabel: "Mode furigana (beyond-n5)",
+    modeStageDefault: "Kanji baru",
+    modeAll: "Semua",
+    modeOff: "Sembunyi",
+    hintBeyondN5:
+      "Otomatis menyembunyikan furigana kanji N5 (kecuali bacaan khusus).",
+    lockedNote: "Terkunci oleh mode ujian ketat.",
+    ruleBeyondN5: "kanji baru saja (beyond-n5)",
+  };
 }
 
 export function formatScaffoldingRule(
@@ -65,9 +100,17 @@ export function formatScaffoldingRule(
   defaultRomaji: boolean,
   defaultFurigana: boolean,
   t: UiMessages["unit"],
+  locale?: Locale,
 ): string {
   const romajiText = defaultRomaji ? t.scaffoldingOn : t.scaffoldingOff;
-  const furiganaText = defaultFurigana ? t.scaffoldingOn : t.scaffoldingOff;
+  const furiganaText =
+    stage?.defaultFuriganaMode === "beyond-n5"
+      ? locale
+        ? getBeyondN5Labels(locale).ruleBeyondN5
+        : "beyond-n5"
+      : defaultFurigana
+        ? t.scaffoldingOn
+        : t.scaffoldingOff;
   if (stage) {
     return t.scaffoldingStageDefault
       .replace("{stage}", String(stage.order))
@@ -99,18 +142,28 @@ function UnitOutlineBody({
   unitProgressMap,
   progressReady,
   onNavigate,
+  furiganaOverrideMode = "stage-default",
+  onSetFuriganaOverrideMode,
+  scaffoldingLocked = false,
 }: UnitOutlineProps) {
   const messages = getMessages(locale);
   const t = messages.unit;
+  const beyondN5Labels = getBeyondN5Labels(locale);
+  const isBeyondN5Stage = stage?.defaultFuriganaMode === "beyond-n5";
   const scaffoldingRule = formatScaffoldingRule(
     stage,
     defaultRomaji,
     defaultFurigana,
     t,
+    locale,
   );
-  const backHref = stage
-    ? `/${locale}/n5#stage-${stage.order}`
-    : `/${locale}/n5`;
+  const backHref = getTrackRoute(getUnitTrack(unit), locale, stage?.order);
+  const backLabel =
+    unit.level === "N4"
+      ? locale === "id"
+        ? "Kurikulum JLPT N4"
+        : "JLPT N4 Curriculum"
+      : t.backToCurriculumShort;
 
   return (
     <div className="space-y-3">
@@ -121,17 +174,23 @@ function UnitOutlineBody({
           className="inline-flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink lg:min-h-8"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span className="truncate">{t.backToCurriculumShort}</span>
+          <span className="truncate">{backLabel}</span>
         </Link>
 
         <div className="space-y-1.5 rounded-lg border border-border bg-canvas/70 px-2.5 py-2">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-semibold text-accent">
-              {unit.unitKind === "review"
-                ? t.reviewUnitBadge
-                : `${t.orderLabel} ${String(unit.order).padStart(2, "0")}`}
+              {unit.level === "N4" && stage
+                ? `N4 · Stage ${stage.order} · ${
+                    unit.unitKind === "review"
+                      ? t.reviewUnitBadge
+                      : `${t.orderLabel} ${unit.order}`
+                  }`
+                : unit.unitKind === "review"
+                  ? t.reviewUnitBadge
+                  : `${t.orderLabel} ${String(unit.order).padStart(2, "0")}`}
             </span>
-            {stage ? (
+            {stage && unit.level !== "N4" ? (
               <span className="text-ink-muted">· Stage {stage.order}</span>
             ) : null}
           </div>
@@ -256,41 +315,102 @@ function UnitOutlineBody({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
-          <button
-            type="button"
-            aria-pressed={showRomaji}
-            onClick={onToggleRomaji}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors lg:min-h-9 ${
-              showRomaji
-                ? "border-accent/45 bg-accent-soft text-accent"
-                : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
-            }`}
-          >
-            <span>{t.scaffoldingRomajiLabel}:</span>
-            <span>{showRomaji ? t.scaffoldingOn : t.scaffoldingOff}</span>
-          </button>
+        {isBeyondN5Stage && onSetFuriganaOverrideMode ? (
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              disabled={scaffoldingLocked}
+              aria-pressed={showRomaji}
+              onClick={onToggleRomaji}
+              className={`inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-9 ${
+                showRomaji
+                  ? "border-accent/45 bg-accent-soft text-accent"
+                  : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+              }`}
+            >
+              <span>{t.scaffoldingRomajiLabel}:</span>
+              <span>{showRomaji ? t.scaffoldingOn : t.scaffoldingOff}</span>
+            </button>
 
-          <button
-            type="button"
-            aria-pressed={showFurigana}
-            onClick={onToggleFurigana}
-            className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors lg:min-h-9 ${
-              showFurigana
-                ? "border-accent/45 bg-accent-soft text-accent"
-                : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
-            }`}
-          >
-            <span>{t.scaffoldingFuriganaLabel}:</span>
-            <span>{showFurigana ? t.scaffoldingOn : t.scaffoldingOff}</span>
-          </button>
-        </div>
+            <div className="space-y-1">
+              <div
+                role="group"
+                aria-label={beyondN5Labels.groupLabel}
+                className="grid grid-cols-3 gap-1"
+              >
+                {(
+                  [
+                    ["stage-default", beyondN5Labels.modeStageDefault],
+                    ["all", beyondN5Labels.modeAll],
+                    ["off", beyondN5Labels.modeOff],
+                  ] as const
+                ).map(([mode, label]) => {
+                  const isActive =
+                    !scaffoldingLocked && furiganaOverrideMode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      disabled={scaffoldingLocked}
+                      aria-pressed={isActive}
+                      onClick={() => onSetFuriganaOverrideMode(mode)}
+                      className={`inline-flex min-h-11 items-center justify-center rounded-lg border px-1.5 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-9 ${
+                        isActive
+                          ? "border-accent/45 bg-accent-soft text-accent"
+                          : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="px-1 text-[11px] leading-snug text-ink-muted">
+                {scaffoldingLocked
+                  ? beyondN5Labels.lockedNote
+                  : beyondN5Labels.hintBeyondN5}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              disabled={scaffoldingLocked}
+              aria-pressed={showRomaji}
+              onClick={onToggleRomaji}
+              className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-9 ${
+                showRomaji
+                  ? "border-accent/45 bg-accent-soft text-accent"
+                  : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+              }`}
+            >
+              <span>{t.scaffoldingRomajiLabel}:</span>
+              <span>{showRomaji ? t.scaffoldingOn : t.scaffoldingOff}</span>
+            </button>
 
-        {hasScaffoldingOverride ? (
+            <button
+              type="button"
+              disabled={scaffoldingLocked}
+              aria-pressed={showFurigana}
+              onClick={onToggleFurigana}
+              className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-9 ${
+                showFurigana
+                  ? "border-accent/45 bg-accent-soft text-accent"
+                  : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
+              }`}
+            >
+              <span>{t.scaffoldingFuriganaLabel}:</span>
+              <span>{showFurigana ? t.scaffoldingOn : t.scaffoldingOff}</span>
+            </button>
+          </div>
+        )}
+
+        {hasScaffoldingOverride && !scaffoldingLocked ? (
           <button
             type="button"
             onClick={onResetScaffolding}
-            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-canvas px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink lg:min-h-8"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-canvas px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:bg-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:min-h-8"
           >
             <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{t.scaffoldingReset}</span>
@@ -361,15 +481,50 @@ export function UnitOutlineSidebar(props: UnitOutlineProps) {
   const { sidebarCollapsed } = useWorkspaceShell();
   const messages = getMessages(props.locale);
   const t = messages.unit;
-  const backHref = props.stage
-    ? `/${props.locale}/n5#stage-${props.stage.order}`
-    : `/${props.locale}/n5`;
+  const backHref = getTrackRoute(
+    getUnitTrack(props.unit),
+    props.locale,
+    props.stage?.order,
+  );
+  const backToHubLabel =
+    props.unit.level === "N4"
+      ? props.locale === "id"
+        ? "Kembali ke kurikulum JLPT N4"
+        : "Back to JLPT N4 curriculum"
+      : t.backToHub;
+  const beyondN5Labels = getBeyondN5Labels(props.locale);
+  const isBeyondN5Stage = props.stage?.defaultFuriganaMode === "beyond-n5";
+  const currentOverrideMode = props.furiganaOverrideMode ?? "stage-default";
   const scaffoldingRule = formatScaffoldingRule(
     props.stage,
     props.defaultRomaji,
     props.defaultFurigana,
     t,
+    props.locale,
   );
+  const furiganaStatusLabel =
+    isBeyondN5Stage && props.onSetFuriganaOverrideMode
+      ? currentOverrideMode === "all"
+        ? beyondN5Labels.modeAll
+        : currentOverrideMode === "off"
+          ? beyondN5Labels.modeOff
+          : beyondN5Labels.modeStageDefault
+      : props.showFurigana
+        ? t.scaffoldingOn
+        : t.scaffoldingOff;
+  const handleCollapsedFuriganaClick = () => {
+    if (isBeyondN5Stage && props.onSetFuriganaOverrideMode) {
+      const next: FuriganaOverrideMode =
+        currentOverrideMode === "stage-default"
+          ? "all"
+          : currentOverrideMode === "all"
+            ? "off"
+            : "stage-default";
+      props.onSetFuriganaOverrideMode(next);
+      return;
+    }
+    props.onToggleFurigana();
+  };
 
   if (sidebarCollapsed) {
     return (
@@ -379,8 +534,8 @@ export function UnitOutlineSidebar(props: UnitOutlineProps) {
       >
         <Link
           href={backHref}
-          aria-label={t.backToHub}
-          title={t.backToHub}
+          aria-label={backToHubLabel}
+          title={backToHubLabel}
           className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-elevated hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -430,6 +585,7 @@ export function UnitOutlineSidebar(props: UnitOutlineProps) {
 
         <button
           type="button"
+          disabled={props.scaffoldingLocked}
           aria-pressed={props.showRomaji}
           aria-label={`${t.scaffoldingRomajiLabel}: ${
             props.showRomaji ? t.scaffoldingOn : t.scaffoldingOff
@@ -438,7 +594,7 @@ export function UnitOutlineSidebar(props: UnitOutlineProps) {
             props.showRomaji ? t.scaffoldingOn : t.scaffoldingOff
           } · ${scaffoldingRule}`}
           onClick={props.onToggleRomaji}
-          className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border text-xs font-semibold transition-colors ${
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${
             props.showRomaji
               ? "border-accent/45 bg-accent-soft text-accent"
               : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
@@ -449,21 +605,34 @@ export function UnitOutlineSidebar(props: UnitOutlineProps) {
 
         <button
           type="button"
-          aria-pressed={props.showFurigana}
-          aria-label={`${t.scaffoldingFuriganaLabel}: ${
-            props.showFurigana ? t.scaffoldingOn : t.scaffoldingOff
-          } (${scaffoldingRule})`}
-          title={`${t.scaffoldingFuriganaLabel}: ${
-            props.showFurigana ? t.scaffoldingOn : t.scaffoldingOff
-          } · ${scaffoldingRule}`}
-          onClick={props.onToggleFurigana}
-          className={`jp-text inline-flex h-11 w-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors ${
+          disabled={props.scaffoldingLocked}
+          aria-pressed={
+            isBeyondN5Stage && props.onSetFuriganaOverrideMode
+              ? undefined
+              : props.showFurigana
+          }
+          aria-label={
+            isBeyondN5Stage && props.onSetFuriganaOverrideMode
+              ? `${t.scaffoldingFuriganaLabel}: ${furiganaStatusLabel} (${scaffoldingRule}) — ${
+                  props.locale === "id"
+                    ? "klik untuk ganti mode"
+                    : "click to cycle mode"
+                }`
+              : `${t.scaffoldingFuriganaLabel}: ${furiganaStatusLabel} (${scaffoldingRule})`
+          }
+          title={`${t.scaffoldingFuriganaLabel}: ${furiganaStatusLabel} · ${scaffoldingRule}`}
+          onClick={handleCollapsedFuriganaClick}
+          className={`jp-text inline-flex h-11 w-11 items-center justify-center rounded-lg border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${
             props.showFurigana
               ? "border-accent/45 bg-accent-soft text-accent"
               : "border-border bg-canvas text-ink-secondary hover:bg-elevated hover:text-ink"
           }`}
         >
-          ふ
+          {isBeyondN5Stage &&
+          props.onSetFuriganaOverrideMode &&
+          currentOverrideMode === "all"
+            ? "ふ+"
+            : "ふ"}
         </button>
       </nav>
     );

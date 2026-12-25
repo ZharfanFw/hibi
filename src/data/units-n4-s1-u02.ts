@@ -1,0 +1,681 @@
+import type { LearningUnit, TokenSegment } from "@/lib/content/schema";
+
+const s = (
+  surface: string,
+  romaji?: string,
+  reading?: string,
+  preserveFurigana?: boolean,
+): TokenSegment => ({
+  surface,
+  ...(reading ? { reading } : {}),
+  ...(romaji ? { romaji } : {}),
+  ...(preserveFurigana ? { preserveFurigana: true } : {}),
+});
+
+/** Marks irregular/ateji readings so beyond-n5 preserves furigana. */
+const sf = (surface: string, romaji: string, reading: string): TokenSegment =>
+  s(surface, romaji, reading, true);
+
+const U02_CORE = [
+  "vocab-n4-aku",
+  "vocab-n4-shimaru",
+  "vocab-n4-tsuku-turn-on",
+  "vocab-n4-kieru",
+  "vocab-n4-oeru",
+  "vocab-n4-tomeru",
+  "vocab-n4-naraberu",
+  "vocab-n4-narabu",
+  "vocab-n4-kowasu",
+  "vocab-n4-kowareru",
+  "vocab-n4-yogosu",
+  "vocab-n4-yogoreru",
+  "vocab-n4-otosu",
+  "vocab-n4-ochiru",
+  "vocab-n4-waru",
+  "vocab-n4-wareru",
+  "vocab-n4-oru",
+  "vocab-n4-oreru",
+  "vocab-n4-dentou",
+  "vocab-n4-keijiban",
+  "vocab-n4-eakon",
+] as const;
+
+const U02_BONUS = [
+  "vocab-n4-nureru",
+  "vocab-n4-kawaku",
+  "vocab-n4-waku",
+] as const;
+
+const U02_KANJI = [
+  "kanji-n4-hiraku",
+  "kanji-n4-shimaru",
+  "kanji-n4-kieru",
+  "kanji-n4-oeru",
+  "kanji-n4-tomeru",
+  "kanji-n4-narabu",
+  "kanji-n4-kowasu",
+  "kanji-n4-ochiru",
+] as const;
+
+/**
+ * JLPT N4 Stage 1 Unit 2 (order: 2 within Track jlpt-n4, tier: "free").
+ * Continues Raka's first cafe baito week with opening/closing duties.
+ * Wired into CONTENT_BUNDLE in Ticket 10.
+ */
+export const UNIT_N4_S1_U02: LearningUnit = {
+  id: "n4-s1-u02-transitive-intransitive",
+  slug: "n4-s1-u02-transitive-intransitive",
+  stageId: "n4-s1",
+  unitKind: "study",
+  order: 2,
+  level: "N4",
+  tier: "free",
+  sourceType: "original",
+  estimatedMinutes: 28,
+  title: {
+    id: "Transitif/Intransitif & Keadaan Hasil 〜てある",
+    en: "Transitive/Intransitive Verbs & 〜てある",
+  },
+  summary: {
+    id: "Bedakan pasangan inti kata kerja transitif/intransitif (他動詞/自動詞) beserta partikel を vs が, dan kuasai perbedaan keadaan hasil sengaja (〜てある) vs observasi kondisi (〜ている).",
+    en: "Distinguish core transitive/intransitive verb pairs (他動詞/自動詞) with を vs が, and master intentional resultant state (〜てある) vs observed state (〜ている).",
+  },
+  canDo: {
+    id: "Setelah unit ini, kamu bisa melaporkan kondisi ruang, peralatan, dan kesiapan buka/tutup kafe dengan tepat — membedakan tindakan pelaku, kondisi yang sengaja disiapkan, dan keadaan yang terjadi begitu saja.",
+    en: "After this unit, you can accurately report room conditions, equipment, and opening/closing readiness—distinguishing actions, deliberate preparations, and observed states.",
+  },
+  storyOpener: {
+    id: "Di minggu pertamanya bekerja paruh waktu, Raka mulai dipercaya ikut tugas buka dan tutup kafe bersama Kenji. Sambil memeriksa lampu luar, AC dapur, papan pengumuman, dan susunan kursi, Raka menyadari bahwa sekadar berkata 「閉めています」 atau 「開いてあります」 bisa membuat maksudnya keliru. Ia harus jeli memilih pasangan 他動詞/自動詞 serta kapan memakai 〜てある vs 〜ている.",
+    en: "In his first week at the cafe, Raka starts helping Kenji with opening and closing checks. Inspecting the outside light, kitchen AC, bulletin board, and chair layout, he realizes mixing up transitive/intransitive verbs or 〜てある vs 〜ている changes the meaning completely.",
+  },
+  prerequisiteUnitIds: ["n4-s1-u01-potential-form"],
+  kanjiIds: [...U02_KANJI],
+  coreVocabIds: [...U02_CORE],
+  bonusVocabIds: [...U02_BONUS],
+  vocabIds: [...U02_CORE, ...U02_BONUS],
+  grammarIds: [
+    "grammar-n4-transitive-intransitive",
+    "grammar-n4-te-aru",
+    "grammar-n4-te-aru-vs-te-iru",
+  ],
+  dokkaiIds: ["dokkai-n4-s1-u02-closing-checklist"],
+  choukaiIds: ["choukai-n4-s1-u02-closing-check"],
+  dialogues: [
+    {
+      id: "dlg-n4-s1-u02-polite",
+      register: "polite",
+      title: {
+        id: "Cek Persiapan & Tutup Kafe (Miki & Raka — Sopan)",
+        en: "Opening Prep & Closing Check (Miki & Raka — Polite)",
+      },
+      context: {
+        id: "Miki meninjau catatan persiapan di papan pengumuman dan mengingatkan Raka hal yang sudah disiapkan serta yang harus dimatikan sebelum pulang.",
+        en: "Miki reviews the bulletin-board memo and walks Raka through what is already set up and what still needs to be turned off before leaving.",
+      },
+      audio: { url: "/audio/dialogues-n4/n4-s1-u02-polite.mp3" },
+      turns: [
+        {
+          speaker: "Miki",
+          segments: [
+            s("ラカさん、", "Raka-san,"),
+            sf("明日", "ashita", "あした"),
+            s("の", "no"),
+            s("開店", "kaiten", "かいてん"),
+            s("は", "wa"),
+            s("朝", "asa", "あさ"),
+            s("九時", "kuji", "くじ"),
+            s("です。", "desu."),
+            s("準備", "Junbi", "じゅんび"),
+            s("の", "no"),
+            s("メモ", "memo"),
+            s("は", "wa"),
+            s("掲示板", "keijiban", "けいじばん"),
+            s("に", "ni"),
+            s("貼って", "hatte", "はって"),
+            s("ありますよ。", "arimasu yo."),
+          ],
+          translation: {
+            id: "Raka, kafe besok buka jam sembilan pagi. Memo persiapannya sudah ditempel di papan pengumuman, ya.",
+            en: "Raka, tomorrow's opening is at 9 a.m. The prep memo is already posted on the bulletin board.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("はい、", "Hai,"),
+            s("確認", "kakunin", "かくにん"),
+            s("しました。", "shimashita."),
+            s("もう", "Mou"),
+            s("テーブル", "teeburu"),
+            s("に", "ni"),
+            s("メニュー", "menyuu"),
+            s("が", "ga"),
+            s("並べて", "narabete", "ならべて"),
+            s("ありますね。", "arimasu ne."),
+          ],
+          translation: {
+            id: "Baik, sudah saya cek. Menu juga sudah ditata berjajar di atas meja ya.",
+            en: "Yes, I checked it. The menus are already lined up on the tables too.",
+          },
+        },
+        {
+          speaker: "Miki",
+          segments: [
+            s("ええ。", "Ee."),
+            s("あ、", "A,"),
+            s("でも", "demo"),
+            s("奥", "oku", "おく"),
+            s("の", "no"),
+            s("丸い", "marui", "まるい"),
+            s("テーブル", "teeburu"),
+            s("が", "ga"),
+            s("一つ", "hitotsu", "ひとつ"),
+            s("壊れて", "kowarete", "こわれて"),
+            s("いますから、", "imasu kara,"),
+            s("気をつけて", "ki o tsukete", "きをつけて"),
+            s("ください。", "kudasai."),
+          ],
+          translation: {
+            id: "Ya. Oh, tetapi satu meja bundar di bagian belakang rusak, jadi tolong hati-hati.",
+            en: "Yes. Oh, but one round table in the back is broken, so please be careful.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("わかりました。", "Wakarimashita."),
+            s("今、", "Ima,"),
+            s("外", "soto", "そと"),
+            s("の", "no"),
+            s("電灯", "dentou", "でんとう"),
+            s("と", "to"),
+            s("厨房", "chuubou", "ちゅうぼう"),
+            s("の", "no"),
+            s("エアコン", "eakon"),
+            s("が", "ga"),
+            s("消えて", "kiete", "きえて"),
+            s("いますか。", "imasu ka."),
+          ],
+          translation: {
+            id: "Mengerti. Sekarang apakah lampu luar dan AC dapur sudah mati?",
+            en: "Got it. Are the outside light and kitchen air conditioner off right now?",
+          },
+        },
+        {
+          speaker: "Miki",
+          segments: [
+            s("電灯", "Dentou", "でんとう"),
+            s("は", "wa"),
+            s("もう", "mou"),
+            s("消して", "keshite", "けして"),
+            s("ありますが、", "arimasu ga,"),
+            s("エアコン", "eakon"),
+            s("は", "wa"),
+            s("まだ", "mada"),
+            s("ついています。", "tsuite imasu."),
+            s("帰る", "Kaeru", "かえる"),
+            s("前に", "mae ni", "まえに"),
+            s("止めて", "tomete", "とめて"),
+            s("くださいね。", "kudasai ne."),
+          ],
+          translation: {
+            id: "Lampu sudah sengaja dimatikan, tetapi AC-nya masih menyala. Tolong matikan sebelum pulang ya.",
+            en: "The light has already been turned off, but the air conditioner is still on. Please turn it off before you leave.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("はい、", "Hai,"),
+            s("エアコン", "eakon"),
+            s("を", "o"),
+            s("止めて", "tomete", "とめて"),
+            s("から", "kara"),
+            s("入口", "iriguchi", "いりぐち"),
+            s("の", "no"),
+            s("ドア", "doa"),
+            s("を", "o"),
+            s("閉めます。", "shimemasu.", "しめます"),
+          ],
+          translation: {
+            id: "Baik, setelah mematikan AC saya akan menutup pintu masuk.",
+            en: "Okay, I will turn off the air conditioner and then close the entrance door.",
+          },
+        },
+      ],
+    },
+    {
+      id: "dlg-n4-s1-u02-casual",
+      register: "casual",
+      title: {
+        id: "Haruka Mampir Saat Jam Beres-Beres (Haruka & Raka — Kasual)",
+        en: "Haruka Stops By at Closing Time (Haruka & Raka — Casual)",
+      },
+      context: {
+        id: "Haruka mampir mendekati jam tutup kafe dan mengobrol santai dengan Raka sambil melihat kondisi toko dalam bentuk biasa (普通形).",
+        en: "Haruka drops by right around closing time and chats casually with Raka using plain forms.",
+      },
+      audio: { url: "/audio/dialogues-n4/n4-s1-u02-casual.mp3" },
+      turns: [
+        {
+          speaker: "Haruka",
+          segments: [
+            s("おつかれさま、", "Otsukaresama,"),
+            s("ラカ！", "Raka!"),
+            s("閉店", "Heiten", "へいてん"),
+            s("まだ", "mada"),
+            s("かかりそう？", "kakarisou?"),
+          ],
+          translation: {
+            id: "Kerja bagus, Raka! Tutup tokonya masih lama?",
+            en: "Good work, Raka! Will closing still take a while?",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("もうすぐ", "Mou sugu"),
+            s("終わる", "owaru", "おわる"),
+            s("よ。", "yo."),
+            s("あ、", "A,"),
+            s("ごめん、", "gomen,"),
+            s("さっき", "sakki"),
+            s("洗い物", "araimono", "あらいもの"),
+            s("で", "de"),
+            s("コップ", "koppu"),
+            s("を", "o"),
+            s("一つ", "hitotsu", "ひとつ"),
+            s("割っちゃった。", "wacchatta.", "わっちゃった"),
+          ],
+          translation: {
+            id: "Sebentar lagi selesai kok. Oh maaf, tadi waktu cuci piring aku nggak sengaja mecahin satu gelas.",
+            en: "Almost done! Oh sorry, I accidentally broke a glass while washing dishes earlier.",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("だいじょうぶ、", "Daijoubu,"),
+            s("けが", "kega"),
+            s("なかった？", "nakatta?"),
+            s("床", "Yuka", "ゆか"),
+            s("も", "mo"),
+            s("少し", "sukoshi", "すこし"),
+            s("汚れてる", "yogoreteru", "よごれてる"),
+            s("ね。", "ne."),
+          ],
+          translation: {
+            id: "Nggak apa-apa kan, nggak terluka? Lantainya juga agak kotor ya.",
+            en: "Are you okay, not hurt? The floor looks a little dirty too.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("うん、", "Un,"),
+            s("平気。", "heiki.", "へいき"),
+            s("テーブル", "Teeburu"),
+            s("は", "wa"),
+            s("もう", "mou"),
+            s("ふいて", "fuite"),
+            s("あるし、", "aru shi,"),
+            s("タオル", "taoru"),
+            s("も", "mo"),
+            s("乾いてる", "kawaiteru", "かわいてる"),
+            s("よ。", "yo."),
+          ],
+          translation: {
+            id: "Iya, aman. Mejanya juga sudah dilap, dan handuknya sudah kering kok.",
+            en: "Yeah, I am fine. The tables are already wiped down, and the towels are dry.",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("よかった。", "Yokatta."),
+            s("あ、", "A,"),
+            s("店", "mise", "みせ"),
+            s("の", "no"),
+            s("ドア", "doa"),
+            s("が", "ga"),
+            s("ちょっと", "chotto"),
+            s("開いてる", "aiteru", "あいてる"),
+            s("けど、", "kedo,"),
+            s("まだ", "mada"),
+            s("大丈夫？", "daijoubu?", "だいじょうぶ"),
+          ],
+          translation: {
+            id: "Syukurlah. Eh, pintu tokonya agak terbuka tuh, masih aman nggak?",
+            en: "Good! Hey, the shop door is open a bit—is that okay?",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("あ、", "A,"),
+            s("それは", "sore wa"),
+            s("空気", "kuuki", "くうき"),
+            s("を", "o"),
+            s("入れ替えたい", "irekaetai", "いれかえたい"),
+            s("から", "kara"),
+            s("開けて", "akete", "あけて"),
+            s("ある", "aru"),
+            s("んだ。", "nda."),
+            s("あとで", "Ato de"),
+            s("ちゃんと", "chanto"),
+            s("閉める", "shimeru", "しめる"),
+            s("よ。", "yo."),
+          ],
+          translation: {
+            id: "Oh, itu memang sengaja dibuka biar udaranya berganti. Nanti aku tutup rapat kok.",
+            en: "Oh, I left it open on purpose to air out the room. I will close it properly later.",
+          },
+        },
+      ],
+    },
+  ],
+  cultureNote: {
+    id: "Dalam rutinitas tutup toko (締め作業) di Jepang, pengecekan keamanan dan ruangan (戸締まり) dilakukan dengan teliti berdua: pintu dan jendela tertutup (閉まっている), lampu luar padam (消えている/消してある), AC dimatikan (止めてある), dan catatan kendala langsung ditempel di papan pengumuman agar shift pagi tidak kaget. Saat berbicara dengan manajer atau senior, biasakan membedakan 「消してあります」 (sudah sengaja saya matikan) dari 「消えています」 (saya lihat dalam keadaan mati). Untuk penutur Indonesia, jebakan terbesarnya adalah mencampur intransitif dengan 〜てある (misalnya ×閉まってあります) — selalu cek dulu apakah kata kerjanya 他動詞 atau 自動詞.",
+    en: "In Japanese shop-closing routines (締め作業), staff double-check locks and utilities (戸締まり) together before leaving: doors/windows closed, lights off, AC stopped, and any broken item noted on the bulletin board for the morning shift. Use 消してあります to report deliberate completion and 消えています for plain observation. Never attach 〜てある to an intransitive verb.",
+  },
+  miniCheck: [
+    {
+      id: "n4-s1-u02-mc-q1",
+      type: "grammar",
+      prompt: {
+        id: "Angin kencang bertiup dari arah stasiun sehingga pintu sisi samping terbuka tiba-tiba dengan sendirinya. Pilih kata kerja yang tepat.",
+        en: "A strong gust blows from the station and the side door swings open by itself. Pick the right verb.",
+      },
+      segments: [
+        s("風", "Kaze", "かぜ"),
+        s("で", "de"),
+        s("横", "yoko", "よこ"),
+        s("の", "no"),
+        s("ドア", "doa"),
+        s("が", "ga"),
+        s("急に", "kyuu ni", "きゅうに"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "開きました", en: "開きました" } },
+        { id: "b", label: { id: "開けました", en: "開けました" } },
+        { id: "c", label: { id: "開けてあります", en: "開けてあります" } },
+        { id: "d", label: { id: "開いています", en: "開いています" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Karena pintu terbuka dengan sendirinya oleh angin (ドアが + 急に), wajib gunakan kata kerja intransitif lampau 開きました. 開けました adalah transitif (butuh pelaku dan を), 開けてあります menyatakan sengaja dibuka orang, dan 開いています adalah keadaan statis sehingga tidak cocok dengan 急に ('tiba-tiba').",
+        en: "Since the door opened by itself from the wind (ドアが + 急に), choose intransitive past 開きました. 開けました is transitive, 開けてあります means intentionally left open, and 開いています does not fit sudden onset 急に.",
+      },
+      refIds: ["grammar-n4-transitive-intransitive", "vocab-n4-aku"],
+    },
+    {
+      id: "n4-s1-u02-mc-q2",
+      type: "grammar",
+      prompt: {
+        id: "Setelah selesai beres-beres, Raka mematikan AC di dapur. Perhatikan partikel 「を」 di depan rumpang.",
+        en: "After finishing cleanup, Raka turns off the kitchen air conditioner. Watch the particle を before the blank.",
+      },
+      segments: [
+        s("片付け", "Katazuke", "かたづけ"),
+        s("の", "no"),
+        s("あと、", "ato,"),
+        s("ラカさんは", "Raka-san wa"),
+        s("エアコン", "eakon"),
+        s("を", "o"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "止まりました", en: "止まりました" } },
+        { id: "b", label: { id: "止めました", en: "止めました" } },
+        { id: "c", label: { id: "止まっています", en: "止まっています" } },
+        { id: "d", label: { id: "止まってあります", en: "止まってあります" } },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Pelaku (ラカさんは) dan objek (エアコンを) menuntut kata kerja transitif 止めました ('mematikan/menghentikan'). 止まりました dan 止まっています adalah bentuk intransitif (berpasangan dengan が, bukan を), sedangkan 止まってあります tidak gramatikal karena 止まる tidak boleh dipakai bersama 〜てある.",
+        en: "The agent + を object requires transitive 止めました. 止まりました and 止まっています are intransitive (taking が), and 止まってあります is ungrammatical.",
+      },
+      refIds: [
+        "grammar-n4-transitive-intransitive",
+        "vocab-n4-tomeru",
+        "vocab-n4-eakon",
+      ],
+    },
+    {
+      id: "n4-s1-u02-mc-q3",
+      type: "grammar",
+      prompt: {
+        id: "Miki menjelaskan kepada Raka bahwa jadwal shift besok sudah sengaja ditempel di papan pengumuman agar semua staf bisa membaca.",
+        en: "Miki tells Raka that tomorrow's shift schedule has been posted on the bulletin board for staff to read.",
+      },
+      segments: [
+        s("掲示板", "Keijiban", "けいじばん"),
+        s("に", "ni"),
+        sf("明日", "ashita", "あした"),
+        s("の", "no"),
+        s("シフト", "shifuto", "しふと"),
+        s("が", "ga"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "貼っています", en: "貼っています" } },
+        { id: "b", label: { id: "貼ります", en: "貼ります" } },
+        { id: "c", label: { id: "貼ってあります", en: "貼ってあります" } },
+        { id: "d", label: { id: "貼られました", en: "貼られました" } },
+      ],
+      answerOptionId: "c",
+      explanation: {
+        id: "Pola yang tepat untuk keadaan hasil yang sengaja disiapkan (jadwal tertempel di papan) adalah 他動詞 + てあります → 貼ってあります (objek ditandai が). 貼っています adalah aksi progresif ('sedang menempelkan'), 貼ります adalah rencana/kebiasaan, dan 貼られました adalah bentuk pasif.",
+        en: "Use transitive 〜てあります (貼ってあります) for a resultant state left intentionally for a purpose. 貼っています means actively posting right now, 貼ります is non-past action, and 貼られました is passive.",
+      },
+      refIds: ["grammar-n4-te-aru", "vocab-n4-keijiban"],
+    },
+    {
+      id: "n4-s1-u02-mc-q4",
+      type: "grammar",
+      prompt: {
+        id: "Saat mengecek bagian belakang kafe sebelum pulang, Raka menemukan satu kursi rusak. Pilih kalimat observasi kondisi yang paling alami.",
+        en: "Checking the back of the cafe before leaving, Raka notices a broken chair. Pick the natural observed-state form.",
+      },
+      segments: [
+        s("奥", "Oku", "おく"),
+        s("の", "no"),
+        s("いす", "isu"),
+        s("が", "ga"),
+        s("一つ", "hitotsu", "ひとつ"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "壊してあります", en: "壊してあります" } },
+        { id: "b", label: { id: "壊れてあります", en: "壊れてあります" } },
+        { id: "c", label: { id: "壊しています", en: "壊しています" } },
+        { id: "d", label: { id: "壊れています", en: "壊れています" } },
+      ],
+      answerOptionId: "d",
+      explanation: {
+        id: "Kursi rusak adalah keadaan yang tidak disengaja dan hanya diamati Raka, sehingga wajib memakai 自動詞-ている → 壊れています. 壊してあります bermakna aneh ('sengaja dirusak untuk persiapan'), 壊れてあります salah karena 壊れる intransitif, dan 壊しています adalah aksi sedang merusak.",
+        en: "A broken chair is an unintended observed state, so choose intransitive 壊れています. 壊してあります implies deliberate prep, 壊れてあります is ungrammatical, and 壊しています means actively breaking it.",
+      },
+      refIds: ["grammar-n4-te-aru-vs-te-iru", "vocab-n4-kowareru"],
+    },
+    {
+      id: "n4-s1-u02-mc-q5",
+      type: "situation",
+      prompt: {
+        id: "Kenji bertanya apakah lampu luar perlu dimatikan. Raka ingin menjawab bahwa lampu itu memang sudah sengaja ia matikan lebih dulu.",
+        en: "Kenji asks if the outside light needs to be turned off. Raka replies that he has already turned it off on purpose.",
+      },
+      segments: [
+        s("外", "Soto", "そと"),
+        s("の", "no"),
+        s("電灯", "dentou", "でんとう"),
+        s("は", "wa"),
+        s("もう", "mou"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "消してあります", en: "消してあります" } },
+        { id: "b", label: { id: "消えてあります", en: "消えてあります" } },
+        { id: "c", label: { id: "消しています", en: "消しています" } },
+        { id: "d", label: { id: "消えませんか", en: "消えませんか" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "消す (transitif) + てあります → 消してあります menyatakan tindakan sudah selesai sengaja dilakukan dan hasilnya masih berlaku ('sudah saya matikan'). 消えてあります salah karena 消える adalah intransitif, 消しています berarti sedang proses mematikan, dan 消えませんか adalah kalimat tanya.",
+        en: "Transitive 消す + てあります (消してあります) confirms it was deliberately turned off beforehand. 消えてあります is ungrammatical, 消しています means currently turning it off, and 消えませんか is a question.",
+      },
+      refIds: ["grammar-n4-te-aru", "grammar-n4-te-aru-vs-te-iru", "vocab-n4-dentou"],
+    },
+    {
+      id: "n4-s1-u02-mc-q6",
+      type: "vocab",
+      prompt: {
+        id: "Raka tidak sengaja menumpahkan kopi sehingga celemeknya menjadi kotor. Perhatikan partikel 「が」 pada subjek 「エプロンが」.",
+        en: "Raka spilled coffee and his apron got dirty. Watch the particle が after エプロン.",
+      },
+      segments: [
+        s("コーヒー", "Koohii"),
+        s("を", "o"),
+        s("こぼして、", "koboshite,"),
+        s("エプロン", "epuron"),
+        s("が", "ga"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "汚しました", en: "汚しました" } },
+        { id: "b", label: { id: "汚れました", en: "汚れました" } },
+        { id: "c", label: { id: "割れました", en: "割れました" } },
+        { id: "d", label: { id: "折れました", en: "折れました" } },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Dengan subjek エプロンが, kata kerja intransitif 汚れました ('menjadi kotor') yang tepat. 汚しました membutuhkan objek を, sedangkan 割れました berarti pecah (gelas/piring) dan 折れました berarti patah (kapur/ranting).",
+        en: "エプロンが calls for intransitive 汚れました ('got dirty'). 汚しました is transitive (needs を), 割れました means shattered, and 折れました means snapped.",
+      },
+      refIds: ["vocab-n4-yogoreru", "vocab-n4-yogosu"],
+    },
+    {
+      id: "n4-s1-u02-mc-q7",
+      type: "vocab",
+      prompt: {
+        id: "Raka melihat kartu reservasi tergeletak jatuh di bawah meja kasir dan melaporkannya kepada Miki.",
+        en: "Raka spots a reservation card lying on the floor under the register table and reports it to Miki.",
+      },
+      segments: [
+        s("レジ", "Reji", "れじ"),
+        s("の", "no"),
+        s("下", "shita", "した"),
+        s("に", "ni"),
+        s("予約", "yoyaku", "よやく"),
+        s("の", "no"),
+        s("カード", "kaado"),
+        s("が", "ga"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "落としています", en: "落としています" } },
+        { id: "b", label: { id: "並んでいます", en: "並んでいます" } },
+        { id: "c", label: { id: "乾いています", en: "乾いています" } },
+        { id: "d", label: { id: "落ちています", en: "落ちています" } },
+      ],
+      answerOptionId: "d",
+      explanation: {
+        id: "Kartu yang tampak terjatuh di lantai memakai kata kerja intransitif 落ちています (observasi kondisi). 落としています bersifat transitif ('sedang menjatuhkan'), 並んでいます berarti berjajar/mengantre, dan 乾いています berarti kering.",
+        en: "A card seen lying on the floor takes intransitive 落ちています. 落としています is transitive, 並んでいます means lined up, and 乾いています means dry.",
+      },
+      refIds: ["vocab-n4-ochiru", "vocab-n4-otosu"],
+    },
+    {
+      id: "n4-s1-u02-mc-q8",
+      type: "kanji",
+      prompt: {
+        id: "Pada memo di papan pengumuman tertulis 「丸いテーブルが一つ壊れています」. Cara baca yang benar untuk kata 「壊れて」 adalah...",
+        en: "The notice says 「丸いテーブルが一つ壊れています」. What is the correct reading of 「壊れて」?",
+      },
+      options: [
+        { id: "a", label: { id: "こわれて", en: "こわれて" } },
+        { id: "b", label: { id: "われて", en: "われて" } },
+        { id: "c", label: { id: "よごれて", en: "よごれて" } },
+        { id: "d", label: { id: "おれて", en: "おれて" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Kanji 壊 dalam 壊れる dibaca こわ (こわれる → こわれて, rusak). われて adalah kanji 割れて (pecah), よごれて adalah 汚れて (kotor), dan おれて adalah 折れて (patah).",
+        en: "壊 in 壊れる is read こわ (こわれて, broken). われて is 割れ, よごれて is 汚れ, and おれて is 折れ.",
+      },
+      refIds: ["kanji-n4-kowasu", "vocab-n4-kowareru"],
+    },
+    {
+      id: "n4-s1-u02-mc-q9",
+      type: "grammar",
+      prompt: {
+        id: "Susun 4 potongan menjadi kalimat 「Karena toko sudah tutup, lampu luar sudah dimatikan.」 lalu pilih potongan di slot ★.",
+        en: "Arrange the 4 chunks into 'Since the cafe has closed, the outside light has already been turned off.' and pick slot ★.",
+      },
+      options: [
+        { id: "a", label: { id: "電灯は", en: "電灯は" } },
+        { id: "b", label: { id: "消して", en: "消して" } },
+        { id: "c", label: { id: "もう", en: "もう" } },
+        { id: "d", label: { id: "外の", en: "外の" } },
+      ],
+      answerOptionId: "c",
+      starOrder: {
+        prefix: "閉店したので、",
+        starSlotIndex: 2,
+        correctOrderOptionIds: ["d", "a", "c", "b"],
+        suffix: "あります。",
+      },
+      explanation: {
+        id: "Urutan tepat: 閉店したので、外の (d) 電灯は (a) ★もう (c) 消して (b) あります。Frasa 外の langsung menerangkan kata benda 電灯は, lalu adverbia もう berada sebelum predikat 消してあります. Menaruh もう sebelum 外の atau memisahkan 外の dari 電灯は membuat kalimat tidak alami.",
+        en: "Correct order: 閉店したので、外の(d) 電灯は(a) ★もう(c) 消して(b) あります。外の modifies 電灯は directly, followed by もう before 消してあります.",
+      },
+      refIds: ["grammar-n4-te-aru", "vocab-n4-dentou"],
+    },
+    {
+      id: "n4-s1-u02-mc-q10",
+      type: "listening",
+      prompt: {
+        id: "Dengarkan audio cek tutup kafe Raka, Kenji, dan Miki. Mengapa jendela bagian belakang masih terbuka?",
+        en: "Listen to the closing-check audio. Why was the back window still open?",
+      },
+      options: [
+        {
+          id: "a",
+          label: {
+            id: "Karena jendela tersebut macet dan rusak sejak kemarin",
+            en: "Because the window has been jammed and broken since yesterday",
+          },
+        },
+        {
+          id: "b",
+          label: {
+            id: "Karena Miki sengaja membukanya untuk mengganti udara di dalam kafe",
+            en: "Because Miki deliberately left it open to air out the cafe",
+          },
+        },
+        {
+          id: "c",
+          label: {
+            id: "Karena Raka belum selesai menata kursi-kursi kafe",
+            en: "Because Raka had not finished arranging the cafe chairs",
+          },
+        },
+        {
+          id: "d",
+          label: {
+            id: "Karena AC dapur tidak bisa dimatikan sebelum pulang",
+            en: "Because the kitchen air conditioner could not be turned off",
+          },
+        },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Miki menjawab 「わたしが少し空気を入れ替えたくて開けてあるんです」, artinya jendela sengaja dibuka agar udara berganti. Kursi sudah ditata (並べてあります), AC dapur justru akan dimatikan Raka sebelum menutup jendela, dan jendela tidak rusak.",
+        en: "Miki says she intentionally opened it to air out the room (開けてあるんです). The chairs are already arranged, Raka will turn off the AC before closing the window, and the window is not broken.",
+      },
+      audio: { url: "/audio/choukai-n4/choukai-n4-s1-u02-closing-check.mp3" },
+      refIds: ["grammar-n4-te-aru", "grammar-n4-te-aru-vs-te-iru", "vocab-n4-eakon"],
+    },
+  ],
+};

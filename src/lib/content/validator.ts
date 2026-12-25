@@ -13,6 +13,7 @@ import type { BilingualText } from "@/lib/i18n";
 export type ValidationIssueCode =
   | "schema_error"
   | "duplicate_id"
+  | "duplicate_slug"
   | "empty_id_text"
   | "missing_cross_link"
   | "missing_unit_reference"
@@ -27,6 +28,7 @@ export type ValidationIssueCode =
   | "draft_translation"
   | "template_example_detected"
   | "unmapped_n5_item"
+  | "unmapped_n4_item"
   | "duplicate_vocab_unit_assignment";
 
 export interface ValidationIssue {
@@ -75,6 +77,36 @@ const EMPTY_COUNTS: ContentCounts = {
 };
 
 const TEMPLATE_EXAMPLE_ID_RE = /^ini adalah\b/i;
+
+const DOMAIN_SLUG_PREFIXES = {
+  kanji: /^kanji-n[345]-/,
+  vocab: /^vocab-n[345]-/,
+  grammar: /^grammar-n[345]-/,
+  dokkai: /^dokkai-n[345]-/,
+} as const;
+
+type SlugDomain = keyof typeof DOMAIN_SLUG_PREFIXES;
+
+function registerDomainSlug(
+  seenSlugs: Map<string, { itemId: string; path: string }>,
+  domain: SlugDomain,
+  itemId: string,
+  path: string,
+  errors: ValidationIssue[],
+) {
+  const slug = itemId.replace(DOMAIN_SLUG_PREFIXES[domain], "");
+  const existing = seenSlugs.get(slug);
+  if (existing) {
+    errors.push({
+      code: "duplicate_slug",
+      path,
+      itemId,
+      message: `Duplicate ${domain} URL slug "${slug}" at ${path} (already used by "${existing.itemId}" at ${existing.path}).`,
+    });
+    return;
+  }
+  seenSlugs.set(slug, { itemId, path });
+}
 
 function checkBilingual(
   text: BilingualText,
@@ -535,25 +567,38 @@ export function validateContentBundle(
     }
   });
 
+  const seenKanjiSlugs = new Map<string, { itemId: string; path: string }>();
+  const seenVocabSlugs = new Map<string, { itemId: string; path: string }>();
+  const seenGrammarSlugs = new Map<string, { itemId: string; path: string }>();
+  const seenDokkaiSlugs = new Map<string, { itemId: string; path: string }>();
+
   bundle.kana.forEach((item, idx) =>
     registerId(seenIds, item.id, `kana[${idx}]`, errors),
   );
-  bundle.kanji.forEach((item, idx) =>
-    registerId(seenIds, item.id, `kanji[${idx}]`, errors),
-  );
-  bundle.vocab.forEach((item, idx) =>
-    registerId(seenIds, item.id, `vocab[${idx}]`, errors),
-  );
-  bundle.grammar.forEach((item, idx) =>
-    registerId(seenIds, item.id, `grammar[${idx}]`, errors),
-  );
+  bundle.kanji.forEach((item, idx) => {
+    const path = `kanji[${idx}]`;
+    registerId(seenIds, item.id, path, errors);
+    registerDomainSlug(seenKanjiSlugs, "kanji", item.id, `${path}.id`, errors);
+  });
+  bundle.vocab.forEach((item, idx) => {
+    const path = `vocab[${idx}]`;
+    registerId(seenIds, item.id, path, errors);
+    registerDomainSlug(seenVocabSlugs, "vocab", item.id, `${path}.id`, errors);
+  });
+  bundle.grammar.forEach((item, idx) => {
+    const path = `grammar[${idx}]`;
+    registerId(seenIds, item.id, path, errors);
+    registerDomainSlug(seenGrammarSlugs, "grammar", item.id, `${path}.id`, errors);
+  });
   const choukaiList = bundle.choukai ?? [];
   const stageList = bundle.stages ?? [];
 
   bundle.dokkai.forEach((item, idx) => {
-    registerId(seenIds, item.id, `dokkai[${idx}]`, errors);
+    const path = `dokkai[${idx}]`;
+    registerId(seenIds, item.id, path, errors);
+    registerDomainSlug(seenDokkaiSlugs, "dokkai", item.id, `${path}.id`, errors);
     item.questions.forEach((q, qIdx) =>
-      registerId(seenIds, q.id, `dokkai[${idx}].questions[${qIdx}]`, errors),
+      registerId(seenIds, q.id, `${path}.questions[${qIdx}]`, errors),
     );
   });
   choukaiList.forEach((item, idx) => {
@@ -585,7 +630,7 @@ export function validateContentBundle(
     const existingSlugPath = seenUnitSlugs.get(unit.slug);
     if (existingSlugPath) {
       errors.push({
-        code: "duplicate_id",
+        code: "duplicate_slug",
         path: `units[${idx}].slug`,
         itemId: unit.id,
         message: `Duplicate Unit slug "${unit.slug}" at units[${idx}].slug (already defined at ${existingSlugPath}.slug).`,
@@ -642,7 +687,12 @@ export function validateContentBundle(
       item.id,
       errors,
     );
-    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
+    checkTranslationStatus(
+      item.translationStatus,
+      path,
+      item.id,
+      item.jlptLevel === "N4" ? errors : warnings,
+    );
     const refStrokeSum = checkStrokeOrderRefs(
       item.strokeOrderRefIds,
       path,
@@ -686,7 +736,12 @@ export function validateContentBundle(
       item.id,
       errors,
     );
-    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
+    checkTranslationStatus(
+      item.translationStatus,
+      path,
+      item.id,
+      item.jlptLevel === "N4" ? errors : warnings,
+    );
     checkBilingual(item.meaning, `${path}.meaning`, item.id, errors, warnings);
     item.examples.forEach((ex, exIdx) => {
       checkSegmentsCrossLinks(
@@ -704,7 +759,8 @@ export function validateContentBundle(
         warnings,
       );
       if (TEMPLATE_EXAMPLE_ID_RE.test(ex.translation.id.trim())) {
-        const target = item.jlptLevel === "N5" ? errors : warnings;
+        const target =
+          item.jlptLevel === "N5" || item.jlptLevel === "N4" ? errors : warnings;
         target.push({
           code: "template_example_detected",
           path: `${path}.examples[${exIdx}].translation.id`,
@@ -734,7 +790,12 @@ export function validateContentBundle(
       item.id,
       errors,
     );
-    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
+    checkTranslationStatus(
+      item.translationStatus,
+      path,
+      item.id,
+      item.jlptLevel === "N4" ? errors : warnings,
+    );
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkBilingual(item.explanation, `${path}.explanation`, item.id, errors, warnings);
     if (item.notes) {
@@ -793,7 +854,12 @@ export function validateContentBundle(
       item.id,
       errors,
     );
-    checkTranslationStatus(item.translationStatus, path, item.id, warnings);
+    checkTranslationStatus(
+      item.translationStatus,
+      path,
+      item.id,
+      item.jlptLevel === "N4" ? errors : warnings,
+    );
     checkBilingual(item.title, `${path}.title`, item.id, errors, warnings);
     checkSegmentsCrossLinks(item.segments, `${path}.segments`, item.id, knownIds, errors);
     checkBilingual(item.translation, `${path}.translation`, item.id, errors, warnings);
@@ -1000,7 +1066,14 @@ export function validateContentBundle(
 
   for (const [vocabId, unitIds] of coreVocabAssignments.entries()) {
     if (unitIds.length > 1) {
-      warnings.push({
+      const involvesN4 =
+        vocabId.startsWith("vocab-n4-") ||
+        unitIds.some(
+          (unitId) =>
+            bundle.units.find((unit) => unit.id === unitId)?.level === "N4",
+        );
+      const target = involvesN4 ? errors : warnings;
+      target.push({
         code: "duplicate_vocab_unit_assignment",
         path: `units`,
         itemId: vocabId,
@@ -1009,54 +1082,38 @@ export function validateContentBundle(
     }
   }
 
-  for (const item of bundle.kanji) {
-    if (item.jlptLevel === "N5" && !mappedKanjiIds.has(item.id)) {
-      errors.push({
-        code: "unmapped_n5_item",
-        path: "kanji",
-        itemId: item.id,
-        message: `N5 kanji "${item.id}" is not mapped to any unit.`,
-      });
-    }
-  }
-  for (const item of bundle.vocab) {
-    if (item.jlptLevel === "N5" && !mappedVocabIds.has(item.id)) {
-      errors.push({
-        code: "unmapped_n5_item",
-        path: "vocab",
-        itemId: item.id,
-        message: `N5 vocab "${item.id}" is not mapped to any unit.`,
-      });
-    }
-  }
-  for (const item of bundle.grammar) {
-    if (item.jlptLevel === "N5" && !mappedGrammarIds.has(item.id)) {
-      errors.push({
-        code: "unmapped_n5_item",
-        path: "grammar",
-        itemId: item.id,
-        message: `N5 grammar "${item.id}" is not mapped to any unit.`,
-      });
-    }
-  }
-  for (const item of bundle.dokkai) {
-    if (item.jlptLevel === "N5" && !mappedDokkaiIds.has(item.id)) {
-      errors.push({
-        code: "unmapped_n5_item",
-        path: "dokkai",
-        itemId: item.id,
-        message: `N5 dokkai "${item.id}" is not mapped to any unit.`,
-      });
-    }
-  }
-  for (const item of choukaiList) {
-    if (item.jlptLevel === "N5" && !mappedChoukaiIds.has(item.id)) {
-      errors.push({
-        code: "unmapped_n5_item",
-        path: "choukai",
-        itemId: item.id,
-        message: `N5 choukai "${item.id}" is not mapped to any unit.`,
-      });
+  const requiredMappedLevels: ReadonlyArray<{
+    level: "N5" | "N4";
+    code: "unmapped_n5_item" | "unmapped_n4_item";
+  }> = [
+    { level: "N5", code: "unmapped_n5_item" },
+    { level: "N4", code: "unmapped_n4_item" },
+  ];
+
+  const mappedCollections: ReadonlyArray<{
+    path: string;
+    items: ReadonlyArray<{ id: string; jlptLevel: string }>;
+    mappedIds: ReadonlySet<string>;
+  }> = [
+    { path: "kanji", items: bundle.kanji, mappedIds: mappedKanjiIds },
+    { path: "vocab", items: bundle.vocab, mappedIds: mappedVocabIds },
+    { path: "grammar", items: bundle.grammar, mappedIds: mappedGrammarIds },
+    { path: "dokkai", items: bundle.dokkai, mappedIds: mappedDokkaiIds },
+    { path: "choukai", items: choukaiList, mappedIds: mappedChoukaiIds },
+  ];
+
+  for (const { level, code } of requiredMappedLevels) {
+    for (const collection of mappedCollections) {
+      for (const item of collection.items) {
+        if (item.jlptLevel === level && !collection.mappedIds.has(item.id)) {
+          errors.push({
+            code,
+            path: collection.path,
+            itemId: item.id,
+            message: `${level} ${collection.path} "${item.id}" is not mapped to any unit.`,
+          });
+        }
+      }
     }
   }
 

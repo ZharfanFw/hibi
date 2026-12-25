@@ -1,0 +1,39 @@
+{
+  "choukai": {
+    "choukai-n4-s1-u02-closing-check": {
+      "unit": "n4-s1-u02-transitive-intransitive",
+      "turns": [
+        { "speaker": "kenji", "text": "ラカさん、今日の 片付けは もう 終えましたか。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "はい。テーブルの いすは 並べて ありますし、外の 電灯も 消して あります。", "pauseMs": 320 },
+        { "speaker": "kenji", "text": "助かります。あれ、奥の 窓が まだ 開いていますね。", "pauseMs": 300 },
+        { "speaker": "miki", "text": "あ、それは わたしが 少し 空気を 入れ替えたくて 開けて あるんです。でも もう 帰るから、閉めて くださいね。", "pauseMs": 340 },
+        { "speaker": "raka", "text": "わかりました。あと、レジの 下に 予約の カードが 落ちて いました。エアコンを 止めてから 窓を 閉めますね。", "pauseMs": 320 },
+        { "speaker": "miki", "text": "ありがとう。今日は 二人とも おつかれさま。", "pauseMs": 300 }
+      ]
+    }
+  },
+  "dialogues": {
+    "n4-s1-u02-polite": {
+      "unit": "n4-s1-u02-transitive-intransitive",
+      "turns": [
+        { "speaker": "miki", "text": "ラカさん、明日の 開店は 朝 九時です。準備の メモは 掲示板に 貼って ありますよ。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "はい、確認しました。もう テーブルに メニューが 並べて ありますね。", "pauseMs": 300 },
+        { "speaker": "miki", "text": "ええ。あ、でも 奥の 丸い テーブルが 一つ 壊れて いますから、気をつけて ください。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "わかりました。今、外の 電灯と 厨房の エアコンが 消えて いますか。", "pauseMs": 300 },
+        { "speaker": "miki", "text": "電灯は もう 消して ありますが、エアコンは まだ ついています。帰る 前に 止めて くださいね。", "pauseMs": 340 },
+        { "speaker": "raka", "text": "はい、エアコンを 止めてから 入口の ドアを 閉めます。", "pauseMs": 280 }
+      ]
+    },
+    "n4-s1-u02-casual": {
+      "unit": "n4-s1-u02-transitive-intransitive",
+      "turns": [
+        { "speaker": "haruka", "text": "おつかれさま、ラカ！ 閉店 まだ かかりそう？", "pauseMs": 280 },
+        { "speaker": "raka", "text": "もう すぐ 終わるよ。あ、ごめん、さっき 洗い物で コップを 一つ 割っちゃった。", "pauseMs": 320 },
+        { "speaker": "haruka", "text": "だいじょうぶ、けが なかった？ 床も 少し 汚れてるね。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "うん、平気。テーブルは もう ふいて あるし、タオルも 乾いてるよ。", "pauseMs": 300 },
+        { "speaker": "haruka", "text": "よかった。あ、店の ドアが ちょっと 開いてるけど、まだ 大丈夫？", "pauseMs": 300 },
+        { "speaker": "raka", "text": "あ、それは 空気を 入れ替えたいから 開けて あるんだ。あとで ちゃんと 閉めるよ。", "pauseMs": 300 }
+      ]
+    }
+  }
+}

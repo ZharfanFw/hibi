@@ -46,6 +46,8 @@ describe("conjugateVocab", () => {
           te: { surface: "買って", reading: "かって", romaji: "katte" },
           nai: { surface: "買わない", reading: "かわない", romaji: "kawanai" },
           ta: { surface: "買った", reading: "かった", romaji: "katta" },
+          potential: { surface: "買える", reading: "かえる", romaji: "kaeru" },
+          volitional: { surface: "買おう", reading: "かおう", romaji: "kaou" },
         },
       },
       {
@@ -56,6 +58,8 @@ describe("conjugateVocab", () => {
           te: { surface: "待って", reading: "まって", romaji: "matte" },
           nai: { surface: "待たない", reading: "またない", romaji: "matanai" },
           ta: { surface: "待った", reading: "まった", romaji: "matta" },
+          potential: { surface: "待てる", reading: "まてる", romaji: "materu" },
+          volitional: { surface: "待とう", reading: "まとう", romaji: "matou" },
         },
       },
       {
@@ -66,6 +70,8 @@ describe("conjugateVocab", () => {
           te: { surface: "帰って", reading: "かえって", romaji: "kaette" },
           nai: { surface: "帰らない", reading: "かえらない", romaji: "kaeranai" },
           ta: { surface: "帰った", reading: "かえった", romaji: "kaetta" },
+          potential: { surface: "帰れる", reading: "かえれる", romaji: "kaereru" },
+          volitional: { surface: "帰ろう", reading: "かえろう", romaji: "kaerou" },
         },
       },
       {
@@ -76,6 +82,8 @@ describe("conjugateVocab", () => {
           te: { surface: "飲んで", reading: "のんで", romaji: "nonde" },
           nai: { surface: "飲まない", reading: "のまない", romaji: "nomanai" },
           ta: { surface: "飲んだ", reading: "のんだ", romaji: "nonda" },
+          potential: { surface: "飲める", reading: "のめる", romaji: "nomeru" },
+          volitional: { surface: "飲もう", reading: "のもう", romaji: "nomou" },
         },
       },
       {
@@ -86,6 +94,8 @@ describe("conjugateVocab", () => {
           te: { surface: "遊んで", reading: "あそんで", romaji: "asonde" },
           nai: { surface: "遊ばない", reading: "あそばない", romaji: "asobanai" },
           ta: { surface: "遊んだ", reading: "あそんだ", romaji: "asonda" },
+          potential: { surface: "遊べる", reading: "あそべる", romaji: "asoberu" },
+          volitional: { surface: "遊ぼう", reading: "あそぼう", romaji: "asobou" },
         },
       },
       {
@@ -96,6 +106,8 @@ describe("conjugateVocab", () => {
           te: { surface: "死んで", reading: "しんで", romaji: "shinde" },
           nai: { surface: "死なない", reading: "しなない", romaji: "shinanai" },
           ta: { surface: "死んだ", reading: "しんだ", romaji: "shinda" },
+          potential: { surface: "死ねる", reading: "しねる", romaji: "shineru" },
+          volitional: { surface: "死のう", reading: "しのう", romaji: "shinou" },
         },
       },
       {
@@ -106,6 +118,8 @@ describe("conjugateVocab", () => {
           te: { surface: "書いて", reading: "かいて", romaji: "kaite" },
           nai: { surface: "書かない", reading: "かかない", romaji: "kakanai" },
           ta: { surface: "書いた", reading: "かいた", romaji: "kaita" },
+          potential: { surface: "書ける", reading: "かける", romaji: "kakeru" },
+          volitional: { surface: "書こう", reading: "かこう", romaji: "kakou" },
         },
       },
       {
@@ -116,6 +130,8 @@ describe("conjugateVocab", () => {
           te: { surface: "泳いで", reading: "およいで", romaji: "oyoide" },
           nai: { surface: "泳がない", reading: "およがない", romaji: "oyoganai" },
           ta: { surface: "泳いだ", reading: "およいだ", romaji: "oyoida" },
+          potential: { surface: "泳げる", reading: "およげる", romaji: "oyogeru" },
+          volitional: { surface: "泳ごう", reading: "およごう", romaji: "oyogou" },
         },
       },
       {
@@ -126,6 +142,8 @@ describe("conjugateVocab", () => {
           te: { surface: "話して", reading: "はなして", romaji: "hanashite" },
           nai: { surface: "話さない", reading: "はなさない", romaji: "hanasanai" },
           ta: { surface: "話した", reading: "はなした", romaji: "hanashita" },
+          potential: { surface: "話せる", reading: "はなせる", romaji: "hanaseru" },
+          volitional: { surface: "話そう", reading: "はなそう", romaji: "hanasou" },
         },
       },
     ];
@@ -152,6 +170,8 @@ describe("conjugateVocab", () => {
       te: { surface: "行って", reading: "いって", romaji: "itte" },
       nai: { surface: "行かない", reading: "いかない", romaji: "ikanai" },
       ta: { surface: "行った", reading: "いった", romaji: "itta" },
+      potential: { surface: "行ける", reading: "いける", romaji: "ikeru" },
+      volitional: { surface: "行こう", reading: "いこう", romaji: "ikou" },
     });
 
     const aru = conjugateVocab({
@@ -166,6 +186,12 @@ describe("conjugateVocab", () => {
       reading: "ない",
       romaji: "nai",
     });
+    expect(formsByKey(aru).potential).toEqual({
+      surface: "ありえる",
+      reading: "ありえる",
+      romaji: "arieru",
+    });
+    expect(formsByKey(aru).volitional).toBeUndefined();
 
     const motteiku = conjugateVocab({
       word: "もっていく",
@@ -227,6 +253,8 @@ describe("conjugateVocab", () => {
       te: { surface: "食べて", reading: "たべて", romaji: "tabete" },
       nai: { surface: "食べない", reading: "たべない", romaji: "tabenai" },
       ta: { surface: "食べた", reading: "たべた", romaji: "tabeta" },
+      potential: { surface: "食べられる", reading: "たべられる", romaji: "taberareru" },
+      volitional: { surface: "食べよう", reading: "たべよう", romaji: "tabeyou" },
     });
 
     const see = conjugateVocab({
@@ -241,6 +269,8 @@ describe("conjugateVocab", () => {
       te: { surface: "見て", reading: "みて", romaji: "mite" },
       nai: { surface: "見ない", reading: "みない", romaji: "minai" },
       ta: { surface: "見た", reading: "みた", romaji: "mita" },
+      potential: { surface: "見られる", reading: "みられる", romaji: "mirareru" },
+      volitional: { surface: "見よう", reading: "みよう", romaji: "miyou" },
     });
   });
 
@@ -258,6 +288,8 @@ describe("conjugateVocab", () => {
       te: { surface: "して", reading: "して", romaji: "shite" },
       nai: { surface: "しない", reading: "しない", romaji: "shinai" },
       ta: { surface: "した", reading: "した", romaji: "shita" },
+      potential: { surface: "できる", reading: "できる", romaji: "dekiru" },
+      volitional: { surface: "しよう", reading: "しよう", romaji: "shiyou" },
     });
 
     const study = conjugateVocab({
@@ -273,6 +305,8 @@ describe("conjugateVocab", () => {
       te: { surface: "勉強して", reading: "べんきょうして", romaji: "benkyou shite" },
       nai: { surface: "勉強しない", reading: "べんきょうしない", romaji: "benkyou shinai" },
       ta: { surface: "勉強した", reading: "べんきょうした", romaji: "benkyou shita" },
+      potential: { surface: "勉強できる", reading: "べんきょうできる", romaji: "benkyou dekiru" },
+      volitional: { surface: "勉強しよう", reading: "べんきょうしよう", romaji: "benkyou shiyou" },
     });
 
     const kuru = conjugateVocab({
@@ -288,6 +322,25 @@ describe("conjugateVocab", () => {
       te: { surface: "来て", reading: "きて", romaji: "kite" },
       nai: { surface: "来ない", reading: "こない", romaji: "konai" },
       ta: { surface: "来た", reading: "きた", romaji: "kita" },
+      potential: { surface: "来られる", reading: "こられる", romaji: "korareru" },
+      volitional: { surface: "来よう", reading: "こよう", romaji: "koyou" },
+    });
+
+    const kuruKana = conjugateVocab({
+      word: "くる",
+      reading: "くる",
+      romaji: "kuru",
+      partOfSpeech: "irregular-verb",
+    });
+    expect(formsByKey(kuruKana).potential).toEqual({
+      surface: "こられる",
+      reading: "こられる",
+      romaji: "korareru",
+    });
+    expect(formsByKey(kuruKana).volitional).toEqual({
+      surface: "こよう",
+      reading: "こよう",
+      romaji: "koyou",
     });
   });
 
@@ -355,7 +408,7 @@ describe("conjugateVocab", () => {
     });
   });
 
-  it("generates a 5-form conjugation table for every conjugatable N5 vocab entry", () => {
+  it("generates expected conjugation forms for every conjugatable N5 vocab entry", () => {
     const conjugatable = VOCAB_N5.filter((entry) =>
       isConjugatablePartOfSpeech(entry.partOfSpeech),
     );
@@ -364,13 +417,17 @@ describe("conjugateVocab", () => {
     for (const entry of conjugatable) {
       const table = conjugateVocab(entry);
       expect(table, `Missing conjugation table for ${entry.id}`).not.toBeNull();
-      expect(table?.forms.map((form) => form.key)).toEqual([
-        "dictionary",
-        "masu",
-        "te",
-        "nai",
-        "ta",
-      ]);
+      const isAru = (entry.word === "ある" || entry.word === "有る") && entry.reading === "ある";
+      const isVerb =
+        entry.partOfSpeech === "godan-verb" ||
+        entry.partOfSpeech === "ichidan-verb" ||
+        entry.partOfSpeech === "irregular-verb";
+      const expectedKeys = isVerb
+        ? isAru
+          ? ["dictionary", "masu", "te", "nai", "ta", "potential"]
+          : ["dictionary", "masu", "te", "nai", "ta", "potential", "volitional"]
+        : ["dictionary", "masu", "te", "nai", "ta"];
+      expect(table?.forms.map((form) => form.key)).toEqual(expectedKeys);
     }
   });
 });

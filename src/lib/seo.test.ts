@@ -88,6 +88,13 @@ describe("buildSitemapEntries", () => {
       "https://hibi.example.com/id/exams/ssw-food-processing-mini",
     );
     expect(urls).toContain("https://hibi.example.com/id/wrong-answers");
+    expect(urls).toContain("https://hibi.example.com/id/n4");
+    expect(urls).toContain("https://hibi.example.com/en/n4");
+    expect(urls).toContain("https://hibi.example.com/id/learn/n4-s1-u01-potential-form");
+    expect(urls).toContain("https://hibi.example.com/id/kanji/naosu");
+    expect(urls).toContain("https://hibi.example.com/id/vocab/naosu");
+    expect(urls).toContain("https://hibi.example.com/id/bunpou/potential-form");
+    expect(urls).toContain("https://hibi.example.com/id/dokkai/s1-u01-baito-memo");
     expect(urls.every((u) => !u.includes("undefined"))).toBe(true);
 
     const homeId = entries.find((e) => e.url === "https://hibi.example.com/id");

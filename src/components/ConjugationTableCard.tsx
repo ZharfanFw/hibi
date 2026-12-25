@@ -25,6 +25,10 @@ function getFormLabel(
       return messages.vocab.formNai;
     case "ta":
       return messages.vocab.formTa;
+    case "potential":
+      return messages.vocab.formPotential;
+    case "volitional":
+      return messages.vocab.formVolitional;
   }
 }
 

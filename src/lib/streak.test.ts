@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HIRAGANA_LIST, KATAKANA_LIST } from "@/data/kana";
+import type { LearningStage, LearningUnit } from "./content/schema";
 import {
   BADGE_RULES,
   applyMeaningfulActivity,
@@ -8,6 +9,7 @@ import {
   getDailyGoalProgress,
   getIsoWeekKey,
   getLocalDateKey,
+  isStageCompleted,
   recordStreakActivity,
 } from "./streak";
 import { createDefaultSnapshot, type ProgressSnapshot } from "./storage";
@@ -359,5 +361,180 @@ describe("badge engine", () => {
     expect(withKatakana.badges["katakana-complete"]).toBeDefined();
     expect(BADGE_RULES.some((rule) => rule.id === "streak-30")).toBe(true);
     expect(BADGE_RULES.some((rule) => rule.id === "unit-n5-12")).toBe(true);
+    expect(BADGE_RULES.some((rule) => rule.id === "stage-n4-s1")).toBe(true);
+  });
+
+  it("isolates legacy N5 unit badges from N4 units sharing order numbers 1..5", () => {
+    const n4Units: LearningUnit[] = [1, 2, 3, 4, 5].map((order) => ({
+      id: order === 5 ? "n4-s1-r01-s1-checkpoint" : `n4-s1-u0${order}-unit`,
+      slug: `n4-unit-${order}`,
+      order,
+      level: "N4",
+      stageId: "n4-s1",
+      unitKind: order === 5 ? "review" : "study",
+      title: { id: `Unit N4 ${order}`, en: `N4 Unit ${order}` },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 20,
+      kanjiIds: [],
+      vocabIds: [],
+      grammarIds: [],
+      dokkaiIds: [],
+      miniCheck: [
+        {
+          id: `q-n4-${order}`,
+          type: "vocab",
+          prompt: { id: "Pilih.", en: "Choose." },
+          options: [
+            { id: "a", label: { id: "A", en: "A" } },
+            { id: "b", label: { id: "B", en: "B" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "A.", en: "A." },
+        },
+      ],
+      sourceType: "original",
+    }));
+    const n5Unit1: LearningUnit = {
+      ...n4Units[0],
+      id: "n5-s1-u01-self-intro",
+      slug: "n5-self-intro",
+      order: 1,
+      level: "N5",
+      stageId: "n5-s1",
+    };
+
+    const snapshot = createDefaultSnapshot("UTC");
+    snapshot.unitProgress["n4-s1-u01-unit"] = {
+      unitId: "n4-s1-u01-unit",
+      completedItemIds: [],
+      miniCheckBestScore: 100,
+      miniCheckAttempts: 1,
+      completedAt: "2026-12-20T04:00:00.000Z",
+      lastVisitedAt: "2026-12-20T04:00:00.000Z",
+    };
+
+    const afterN4Unit1 = evaluateBadges(
+      snapshot,
+      "2026-12-20T12:00:00.000Z",
+      "UTC",
+      [n5Unit1, ...n4Units],
+      [],
+    );
+    expect(afterN4Unit1.badges["unit-n5-01"]).toBeUndefined();
+    expect(afterN4Unit1.badges["stage-n4-s1"]).toBeUndefined();
+
+    const withN5Unit1 = createDefaultSnapshot("UTC");
+    withN5Unit1.unitProgress["n5-s1-u01-self-intro"] = {
+      unitId: "n5-s1-u01-self-intro",
+      completedItemIds: [],
+      miniCheckBestScore: 100,
+      miniCheckAttempts: 1,
+      completedAt: "2026-12-20T05:00:00.000Z",
+      lastVisitedAt: "2026-12-20T05:00:00.000Z",
+    };
+    const afterN5Unit1 = evaluateBadges(
+      withN5Unit1,
+      "2026-12-20T12:00:00.000Z",
+      "UTC",
+      [n5Unit1, ...n4Units],
+      [],
+    );
+    expect(afterN5Unit1.badges["unit-n5-01"]).toBeDefined();
+  });
+
+  it("evaluates stage-n4-s1 milestone only when all study and review units in n4-s1 are completed", () => {
+    const n4Units: LearningUnit[] = [1, 2, 3, 4, 5].map((order) => ({
+      id: order === 5 ? "n4-s1-r01-s1-checkpoint" : `n4-s1-u0${order}-unit`,
+      slug: `n4-unit-${order}`,
+      order,
+      level: "N4",
+      stageId: "n4-s1",
+      unitKind: order === 5 ? "review" : "study",
+      title: { id: `Unit N4 ${order}`, en: `N4 Unit ${order}` },
+      summary: { id: "Ringkasan.", en: "Summary." },
+      estimatedMinutes: 20,
+      kanjiIds: [],
+      vocabIds: [],
+      grammarIds: [],
+      dokkaiIds: [],
+      miniCheck: [
+        {
+          id: `q-n4-stage-${order}`,
+          type: "vocab",
+          prompt: { id: "Pilih.", en: "Choose." },
+          options: [
+            { id: "a", label: { id: "A", en: "A" } },
+            { id: "b", label: { id: "B", en: "B" } },
+          ],
+          answerOptionId: "a",
+          explanation: { id: "A.", en: "A." },
+        },
+      ],
+      sourceType: "original",
+    }));
+    const n4Stage1: LearningStage = {
+      id: "n4-s1",
+      track: "jlpt-n4",
+      level: "N4",
+      order: 1,
+      title: { id: "Stage 1 N4", en: "N4 Stage 1" },
+      description: { id: "Deskripsi.", en: "Description." },
+      defaultRomaji: false,
+      defaultFuriganaMode: "beyond-n5",
+      optionalSkip: false,
+      unitIds: [
+        "n4-s1-u01-unit",
+        "n4-s1-u02-unit",
+        "n4-s1-u03-unit",
+        "n4-s1-u04-unit",
+      ],
+      reviewUnitId: "n4-s1-r01-s1-checkpoint",
+    };
+
+    const snapshot = createDefaultSnapshot("UTC");
+    for (const unitId of n4Stage1.unitIds) {
+      snapshot.unitProgress[unitId] = {
+        unitId,
+        completedItemIds: [],
+        miniCheckBestScore: 90,
+        miniCheckAttempts: 1,
+        completedAt: "2026-12-20T04:00:00.000Z",
+        lastVisitedAt: "2026-12-20T04:00:00.000Z",
+      };
+    }
+
+    expect(isStageCompleted(snapshot, "missing-stage", [n4Stage1], n4Units)).toBe(false);
+    expect(isStageCompleted(snapshot, "n4-s1", [n4Stage1], n4Units)).toBe(false);
+
+    const partial = evaluateBadges(
+      snapshot,
+      "2026-12-20T12:00:00.000Z",
+      "UTC",
+      n4Units,
+      [n4Stage1],
+    );
+    expect(partial.badges["stage-n4-s1"]).toBeUndefined();
+    expect(partial.badges["unit-n5-01"]).toBeUndefined();
+
+    snapshot.unitProgress[n4Stage1.reviewUnitId] = {
+      unitId: n4Stage1.reviewUnitId,
+      completedItemIds: [],
+      miniCheckBestScore: 95,
+      miniCheckAttempts: 1,
+      completedAt: "2026-12-21T04:00:00.000Z",
+      lastVisitedAt: "2026-12-21T04:00:00.000Z",
+    };
+
+    expect(isStageCompleted(snapshot, "n4-s1", [n4Stage1], n4Units)).toBe(true);
+    const complete = evaluateBadges(
+      snapshot,
+      "2026-12-21T12:00:00.000Z",
+      "UTC",
+      n4Units,
+      [n4Stage1],
+    );
+    expect(complete.badges["stage-n4-s1"]).toBeDefined();
+    expect(complete.badges["unit-n5-01"]).toBeUndefined();
+    expect(complete.badges["unit-n5-05"]).toBeUndefined();
   });
 });

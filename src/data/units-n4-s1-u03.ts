@@ -1,0 +1,676 @@
+import type { LearningUnit, TokenSegment } from "@/lib/content/schema";
+
+const s = (
+  surface: string,
+  romaji?: string,
+  reading?: string,
+  preserveFurigana?: boolean,
+): TokenSegment => ({
+  surface,
+  ...(reading ? { reading } : {}),
+  ...(romaji ? { romaji } : {}),
+  ...(preserveFurigana ? { preserveFurigana: true } : {}),
+});
+
+/** Marks irregular/ateji readings so beyond-n5 preserves furigana. */
+const sf = (surface: string, romaji: string, reading: string): TokenSegment =>
+  s(surface, romaji, reading, true);
+
+const U03_CORE = [
+  "vocab-n4-junbi-suru",
+  "vocab-n4-katazukeru",
+  "vocab-n4-kakunin-suru",
+  "vocab-n4-renraku-suru",
+  "vocab-n4-shuukan",
+  "vocab-n4-undou-suru",
+  "vocab-n4-tsuzukeru",
+  "vocab-n4-tsuzuku",
+  "vocab-n4-nareru",
+  "vocab-n4-nemuru",
+  "vocab-n4-hayaoki",
+  "vocab-n4-zangyou",
+  "vocab-n4-kisoku",
+  "vocab-n4-seiri-suru",
+  "vocab-n4-memo",
+  "vocab-n4-rokuon-suru",
+  "vocab-n4-chokin-suru",
+  "vocab-n4-maniau",
+  "vocab-n4-fukushuu-suru",
+  "vocab-n4-yoshuu-suru",
+  "vocab-n4-tsutaeru",
+] as const;
+
+const U03_BONUS = [
+  "vocab-n4-chikoku",
+  "vocab-n4-nikki",
+  "vocab-n4-kyuukei",
+] as const;
+
+const U03_KANJI = [
+  "kanji-n4-shuu",
+  "kanji-n4-tashika",
+  "kanji-n4-ren",
+  "kanji-n4-un",
+  "kanji-n4-dou",
+  "kanji-n4-tsuzuku",
+  "kanji-n4-nareru",
+] as const;
+
+/**
+ * JLPT N4 Stage 1 Unit 3 (order: 3 within Track jlpt-n4, tier: "free").
+ * Year-2 campus + cafe baito balance: advance prep, habits, and gradual change.
+ * Wired into CONTENT_BUNDLE in Ticket 10.
+ */
+export const UNIT_N4_S1_U03: LearningUnit = {
+  id: "n4-s1-u03-prep-and-habits",
+  slug: "n4-s1-u03-prep-and-habits",
+  stageId: "n4-s1",
+  unitKind: "study",
+  order: 3,
+  level: "N4",
+  tier: "free",
+  sourceType: "original",
+  estimatedMinutes: 30,
+  title: {
+    id: "Persiapan, Kebiasaan & Perubahan (〜ておく・〜ようにする・〜ようになる)",
+    en: "Preparation, Habits & Change (〜ておく, 〜ようにする, 〜ようになる)",
+  },
+  summary: {
+    id: "Kuasai tindakan persiapan sebelumnya (〜ておく / 〜とく), membangun kebiasaan secara sadar (〜ようにする), serta memotret perubahan kemampuan atau kebiasaan (〜ようになる vs 〜なくなる).",
+    en: "Master advance preparation (〜ておく / casual 〜とく), intentional habit-building (〜ようにする), and gradual shifts in ability or routine (〜ようになる vs 〜なくなる).",
+  },
+  canDo: {
+    id: "Setelah unit ini, kamu bisa menjelaskan langkah persiapan sebelum kuliah/kerja, menyampaikan usaha membangun kebiasaan baik, serta menceritakan kemajuan kemampuan atau kebiasaan buruk yang sudah berhenti.",
+    en: "After this unit, you can describe advance preparations for school or work, express ongoing efforts to build habits, and talk about new abilities or habits you have stopped.",
+  },
+  storyOpener: {
+    id: "Memasuki tahun kedua kuliah, jadwal seminar Raka dan Siti semakin padat berdampingan dengan shift kafe. Setelah sempat hampir terlambat dan kewalahan dengan catatan kuliah, mereka belajar menyiapkan materi lebih dulu (〜ておく), membangun rutinitas harian bersama (〜ようにする), dan merasakan perubahan nyata — pekerjaan kafe cepat dihafal (〜ようになる) serta lupa kabar maupun telat perlahan menghilang (〜なくなる).",
+    en: "Entering sophomore year, Raka and Siti juggle heavier seminar loads alongside cafe shifts. After nearly arriving late and losing track of notes, they practice preparing ahead (〜ておく), building daily habits (〜ようにする), and tracking real progress—picking up tasks faster (〜ようになる) and no longer forgetting updates or running late (〜なくなる).",
+  },
+  prerequisiteUnitIds: ["n4-s1-u02-transitive-intransitive"],
+  kanjiIds: [...U03_KANJI],
+  coreVocabIds: [...U03_CORE],
+  bonusVocabIds: [...U03_BONUS],
+  vocabIds: [...U03_CORE, ...U03_BONUS],
+  grammarIds: [
+    "grammar-n4-te-oku",
+    "grammar-n4-you-ni-suru",
+    "grammar-n4-you-ni-naru",
+    "grammar-n4-naku-naru",
+  ],
+  dokkaiIds: ["dokkai-n4-s1-u03-study-habit-diary"],
+  choukaiIds: ["choukai-n4-s1-u03-study-baito-balance"],
+  dialogues: [
+    {
+      id: "dlg-n4-s1-u03-polite",
+      register: "polite",
+      title: {
+        id: "Persiapan Seminar & Rutinitas Shift (Raka & Siti — Sopan)",
+        en: "Seminar Prep & Shift Routine (Raka & Siti — Polite)",
+      },
+      context: {
+        id: "Di perpustakaan kampus, Raka dan Siti bertukar cerita tentang cara mengatur persiapan seminar dan mengatasi jadwal lembur paruh waktu.",
+        en: "At the campus library, Raka and Siti compare notes on preparing for seminar and juggling part-time overtime.",
+      },
+      audio: { url: "/audio/dialogues-n4/n4-s1-u03-polite.mp3" },
+      turns: [
+        {
+          speaker: "Raka",
+          segments: [
+            s("シティさん、", "Siti-san,"),
+            s("来週", "raishuu", "らいしゅう"),
+            s("の", "no"),
+            s("ゼミ", "zemi"),
+            s("の", "no"),
+            s("準備", "junbi", "じゅんび"),
+            s("は", "wa"),
+            s("もう", "mou"),
+            s("始めましたか。", "hajimemashita ka.", "はじめましたか"),
+          ],
+          translation: {
+            id: "Siti, apakah persiapan seminar minggu depan sudah dimulai?",
+            en: "Siti, have you already started preparing for next week's seminar?",
+          },
+        },
+        {
+          speaker: "Siti",
+          segments: [
+            s("はい、", "Hai,"),
+            s("資料", "shiryou", "しりょう"),
+            s("を", "o"),
+            s("整理して、", "seiri shite,", "せいりして"),
+            s("大事な", "daiji na", "だいじな"),
+            s("ところは", "tokoro wa"),
+            s("メモ", "memo"),
+            s("を", "o"),
+            s("取って", "totte", "とって"),
+            s("おきました。", "okimashita."),
+          ],
+          translation: {
+            id: "Sudah, saya merapikan materinya dan mencatat bagian penting terlebih dahulu.",
+            en: "Yes, I organized the handouts and took notes on the key points in advance.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("さすがですね。", "Sasuga desu ne."),
+            s("ぼくは", "Boku wa"),
+            s("バイト", "baito"),
+            s("の", "no"),
+            s("残業", "zangyou", "ざんぎょう"),
+            s("が", "ga"),
+            s("続いて", "tsuzuite", "つづいて"),
+            s("いて、", "ite,"),
+            s("なかなか", "nakanaka"),
+            s("予習", "yoshuu", "よしゅう"),
+            s("の", "no"),
+            s("時間", "jikan", "じかん"),
+            s("が", "ga"),
+            s("取れません。", "toremasen.", "とれません"),
+          ],
+          translation: {
+            id: "Keren sekali ya. Lembur shift kafe saya sedang beruntun terus, jadi sulit meluangkan waktu untuk persiapan kuliah.",
+            en: "Impressive as always. My cafe overtime shifts have been back to back, so I can barely find time to prep for class.",
+          },
+        },
+        {
+          speaker: "Siti",
+          segments: [
+            s("大変ですね。", "Taihen desu ne.", "たいへんですね"),
+            s("でも、", "Demo,"),
+            s("毎日", "mainichi", "まいにち"),
+            s("少しずつ", "sukoshi zutsu", "すこしずつ"),
+            s("復習する", "fukushuu suru", "ふくしゅうする"),
+            s("ように", "you ni"),
+            s("すれば、", "sureba,"),
+            s("きっと", "kitto"),
+            s("慣れますよ。", "naremasu yo.", "なれますよ"),
+          ],
+          translation: {
+            id: "Berat juga ya. Tetapi kalau dibiasakan mengulas sedikit demi sedikit setiap hari, pasti akan terbiasa kok.",
+            en: "That sounds tough. Still, if you make an effort to review a little each day, you will surely get used to it.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("そうですね。", "Sou desu ne."),
+            s("これからは", "Kore kara wa"),
+            s("夜", "yoru", "よる"),
+            s("早く", "hayaku", "はやく"),
+            s("眠って、", "nemutte,", "ねむって"),
+            s("電車", "densha", "でんしゃ"),
+            s("に", "ni"),
+            s("間に合う", "maniau", "まにあう"),
+            s("ように", "you ni"),
+            s("早起きします。", "hayaoki shimasu.", "はやおきします"),
+          ],
+          translation: {
+            id: "Betul juga. Mulai sekarang saya akan tidur lebih awal di malam hari dan bangun pagi supaya sempat mengejar kereta.",
+            en: "You are right. From now on I will sleep earlier at night and wake up early to catch the train on time.",
+          },
+        },
+        {
+          speaker: "Siti",
+          segments: [
+            s("いい", "Ii"),
+            s("習慣ですね。", "shuukan desu ne.", "しゅうかんですね"),
+            s("あ、", "A,"),
+            s("資料", "shiryou", "しりょう"),
+            s("に", "ni"),
+            s("変更", "henkou", "へんこう"),
+            s("が", "ga"),
+            s("あったら、", "attara,"),
+            s("すぐ", "sugu"),
+            s("わたしに", "watashi ni"),
+            s("連絡して", "renraku shite", "れんらくして"),
+            s("くださいね。", "kudasai ne."),
+          ],
+          translation: {
+            id: "Kebiasaan yang bagus. Oh, kalau ada perubahan pada materi, tolong segera hubungi saya ya.",
+            en: "That is a good habit. Oh, if there are any changes to the handouts, please let me know right away.",
+          },
+        },
+      ],
+    },
+    {
+      id: "dlg-n4-s1-u03-casual",
+      register: "casual",
+      title: {
+        id: "Obrolan Santai Tentang Kebiasaan Baru (Haruka & Raka — Kasual)",
+        en: "Casual Chat About New Habits (Haruka & Raka — Casual)",
+      },
+      context: {
+        id: "Haruka menanyakan kabar kerja dan kuliah Raka dalam ragam santai, termasuk bentuk kontraksi 「〜とく」 (dari 〜ておく).",
+        en: "Haruka checks in on Raka's shifts and classes using casual speech, including the 〜とく contraction for 〜ておく.",
+      },
+      audio: { url: "/audio/dialogues-n4/n4-s1-u03-casual.mp3" },
+      turns: [
+        {
+          speaker: "Haruka",
+          segments: [
+            s("ラカ、", "Raka,"),
+            s("最近", "saikin", "さいきん"),
+            s("バイトにも", "baito ni mo"),
+            s("だいぶ", "daibu"),
+            s("慣れた？", "nareta?", "なれた"),
+          ],
+          translation: {
+            id: "Raka, belakangan sudah mulai terbiasa dengan kerja paruh waktunya?",
+            en: "Raka, have you gotten pretty used to your part-time job lately?",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("うん、", "Un,"),
+            s("やっと", "yatto"),
+            s("仕事", "shigoto", "しごと"),
+            s("が", "ga"),
+            s("覚えられる", "oboerareru", "おぼえられる"),
+            s("ように", "you ni"),
+            s("なったよ。", "natta yo."),
+            s("前に", "Mae ni", "まえに"),
+            s("比べて、", "kurabete,", "くらべて"),
+            s("店長", "tenchou", "てんちょう"),
+            s("に", "ni"),
+            s("聞く", "kiku", "きく"),
+            s("こと", "koto"),
+            s("も", "mo"),
+            s("少なく", "sukunaku", "すくなく"),
+            s("なった。", "natta."),
+          ],
+          translation: {
+            id: "Iya, akhirnya aku jadi bisa menghafal pekerjaannya. Dibanding dulu, bertanya ke manajer juga berkurang.",
+            en: "Yeah, I am finally able to remember all the tasks. Compared to before, I ask the manager less often too.",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("すごいじゃん！", "Sugoi jan!"),
+            s("授業", "Jugyou", "じゅぎょう"),
+            s("の", "no"),
+            s("予習", "yoshuu", "よしゅう"),
+            s("とか", "toka"),
+            s("復習", "fukushuu", "ふくしゅう"),
+            s("は", "wa"),
+            s("大丈夫？", "daijoubu?", "だいじょうぶ"),
+          ],
+          translation: {
+            id: "Keren banget! Persiapan dan ulasan kuliahmu aman kan?",
+            en: "That is awesome! Are you doing okay with class prep and review?",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("大丈夫。", "Daijoubu.", "だいじょうぶ"),
+            s("大事な", "Daiji na", "だいじな"),
+            s("話", "hanashi", "はなし"),
+            s("は", "wa"),
+            s("録音しとくし、", "rokuon shitoku shi,", "ろくおんしとくし"),
+            s("帰ったら", "kaettara", "かえったら"),
+            s("すぐ", "sugu"),
+            s("机", "tsukue", "つくえ"),
+            s("を", "o"),
+            s("片付ける", "katazukeru", "かたづける"),
+            s("ように", "you ni"),
+            s("してるんだ。", "shiteru nda."),
+          ],
+          translation: {
+            id: "Aman. Penjelasan penting aku rekam dulu, terus begitu pulang aku berusaha langsung merapikan meja.",
+            en: "Yeah! I record important explanations ahead of time, and I try to tidy up my desk right after getting home.",
+          },
+        },
+        {
+          speaker: "Haruka",
+          segments: [
+            s("えらいね。", "Erai ne."),
+            s("あ、", "A,"),
+            s("そういえば", "sou ieba"),
+            s("前", "mae", "まえ"),
+            s("は", "wa"),
+            s("よく", "yoku"),
+            s("遅刻してた", "chikoku shiteta", "ちこくしてた"),
+            s("けど、", "kedo,"),
+            s("最近", "saikin", "さいきん"),
+            s("は", "wa"),
+            s("全然", "zenzen", "ぜんぜん"),
+            s("しないね。", "shinai ne."),
+          ],
+          translation: {
+            id: "Hebat ya. Oh iya, dulu kamu kan sering telat, tapi belakangan nggak pernah sama sekali ya.",
+            en: "Nice discipline. Come to think of it, you used to be late a lot, and lately not at all.",
+          },
+        },
+        {
+          speaker: "Raka",
+          segments: [
+            s("へへ、", "Hehe,"),
+            s("規則正しく", "kisoku tadashiku", "きそくただしく"),
+            s("眠る", "nemuru", "ねむる"),
+            s("ように", "you ni"),
+            s("したら、", "shitara,"),
+            s("遅刻しなく", "chikoku shinaku", "ちこくしなく"),
+            s("なったよ。", "natta yo."),
+            s("あと、", "Ato,"),
+            s("お給料", "okyuuryou", "おきゅうりょう"),
+            s("も", "mo"),
+            s("少し", "sukoshi", "すこし"),
+            s("貯金してる！", "chokin shiteru!", "ちょきんしてる"),
+          ],
+          translation: {
+            id: "Hehe, begitu aku membiasakan tidur teratur, aku jadi nggak telat lagi. Terus gajiku juga mulai ditabung sedikit!",
+            en: "Hehe, once I made myself sleep regularly, I stopped being late. Oh, and I am saving part of my pay too!",
+          },
+        },
+      ],
+    },
+  ],
+  cultureNote: {
+    id: "Dalam kehidupan mahasiswa dan pekerja paruh waktu di Jepang, persiapan sebelumnya (予習・準備・メモ) dan komunikasi tepat waktu (連絡・報告) sangat dihargai — bahkan dalam obrolan santai antarteman sering muncul kontraksi 「〜とく」 (買っとく, 録音しとく, 伝えとく) untuk menyatakan sudah/akan disiapkan lebih dulu. Saat mulai terbiasa dengan pola hidup teratur (規則正しい生活), gunakan 「〜ようになる」 untuk kemajuan kemampuan dan 「〜なくなる」 untuk hal buruk yang sudah berhenti terjadi.",
+    en: "In Japanese campus and part-time work life, advance prep (予習, 準備, memos) and prompt updates (連絡) matter greatly. Casual speech frequently contracts 〜ておく into 〜とく (買っとく, 録音しとく). Use 〜ようになる for growing abilities and 〜なくなる for old habits that have stopped.",
+  },
+  miniCheck: [
+    {
+      id: "n4-s1-u03-mc-q1",
+      type: "grammar",
+      prompt: {
+        id: "Besok ada seminar penting. Raka berencana merapikan materi terlebih dahulu malam ini sebagai persiapan.",
+        en: "There is an important seminar tomorrow. Raka plans to organize the handouts tonight in advance.",
+      },
+      segments: [
+        sf("明日", "Ashita", "あした"),
+        s("の", "no"),
+        s("ゼミ", "zemi"),
+        s("の", "no"),
+        s("ために、", "tame ni,"),
+        s("今夜", "konya", "こんや"),
+        s("のうちに", "no uchi ni"),
+        s("資料", "shiryou", "しりょう"),
+        s("を", "o"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "整理しておきます", en: "整理しておきます" } },
+        { id: "b", label: { id: "整理してあります", en: "整理してあります" } },
+        { id: "c", label: { id: "整理しておいています", en: "整理しておいています" } },
+        { id: "d", label: { id: "整理していました", en: "整理していました" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Dengan objek を dan maksud persiapan untuk seminar besok, bentuk yang tepat adalah 〜ておきます → 整理しておきます. 整理してあります memotret keadaan hasil (biasanya memakai が), 整理しておいています tidak alami untuk rencana persiapan mendatang, dan 整理していました adalah aksi lampau berkelanjutan.",
+        en: "With を and future advance prep, use 整理しておきます. 整理してあります describes an existing result state (normally with が), 整理しておいています is unnatural here, and 整理していました is past progressive.",
+      },
+      refIds: ["grammar-n4-te-oku", "vocab-n4-seiri-suru"],
+    },
+    {
+      id: "n4-s1-u03-mc-q2",
+      type: "grammar",
+      prompt: {
+        id: "Dalam obrolan santai dengan Raka, Haruka ingin meminta: 'Bagian pentingnya tolong rekam dulu ya' (bentuk kasual dari 録音しておいてね).",
+        en: "Chatting casually with Raka, Haruka asks him to record the important part ahead of time (casual form of 録音しておいてね).",
+      },
+      segments: [
+        s("大事な", "Daiji na", "だいじな"),
+        s("ところ、", "tokoro,"),
+        s("スマホ", "sumaho"),
+        s("で", "de"),
+        s("（　）ね。", "() ne."),
+      ],
+      options: [
+        { id: "a", label: { id: "録音しといて", en: "録音しといて" } },
+        { id: "b", label: { id: "録音しどいて", en: "録音しどいて" } },
+        { id: "c", label: { id: "録音しておかない", en: "録音しておかない" } },
+        { id: "d", label: { id: "録音しとる", en: "録音しとる" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Kontraksi santai 〜ておく → 〜とく, sehingga 〜ておいて menjadi 〜といて → 録音しといて. 録音しどいて salah karena 〜どく hanya untuk 〜でおく (mis. 読んどく). 録音しておかない berarti tidak merekam, dan 録音しとる bukan bentuk permintaan.",
+        en: "〜ておいて contracts casually to 〜といて (録音しといて). 〜どいて is only for 〜でおく verbs (e.g., 読んどく), 〜ておかない is negative, and しとる is dialectal progressive.",
+      },
+      refIds: ["grammar-n4-te-oku", "vocab-n4-rokuon-suru"],
+    },
+    {
+      id: "n4-s1-u03-mc-q3",
+      type: "grammar",
+      prompt: {
+        id: "Sejak tahun kedua kuliah, Raka secara sadar menjaga rutinitas berolahraga dua puluh menit setiap pagi.",
+        en: "Since sophomore year, Raka consciously keeps up a routine of exercising twenty minutes every morning.",
+      },
+      segments: [
+        s("毎日", "Mainichi", "まいにち"),
+        s("朝", "asa", "あさ"),
+        s("二十分", "nijuppun", "にじゅっぷん"),
+        s("（　）ように", "() you ni"),
+        s("しています。", "shite imasu."),
+      ],
+      options: [
+        { id: "a", label: { id: "運動", en: "運動" } },
+        { id: "b", label: { id: "運動の", en: "運動の" } },
+        { id: "c", label: { id: "運動する", en: "運動する" } },
+        { id: "d", label: { id: "運動した", en: "運動した" } },
+      ],
+      answerOptionId: "c",
+      explanation: {
+        id: "Pola 〜ようにしています wajib menempel pada kata kerja bentuk kamus (運動する) atau bentuk ない. Kata benda polos (運動), 運動の, atau bentuk lampau (運動した) tidak gramatikal di depan ようにしています.",
+        en: "〜ようにしています attaches to dictionary-form (運動する) or ない-form verbs—never a bare noun, noun+の, or past tense.",
+      },
+      refIds: ["grammar-n4-you-ni-suru", "vocab-n4-undou-suru"],
+    },
+    {
+      id: "n4-s1-u03-mc-q4",
+      type: "situation",
+      prompt: {
+        id: "Miki berpesan kepada para staf paruh waktu agar berusaha jangan sampai terlambat pada hari shift.",
+        en: "Miki asks the part-time staff to make sure they are not late on shift days.",
+      },
+      segments: [
+        s("シフト", "Shifuto", "しふと"),
+        s("の", "no"),
+        s("日", "hi", "ひ"),
+        s("は、", "wa,"),
+        s("遅刻", "chikoku", "ちこく"),
+        s("（　）ように", "() you ni"),
+        s("して", "shite"),
+        s("ください。", "kudasai."),
+      ],
+      options: [
+        { id: "a", label: { id: "する", en: "する" } },
+        { id: "b", label: { id: "しない", en: "しない" } },
+        { id: "c", label: { id: "して", en: "して" } },
+        { id: "d", label: { id: "しなく", en: "しなく" } },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Untuk pesan usaha menghindari sesuatu ('usahakan jangan terlambat'), gunakan V-ない + ようにしてください → 遅刻しないようにしてください. する membalik maknanya menjadi menyuruh terlambat, して dan しなく tidak bisa langsung mendahului ように.",
+        en: "To ask someone to avoid an action, use V-ない + ようにしてください (遅刻しないようにしてください). する means the opposite, and して/しなく are invalid before ように.",
+      },
+      refIds: ["grammar-n4-you-ni-suru", "vocab-n4-chikoku"],
+    },
+    {
+      id: "n4-s1-u03-mc-q5",
+      type: "grammar",
+      prompt: {
+        id: "Setelah berlatih setiap hari, Siti akhirnya jadi bisa membaca koran bahasa Jepang.",
+        en: "After practicing every day, Siti has finally become able to read Japanese newspapers.",
+      },
+      segments: [
+        s("毎日", "Mainichi", "まいにち"),
+        s("練習して、", "renshuu shite,", "れんしゅうして"),
+        s("日本語", "nihongo", "にほんご"),
+        s("の", "no"),
+        s("新聞", "shinbun", "しんぶん"),
+        s("が", "ga"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "読めるようになりました", en: "読めるようになりました" } },
+        { id: "b", label: { id: "読めるになりました", en: "読めるになりました" } },
+        { id: "c", label: { id: "読めないようになりました", en: "読めないようになりました" } },
+        { id: "d", label: { id: "読むようにします", en: "読むようにします" } },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Perubahan kemampuan dari tidak bisa menjadi bisa memakai V-可能形 + ようになりました → 読めるようになりました. 読めるになりました salah karena menghilangkan よう, 読めないようになりました bermakna terbalik ('jadi tidak bisa'), dan 読むようにします menyatakan usaha membangun kebiasaan, bukan perubahan kemampuan yang sudah tercapai.",
+        en: "Gaining an ability uses V-potential + ようになりました (読めるようになりました). 読めるになりました omits よう, 読めないようになりました reverses the meaning, and 読むようにします states an intentional effort rather than attained ability.",
+      },
+      refIds: ["grammar-n4-you-ni-naru", "grammar-n4-potential-form"],
+    },
+    {
+      id: "n4-s1-u03-mc-q6",
+      type: "grammar",
+      prompt: {
+        id: "Dulu Raka sering terlambat ke kelas pagi, tetapi sejak terus bangun pagi kebiasaan itu berhenti total.",
+        en: "Raka used to be late to morning class often, but once he kept waking up early that stopped happening.",
+      },
+      segments: [
+        s("早起き", "Hayaoki", "はやおき"),
+        s("を", "o"),
+        s("続けたら、", "tsuzuketara,", "つづけたら"),
+        s("朝", "asa", "あさ"),
+        s("の", "no"),
+        s("授業", "jugyou", "じゅぎょう"),
+        s("に", "ni"),
+        s("（　）。", "()."),
+      ],
+      options: [
+        { id: "a", label: { id: "遅刻しないくなりました", en: "遅刻しないくなりました" } },
+        { id: "b", label: { id: "遅刻するようになりました", en: "遅刻するようになりました" } },
+        { id: "c", label: { id: "遅刻しないなりました", en: "遅刻しないなりました" } },
+        { id: "d", label: { id: "遅刻しなくなりました", en: "遅刻しなくなりました" } },
+      ],
+      answerOptionId: "d",
+      explanation: {
+        id: "Perubahan berhenti melakukan kebiasaan memakai V-ない (buang い) + くなりました → 遅刻しなくなりました. Pilihan (a) dan (c) salah konjugasi karena い belum dibuang/diubah menjadi く, sedangkan (b) justru berarti 'mulai menjadi sering terlambat'.",
+        en: "Stopping a habit takes V-ない (drop い) + くなりました → 遅刻しなくなりました. Options (a) and (c) fail to change い to く, and (b) flips the meaning to 'started being late'.",
+      },
+      refIds: ["grammar-n4-naku-naru", "vocab-n4-hayaoki", "vocab-n4-chikoku"],
+    },
+    {
+      id: "n4-s1-u03-mc-q7",
+      type: "vocab",
+      prompt: {
+        id: "Di dalam kereta pulang, Siti membiasakan diri mengulas kembali materi tata bahasa yang baru dipelajari hari ini.",
+        en: "On the train home, Siti makes a habit of reviewing the grammar she learned today.",
+      },
+      segments: [
+        s("帰り", "Kaeri", "かえり"),
+        s("の", "no"),
+        s("電車", "densha", "でんしゃ"),
+        s("で、", "de,"),
+        sf("今日", "kyou", "きょう"),
+        s("の", "no"),
+        s("文法", "bunpou", "ぶんぽう"),
+        s("を", "o"),
+        s("（　）ように", "() you ni"),
+        s("しています。", "shite imasu."),
+      ],
+      options: [
+        { id: "a", label: { id: "予習する", en: "予習する" } },
+        { id: "b", label: { id: "貯金する", en: "貯金する" } },
+        { id: "c", label: { id: "復習する", en: "復習する" } },
+        { id: "d", label: { id: "残業する", en: "残業する" } },
+      ],
+      answerOptionId: "c",
+      explanation: {
+        id: "Mengulas kembali materi yang sudah diajarkan hari ini adalah 復習する. 予習する adalah persiapan untuk pelajaran berikutnya (sebelum kelas), 貯金する berarti menabung, dan 残業する berarti bekerja lembur.",
+        en: "Reviewing material already studied today is 復習する. 予習する is pre-study before a lesson, 貯金する is saving money, and 残業する is working overtime.",
+      },
+      refIds: ["vocab-n4-fukushuu-suru", "vocab-n4-yoshuu-suru"],
+    },
+    {
+      id: "n4-s1-u03-mc-q8",
+      type: "kanji",
+      prompt: {
+        id: "Pada pesan Kenji tertulis 「シフトの時間を確認します」. Cara baca yang benar untuk kata 「確認」 adalah...",
+        en: "Kenji's message says 「シフトの時間を確認します」. What is the correct reading of 「確認」?",
+      },
+      options: [
+        { id: "a", label: { id: "れんらく", en: "れんらく" } },
+        { id: "b", label: { id: "かくにん", en: "かくにん" } },
+        { id: "c", label: { id: "せいり", en: "せいり" } },
+        { id: "d", label: { id: "じゅんび", en: "じゅんび" } },
+      ],
+      answerOptionId: "b",
+      explanation: {
+        id: "Kanji 確 (カク) + 認 (ニン) dibaca かくにん (memastikan/mengonfirmasi). れんらく adalah 連絡 (menghubungi), せいり adalah 整理 (merapikan), dan じゅんび adalah 準備 (mempersiapkan).",
+        en: "確 (カク) + 認 (ニン) is read かくにん ('confirm'). れんらく is 連絡, せいり is 整理, and じゅんび is 準備.",
+      },
+      refIds: ["kanji-n4-tashika", "vocab-n4-kakunin-suru"],
+    },
+    {
+      id: "n4-s1-u03-mc-q9",
+      type: "grammar",
+      prompt: {
+        id: "Susun 4 potongan menjadi kalimat 「Karena memo sudah dirapikan terlebih dahulu, saya tidak lagi lupa menghubungi.」 lalu pilih potongan di slot ★.",
+        en: "Arrange the 4 chunks into 'Since I organized my memos in advance, I stopped forgetting to send updates.' and pick slot ★.",
+      },
+      options: [
+        { id: "a", label: { id: "忘れる", en: "忘れる" } },
+        { id: "b", label: { id: "連絡を", en: "連絡を" } },
+        { id: "c", label: { id: "なく", en: "なく" } },
+        { id: "d", label: { id: "ことが", en: "ことが" } },
+      ],
+      answerOptionId: "d",
+      starOrder: {
+        prefix: "メモを整理しておいたので、",
+        starSlotIndex: 2,
+        correctOrderOptionIds: ["b", "a", "d", "c"],
+        suffix: "なりました。",
+      },
+      explanation: {
+        id: "Urutan tepat: メモを整理しておいたので、連絡を (b) 忘れる (a) ★ことが (d) なく (c) なりました。Frasa 連絡を langsung diikuti kata kerja 忘れる, lalu dibendakan dengan ことが sebelum pola なくなりました.",
+        en: "Correct order: メモを整理しておいたので、連絡を(b) 忘れる(a) ★ことが(d) なく(c) なりました。連絡を pairs with 忘れる, nominalized by ことが before なくなりました.",
+      },
+      refIds: ["grammar-n4-naku-naru", "grammar-n4-te-oku", "vocab-n4-renraku-suru"],
+    },
+    {
+      id: "n4-s1-u03-mc-q10",
+      type: "listening",
+      prompt: {
+        id: "Dengarkan audio percakapan Raka, Siti, dan Kenji. Apa yang dilakukan Siti kemarin agar pagi ini bisa mengulas materi?",
+        en: "Listen to the conversation between Raka, Siti, and Kenji. What did Siti do yesterday so she could review this morning?",
+      },
+      options: [
+        {
+          id: "a",
+          label: {
+            id: "Ia merekam penjelasan dosen terlebih dahulu",
+            en: "She recorded the professor's explanation in advance",
+          },
+        },
+        {
+          id: "b",
+          label: {
+            id: "Ia berolahraga pagi bersama Kenji di taman kampus",
+            en: "She exercised in the morning with Kenji at the campus park",
+          },
+        },
+        {
+          id: "c",
+          label: {
+            id: "Ia meminjam catatan kuliah milik Haruka",
+            en: "She borrowed Haruka's lecture notes",
+          },
+        },
+        {
+          id: "d",
+          label: {
+            id: "Ia meminta cuti shift kerja paruh waktu",
+            en: "She requested time off from her cafe shift",
+          },
+        },
+      ],
+      answerOptionId: "a",
+      explanation: {
+        id: "Siti menjawab 「昨日、先生の説明を録音しておいたので、今朝復習できましたよ」 — merekam penjelasan dosen terlebih dahulu membuatnya bisa mengulas pagi ini. Tidak ada pembahasan olahraga bersama Kenji, meminjam catatan Haruka, atau cuti shift.",
+        en: "Siti says she recorded the professor's explanation yesterday (録音しておいたので) so she could review this morning. None of the other options are mentioned.",
+      },
+      audio: { url: "/audio/choukai-n4/choukai-n4-s1-u03-study-baito-balance.mp3" },
+      refIds: ["grammar-n4-te-oku", "vocab-n4-rokuon-suru", "vocab-n4-fukushuu-suru"],
+    },
+  ],
+};

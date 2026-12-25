@@ -7,7 +7,14 @@ export type ConjugatablePartOfSpeech =
   | "i-adjective"
   | "na-adjective";
 
-export type ConjugationFormKey = "dictionary" | "masu" | "te" | "nai" | "ta";
+export type ConjugationFormKey =
+  | "dictionary"
+  | "masu"
+  | "te"
+  | "nai"
+  | "ta"
+  | "potential"
+  | "volitional";
 
 export interface ConjugatedForm {
   key: ConjugationFormKey;
@@ -36,6 +43,8 @@ interface GodanRule {
   te: readonly [kana: string, romaji: string];
   nai: readonly [kana: string, romaji: string];
   ta: readonly [kana: string, romaji: string];
+  potential: readonly [kana: string, romaji: string];
+  volitional: readonly [kana: string, romaji: string];
 }
 
 const GODAN_RULES: readonly GodanRule[] = [
@@ -46,6 +55,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["って", "tte"],
     nai: ["たない", "tanai"],
     ta: ["った", "tta"],
+    potential: ["てる", "teru"],
+    volitional: ["とう", "tou"],
   },
   {
     kana: "す",
@@ -54,6 +65,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["して", "shite"],
     nai: ["さない", "sanai"],
     ta: ["した", "shita"],
+    potential: ["せる", "seru"],
+    volitional: ["そう", "sou"],
   },
   {
     kana: "る",
@@ -62,6 +75,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["って", "tte"],
     nai: ["らない", "ranai"],
     ta: ["った", "tta"],
+    potential: ["れる", "reru"],
+    volitional: ["ろう", "rou"],
   },
   {
     kana: "む",
@@ -70,6 +85,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["んで", "nde"],
     nai: ["まない", "manai"],
     ta: ["んだ", "nda"],
+    potential: ["める", "meru"],
+    volitional: ["もう", "mou"],
   },
   {
     kana: "ぶ",
@@ -78,6 +95,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["んで", "nde"],
     nai: ["ばない", "banai"],
     ta: ["んだ", "nda"],
+    potential: ["べる", "beru"],
+    volitional: ["ぼう", "bou"],
   },
   {
     kana: "ぬ",
@@ -86,6 +105,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["んで", "nde"],
     nai: ["なない", "nanai"],
     ta: ["んだ", "nda"],
+    potential: ["ねる", "neru"],
+    volitional: ["のう", "nou"],
   },
   {
     kana: "く",
@@ -94,6 +115,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["いて", "ite"],
     nai: ["かない", "kanai"],
     ta: ["いた", "ita"],
+    potential: ["ける", "keru"],
+    volitional: ["こう", "kou"],
   },
   {
     kana: "ぐ",
@@ -102,6 +125,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["いで", "ide"],
     nai: ["がない", "ganai"],
     ta: ["いだ", "ida"],
+    potential: ["げる", "geru"],
+    volitional: ["ごう", "gou"],
   },
   {
     kana: "う",
@@ -110,6 +135,8 @@ const GODAN_RULES: readonly GodanRule[] = [
     te: ["って", "tte"],
     nai: ["わない", "wanai"],
     ta: ["った", "tta"],
+    potential: ["える", "eru"],
+    volitional: ["おう", "ou"],
   },
 ];
 
@@ -195,6 +222,22 @@ function conjugateGodan(input: ConjugationInput): ConjugationTable | null {
         `${readingStem}${taSuffix[0]}`,
         `${romajiStem}${taSuffix[1]}`,
       ),
+      makeForm(
+        "potential",
+        isAruException ? "ありえる" : `${wordStem}${rule.potential[0]}`,
+        isAruException ? "ありえる" : `${readingStem}${rule.potential[0]}`,
+        isAruException ? "arieru" : `${romajiStem}${rule.potential[1]}`,
+      ),
+      ...(isAruException
+        ? []
+        : [
+            makeForm(
+              "volitional",
+              `${wordStem}${rule.volitional[0]}`,
+              `${readingStem}${rule.volitional[0]}`,
+              `${romajiStem}${rule.volitional[1]}`,
+            ),
+          ]),
     ],
   };
 }
@@ -218,6 +261,8 @@ function conjugateIchidan(input: ConjugationInput): ConjugationTable | null {
       makeForm("te", `${wordStem}て`, `${readingStem}て`, `${romajiStem}te`),
       makeForm("nai", `${wordStem}ない`, `${readingStem}ない`, `${romajiStem}nai`),
       makeForm("ta", `${wordStem}た`, `${readingStem}た`, `${romajiStem}ta`),
+      makeForm("potential", `${wordStem}られる`, `${readingStem}られる`, `${romajiStem}rareru`),
+      makeForm("volitional", `${wordStem}よう`, `${readingStem}よう`, `${romajiStem}you`),
     ],
   };
 }
@@ -238,6 +283,8 @@ function conjugateIrregular(input: ConjugationInput): ConjugationTable | null {
         makeForm("te", `${wordStem}して`, `${readingStem}して`, `${romajiStem}shite`),
         makeForm("nai", `${wordStem}しない`, `${readingStem}しない`, `${romajiStem}shinai`),
         makeForm("ta", `${wordStem}した`, `${readingStem}した`, `${romajiStem}shita`),
+        makeForm("potential", `${wordStem}できる`, `${readingStem}できる`, `${romajiStem}dekiru`),
+        makeForm("volitional", `${wordStem}しよう`, `${readingStem}しよう`, `${romajiStem}shiyou`),
       ],
     };
   }
@@ -266,6 +313,8 @@ function conjugateIrregular(input: ConjugationInput): ConjugationTable | null {
         makeForm("te", `${wordStem}${base}て`, `${readingStem}きて`, `${romajiStem}kite`),
         makeForm("nai", `${wordStem}${naiBase}ない`, `${readingStem}こない`, `${romajiStem}konai`),
         makeForm("ta", `${wordStem}${base}た`, `${readingStem}きた`, `${romajiStem}kita`),
+        makeForm("potential", `${wordStem}${naiBase}られる`, `${readingStem}こられる`, `${romajiStem}korareru`),
+        makeForm("volitional", `${wordStem}${naiBase}よう`, `${readingStem}こよう`, `${romajiStem}koyou`),
       ],
     };
   }

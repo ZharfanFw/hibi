@@ -69,8 +69,8 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
     status: "available",
     itemCount: 0,
     plannedScope: {
-      id: "100 kanji, ~700 kosakata, 64 bunpou, 12 dokkai (Unit 1–12)",
-      en: "100 kanji, ~700 vocab, 64 bunpou, 12 dokkai (Units 1–12)",
+      id: "34 unit, 100 kanji, 702 kosakata, 76 grammar, 38 dokkai, 34 choukai",
+      en: "34 units, 100 kanji, 702 vocab, 76 grammar, 38 dokkai, 34 choukai",
     },
     href: "/n5",
     tier: "free",
@@ -80,12 +80,16 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
     group: "jlpt",
     title: { id: "JLPT N4", en: "JLPT N4" },
     description: {
-      id: "Materi lanjutan setelah fondasi N5 stabil. Ditambahkan bertahap agar kualitas konten terjaga.",
-      en: "Next level after the N5 foundation is complete. Added gradually to keep content quality high.",
+      id: "Materi lanjutan setelah fondasi N5 stabil. Ditambahkan bertahap per Stage agar kualitas konten tetap terjaga.",
+      en: "Next level after the N5 foundation is complete. Added gradually by Stage to keep content quality high.",
     },
-    status: "planned",
+    status: "in-progress",
     itemCount: 0,
-    plannedScope: { id: "Segera hadir", en: "Coming soon" },
+    plannedScope: {
+      id: "1/7 Stage aktif — n4-s1: 5 unit, 30 kanji, 96 kosakata, 14 grammar, 5 dokkai, 5 choukai",
+      en: "1/7 Stage active — n4-s1: 5 units, 30 kanji, 96 vocab, 14 grammar, 5 dokkai, 5 choukai",
+    },
+    href: "/n4",
     tier: "free",
   },
   {
@@ -99,7 +103,7 @@ export const ROADMAP_MODULES: readonly RoadmapModule[] = [
     status: "planned",
     itemCount: 0,
     plannedScope: { id: "Segera hadir", en: "Coming soon" },
-    tier: "free",
+    tier: "pro",
   },
   {
     id: "exam-jlpt-n5",
@@ -196,8 +200,8 @@ export const LICENSE_SOURCES: readonly LicenseEntry[] = [
     author: "Ulrich Apel",
     url: "https://kanjivg.tagaini.net/",
     usage: {
-      id: "Digunakan untuk 248 aset animasi urutan goresan (stroke order) SVG: 148 Kana (Hiragana & Katakana) dan 100 Kanji JLPT N5 (20 Batch 1 + 80 Batch 2).",
-      en: "Used for 248 SVG stroke-order animation assets: 148 Kana (Hiragana & Katakana) and 100 JLPT N5 Kanji (20 Batch 1 + 80 Batch 2).",
+      id: "Digunakan untuk 278 aset animasi urutan goresan (stroke order) SVG: 148 Kana (Hiragana & Katakana), 100 Kanji JLPT N5 (20 Batch 1 + 80 Batch 2), dan 30 Kanji JLPT N4 (n4-s1).",
+      en: "Used for 278 SVG stroke-order animation assets: 148 Kana (Hiragana & Katakana), 100 JLPT N5 Kanji (20 Batch 1 + 80 Batch 2), and 30 JLPT N4 Kanji (n4-s1).",
     },
     notes: {
       id: "Aset SVG turunan mempertahankan komentar hak cipta asli, didokumentasikan di public/kanjivg/ATTRIBUTION.md, dipisahkan dari konten orisinal Hibi, dan mengikuti ketentuan atribusi serta share-alike CC BY-SA 3.0.",
@@ -212,8 +216,8 @@ export const LICENSE_SOURCES: readonly LicenseEntry[] = [
     author: "Electronic Dictionary Research and Development Group (EDRDG)",
     url: "https://www.edrdg.org/wiki/index.php/KANJIDIC_Project",
     usage: {
-      id: "Diimpor secara reproducible melalui scripts/import-n5-data.mjs untuk 80 kanji JLPT N5 tambahan (bacaan on/kun, arti dasar bahasa Inggris, dan jumlah goresan) dengan metadata provenance per entri.",
-      en: "Reproducibly imported via scripts/import-n5-data.mjs for 80 additional JLPT N5 kanji (on/kun readings, baseline English glosses, and stroke counts) with per-entry provenance metadata.",
+      id: "Diimpor secara reproducible melalui scripts/import-n5-data.mjs dan scripts/import-n4-data.mjs untuk 110 kanji tambahan (80 JLPT N5 + 30 JLPT N4 n4-s1; bacaan on/kun, arti dasar bahasa Inggris, dan jumlah goresan) dengan metadata provenance per entri.",
+      en: "Reproducibly imported via scripts/import-n5-data.mjs and scripts/import-n4-data.mjs for 110 additional kanji (80 JLPT N5 + 30 JLPT N4 n4-s1; on/kun readings, baseline English glosses, and stroke counts) with per-entry provenance metadata.",
     },
     notes: {
       id: "Entri hasil impor ditandai sourceType: 'kanjidic2' dan terpisah tegas dari penjelasan bunpou, bacaan dokkai, serta soal latihan orisinal Hibi. Mematuhi lisensi CC BY-SA 4.0.",
@@ -228,12 +232,12 @@ export const LICENSE_SOURCES: readonly LicenseEntry[] = [
     author: "Electronic Dictionary Research and Development Group (EDRDG)",
     url: "https://www.edrdg.org/jmdict/j_jmdict.html",
     usage: {
-      id: "Diimpor secara reproducible melalui scripts/import-n5-data.mjs untuk 634 kosakata JLPT N5 tambahan (620 cocok langsung ent_seq JMdict) beserta metadata provenance dan status review terjemahan Indonesia.",
-      en: "Reproducibly imported via scripts/import-n5-data.mjs for 634 additional JLPT N5 vocabulary entries (620 matched directly to JMdict ent_seq IDs) with provenance metadata and Indonesian translation review status.",
+      id: "Diimpor secara reproducible melalui scripts/import-n5-data.mjs dan scripts/import-n4-data.mjs untuk 730 kosakata tambahan (634 JLPT N5 [620 cocok langsung ent_seq JMdict] + 96 JLPT N4 n4-s1 [96 cocok langsung]) beserta metadata provenance dan status review terjemahan Indonesia (100% entri n4-s1 berstatus reviewed).",
+      en: "Reproducibly imported via scripts/import-n5-data.mjs and scripts/import-n4-data.mjs for 730 additional vocabulary entries (634 JLPT N5 [620 matched directly to JMdict ent_seq IDs] + 96 JLPT N4 n4-s1 [96 matched directly]) with provenance metadata and Indonesian translation review status (100% of n4-s1 entries reviewed).",
     },
     notes: {
-      id: "Entri hasil impor ditandai sourceType: 'jmdict' dengan glosarium Indonesia berstatus draft hingga peninjauan selesai, serta dipisahkan tegas dari konten orisinal Hibi sesuai CC BY-SA 4.0.",
-      en: "Imported entries are tagged sourceType: 'jmdict' with Indonesian glosses marked draft pending review, separated from original Hibi content under CC BY-SA 4.0.",
+      id: "Entri hasil impor ditandai sourceType: 'jmdict' dengan metadata provenance per entri; seluruh glosarium Indonesia yang aktif di bundle produksi (N5 dan n4-s1) sudah berstatus reviewed. Seluruhnya dipisahkan tegas dari konten orisinal Hibi sesuai CC BY-SA 4.0.",
+      en: "Imported entries are tagged sourceType: 'jmdict' with per-entry provenance metadata; all Indonesian glosses active in the production bundle (N5 and n4-s1) are reviewed. All imported entries remain separated from original Hibi content under CC BY-SA 4.0.",
     },
     category: "third-party",
   },

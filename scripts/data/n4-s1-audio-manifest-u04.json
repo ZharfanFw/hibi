@@ -1,0 +1,39 @@
+{
+  "choukai": {
+    "choukai-n4-s1-u04-shift-deadline-plan": {
+      "unit": "n4-s1-u04-plans-volitional",
+      "turns": [
+        { "speaker": "miki", "text": "ラカさん、ハルカさん、来週の シフトの 予定を 確認しましょうか。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "はい。実は 木曜日に ゼミの レポートの 締め切りが 決まったんです。", "pauseMs": 340 },
+        { "speaker": "haruka", "text": "それで、提出の 前に シティさんたちと 集まって 相談しようと 思っています。", "pauseMs": 340 },
+        { "speaker": "miki", "text": "なるほど。じゃあ、木曜の 夜の シフトは 金曜日に 変える ことに しましょう。", "pauseMs": 340 },
+        { "speaker": "raka", "text": "ありがとうございます。あと、土曜の 午後は 駅前の 工場を 見学する 予定なんです。", "pauseMs": 320 },
+        { "speaker": "miki", "text": "わかりました。来月の 新店舗の 会議の ことも、また あとで 連絡しますね。", "pauseMs": 300 }
+      ]
+    }
+  },
+  "dialogues": {
+    "n4-s1-u04-polite": {
+      "unit": "n4-s1-u04-plans-volitional",
+      "turns": [
+        { "speaker": "raka", "text": "ケンジさん、来週の 会議の 日程、もう 決まりましたか。", "pauseMs": 300 },
+        { "speaker": "kenji", "text": "はい、水曜の 夕方に 集まる ことに なりましたよ。メールは 届きましたか。", "pauseMs": 340 },
+        { "speaker": "raka", "text": "今朝 届きました。ぼくも 参加する 予定です。", "pauseMs": 300 },
+        { "speaker": "kenji", "text": "よかった。じゃあ、資料を 提出する 前に、一度 二人で 確認しましょう。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "ありがとうございます。シフトが 重なるので、ミキさんに 相談して 時間を 変えようと 思っています。", "pauseMs": 340 },
+        { "speaker": "kenji", "text": "賛成です。早めに 決めて おくと 安心ですからね。", "pauseMs": 300 }
+      ]
+    },
+    "n4-s1-u04-casual": {
+      "unit": "n4-s1-u04-plans-volitional",
+      "turns": [
+        { "speaker": "siti", "text": "ハルカ、週末の 交流会、もう 申し込んだ？", "pauseMs": 280 },
+        { "speaker": "haruka", "text": "うん、さっき 申し込んだよ！ ラカと ケンジも 参加する ことになったんだって。", "pauseMs": 320 },
+        { "speaker": "siti", "text": "へえ、いいね！ じゃあ、今日のうちに 発表の 担当を 決めようか。", "pauseMs": 300 },
+        { "speaker": "haruka", "text": "賛成。わたし、みんなの スライドを 集めようと 思ってるんだ。", "pauseMs": 320 },
+        { "speaker": "siti", "text": "助かるよ。じゃあ わたしは、木曜の 会議までに 目標と 予定を まとめとくね。", "pauseMs": 320 },
+        { "speaker": "haruka", "text": "ありがとう！ あ、締め切りが 変わらないように、また 連絡しようね。", "pauseMs": 300 }
+      ]
+    }
+  }
+}

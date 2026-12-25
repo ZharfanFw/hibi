@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Headphones } from "lucide-react";
-import { BilingualCopy } from "@/components/BilingualCopy";
-import { ChoukaiSlotCard } from "@/components/ChoukaiSlotCard";
+import { ChoukaiBrowser, type ChoukaiBrowserItem } from "@/components/ChoukaiBrowser";
 import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { CHOUKAI_SLOTS_N5 } from "@/data/choukai-n5";
 import { buildCrossLinkMap, collectSegmentRefIds } from "@/lib/content/cross-link";
 import { isLocale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
@@ -42,6 +40,21 @@ export default async function ChoukaiPage({
     notFound();
   }
   const messages = getMessages(locale);
+  const items: ChoukaiBrowserItem[] = (CONTENT_BUNDLE.choukai ?? []).map(
+    (slot) => {
+      const refIds = collectSegmentRefIds(slot.segments);
+      const crossLinks = buildCrossLinkMap(CONTENT_BUNDLE, refIds, locale);
+      return {
+        id: slot.id,
+        jlptLevel: slot.jlptLevel,
+        title: slot.title,
+        context: slot.context,
+        audio: slot.audio,
+        segments: slot.segments,
+        crossLinks,
+      };
+    },
+  );
 
   return (
     <div className="space-y-8">
@@ -67,49 +80,7 @@ export default async function ChoukaiPage({
         </div>
       </div>
 
-      {CHOUKAI_SLOTS_N5.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border-strong bg-surface p-6 text-sm text-ink-secondary">
-          {messages.choukai.emptyList}
-        </p>
-      ) : (
-        <div className="space-y-5">
-          {CHOUKAI_SLOTS_N5.map((slot, idx) => {
-            const refIds = collectSegmentRefIds(slot.segments);
-            const crossLinks = buildCrossLinkMap(CONTENT_BUNDLE, refIds, locale);
-
-            return (
-              <article
-                key={slot.id}
-                className="space-y-4 rounded-xl border border-border bg-surface p-5 sm:p-6"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="tabular-nums rounded-md border border-border bg-elevated px-2 py-0.5 text-[11px] font-semibold text-ink-secondary">
-                      {slot.jlptLevel} · #{idx + 1}
-                    </span>
-                  </div>
-                  <h2 className="text-xl font-semibold tracking-tight text-ink">
-                    <BilingualCopy content={slot.title} locale={locale} />
-                  </h2>
-                  <p className="text-sm text-ink-secondary">
-                    <span className="font-medium text-ink-muted">
-                      {messages.choukai.contextLabel}:{" "}
-                    </span>
-                    <BilingualCopy content={slot.context} locale={locale} />
-                  </p>
-                </div>
-
-                <ChoukaiSlotCard
-                  audio={slot.audio}
-                  segments={slot.segments}
-                  crossLinks={crossLinks}
-                  locale={locale}
-                />
-              </article>
-            );
-          })}
-        </div>
-      )}
+      <ChoukaiBrowser locale={locale} items={items} />
     </div>
   );
 }

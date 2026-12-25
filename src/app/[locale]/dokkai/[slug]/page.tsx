@@ -10,14 +10,14 @@ import { DokkaiTranslationToggle } from "@/components/DokkaiTranslationToggle";
 import { ReferenceBankBreadcrumb } from "@/components/ReferenceBankBreadcrumb";
 import { APP_CONFIG } from "@/config/app";
 import { CONTENT_BUNDLE } from "@/data/bundle";
-import { DOKKAI_N5, getDokkaiBySlug, getDokkaiSlug } from "@/data/dokkai-n5";
 import { buildCrossLinkMap, collectSegmentRefIds } from "@/lib/content/cross-link";
+import { findDokkaiBySlug, getDokkaiSlug } from "@/lib/content/routes";
 import { isLocale, resolveBilingual } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
 
 export function generateStaticParams() {
   return APP_CONFIG.locales.flatMap((locale) =>
-    DOKKAI_N5.map((entry) => ({
+    CONTENT_BUNDLE.dokkai.map((entry) => ({
       locale,
       slug: getDokkaiSlug(entry),
     })),
@@ -31,12 +31,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
-  const entry = getDokkaiBySlug(slug);
+  const entry = findDokkaiBySlug(CONTENT_BUNDLE, slug);
   if (!entry) return {};
   const title = resolveBilingual(entry.title, locale).text;
 
   return {
-    title: `${title} — Dokkai N5 · ${APP_CONFIG.name}`,
+    title: `${title} — Dokkai ${entry.jlptLevel} · ${APP_CONFIG.name}`,
     description: resolveBilingual(entry.translation, locale).text,
     alternates: {
       languages: {
@@ -56,7 +56,7 @@ export default async function DokkaiDetailPage({
   if (!isLocale(locale)) {
     notFound();
   }
-  const entry = getDokkaiBySlug(slug);
+  const entry = findDokkaiBySlug(CONTENT_BUNDLE, slug);
   if (!entry) {
     notFound();
   }
@@ -65,12 +65,12 @@ export default async function DokkaiDetailPage({
   const refIds = collectSegmentRefIds(entry.segments);
   const crossLinks = buildCrossLinkMap(CONTENT_BUNDLE, refIds, locale);
 
-  const currentIndex = DOKKAI_N5.findIndex((item) => item.id === entry.id);
+  const currentIndex = CONTENT_BUNDLE.dokkai.findIndex((item) => item.id === entry.id);
   const titleText = resolveBilingual(entry.title, locale).text;
-  const prevEntry = currentIndex > 0 ? DOKKAI_N5[currentIndex - 1] : undefined;
+  const prevEntry = currentIndex > 0 ? CONTENT_BUNDLE.dokkai[currentIndex - 1] : undefined;
   const nextEntry =
-    currentIndex >= 0 && currentIndex < DOKKAI_N5.length - 1
-      ? DOKKAI_N5[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < CONTENT_BUNDLE.dokkai.length - 1
+      ? CONTENT_BUNDLE.dokkai[currentIndex + 1]
       : undefined;
 
   return (

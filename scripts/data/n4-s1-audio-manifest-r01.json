@@ -1,0 +1,29 @@
+{
+  "choukai": {
+    "choukai-n4-s1-r01-first-month-check": {
+      "unit": "n4-s1-r01-s1-checkpoint",
+      "turns": [
+        { "speaker": "miki", "text": "ラカさん、アルバイトを 始めて もう 一か月ですね。仕事には 慣れましたか。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "はい。最初は 緊張しましたが、今は 一人で お客さんを 案内できる ように なりました。", "pauseMs": 340 },
+        { "speaker": "kenji", "text": "すごいですね。レジの 確認も 毎日 早く 終わる ように なりましたよ。", "pauseMs": 320 },
+        { "speaker": "miki", "text": "助かります。あ、明日の 朝、新メニューの 表を 入口に 貼って おいて もらえますか。", "pauseMs": 340 },
+        { "speaker": "raka", "text": "わかりました。今夜、メモを 見て 準備して おきます。ところで、来月の シフトは 水曜日が 休みですか。", "pauseMs": 340 },
+        { "speaker": "miki", "text": "水曜日ではなくて、来月から 木曜日に 変わる ことに なりました。会議は 金曜の 夕方の 予定です。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "承知しました。カレンダーに 書いて、遅刻しない ように します。", "pauseMs": 300 }
+      ]
+    }
+  },
+  "dialogues": {
+    "n4-s1-r01-recap": {
+      "unit": "n4-s1-r01-s1-checkpoint",
+      "turns": [
+        { "speaker": "siti", "text": "ラカさん、バイトと ゼミの 両立、最近は どうですか。", "pauseMs": 300 },
+        { "speaker": "raka", "text": "だいぶ 慣れました。毎朝 メモを 確認する ように したら、忘れ物が なく なりました。", "pauseMs": 340 },
+        { "speaker": "haruka", "text": "いいですね！ カフェの 窓から、駅前の 桜も まだ 見えますか。", "pauseMs": 320 },
+        { "speaker": "raka", "text": "はい、よく 見えますよ。開店前に テーブルを 並べて、メニューも 置いて あるんです。", "pauseMs": 340 },
+        { "speaker": "kenji", "text": "じゃあ、来週の ゼミの 報告会の あと、みんなで カフェに 行こうと 思っています。", "pauseMs": 320 },
+        { "speaker": "siti", "text": "賛成です！ その日は 予約して おいて もらいましょうか。", "pauseMs": 300 }
+      ]
+    }
+  }
+}

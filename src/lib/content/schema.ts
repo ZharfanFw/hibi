@@ -32,6 +32,7 @@ export const tokenSegmentSchema = z.object({
   reading: z.string().optional(),
   romaji: z.string().optional(),
   refId: z.string().min(1).optional(),
+  preserveFurigana: z.boolean().optional(),
 });
 
 export const strokeOrderRefSchema = z.object({

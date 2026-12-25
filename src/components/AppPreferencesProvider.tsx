@@ -41,6 +41,8 @@ import {
   applyWrongAnswer,
   createBrowserStorageRepository,
   createDefaultSnapshot,
+  resolveActiveTrack,
+  type ActiveTrack,
   type DailyGoalOption,
   type ExamAttemptSummary,
   type LearningStatus,
@@ -78,11 +80,13 @@ interface AppPreferencesContextValue {
   status: ProviderStatus;
   snapshot: ProgressSnapshot;
   preferences: UserPreferences;
+  activeTrack: ActiveTrack;
   error: StorageError | null;
   auth: AuthState;
   sync: SyncState;
   toggleFurigana: () => void;
   toggleRomaji: () => void;
+  setActiveTrack: (track: ActiveTrack) => void;
   cycleTheme: () => void;
   setTheme: (theme: ThemePreference) => void;
   syncLocale: (locale: Locale) => void;
@@ -355,6 +359,13 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
   const toggleRomaji = useCallback(() => {
     updatePreferences((prev) => ({ showRomaji: !prev.showRomaji }));
   }, [updatePreferences]);
+
+  const setActiveTrack = useCallback(
+    (track: ActiveTrack) => {
+      updatePreferences(() => ({ activeTrack: track }));
+    },
+    [updatePreferences],
+  );
 
   const setTheme = useCallback(
     (theme: ThemePreference) => {
@@ -737,16 +748,20 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
     setStatus("error");
   }, []);
 
+  const activeTrack = resolveActiveTrack(snapshot.preferences.activeTrack);
+
   const value = useMemo<AppPreferencesContextValue>(
     () => ({
       status,
       snapshot,
       preferences: snapshot.preferences,
+      activeTrack,
       error,
       auth,
       sync,
       toggleFurigana,
       toggleRomaji,
+      setActiveTrack,
       cycleTheme,
       setTheme,
       syncLocale,
@@ -773,6 +788,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       resetLocalData,
     }),
     [
+      activeTrack,
       auth,
       completeUnitItem,
       completeUnitItems,
@@ -791,6 +807,7 @@ export function AppPreferencesProvider({ children }: { children: ReactNode }) {
       resetLocalData,
       retryLoad,
       retrySync,
+      setActiveTrack,
       setDailyGoal,
       setLearningStatus,
       setTheme,

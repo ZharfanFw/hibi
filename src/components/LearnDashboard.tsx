@@ -18,7 +18,9 @@ import {
   computeStageProgressSummaries,
   isNewLearner,
   resolveActiveStage,
+  resolveActiveTrackScope,
 } from "@/lib/learn-dashboard";
+import { getTrackRoute } from "@/lib/content/routes";
 import { getMessages } from "@/lib/messages";
 import { getLocalTimezone } from "@/lib/streak";
 import { recommendNextUnit } from "@/lib/unit-progress";
@@ -26,6 +28,7 @@ import { getActiveWrongAnswers } from "@/lib/wrong-answer-bank";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { DailySummaryStrip } from "./DailySummaryStrip";
+import { TrackSwitcher } from "./TrackSwitcher";
 
 interface LearnDashboardProps {
   locale: Locale;
@@ -42,7 +45,7 @@ export function LearnDashboard({
 }: LearnDashboardProps) {
   const messages = getMessages(locale);
   const t = messages.dashboard;
-  const { status, snapshot, retryLoad } = useAppPreferences();
+  const { status, snapshot, activeTrack, retryLoad } = useAppPreferences();
   const [now, setNow] = useState<Date | null>(null);
   const [timezone, setTimezone] = useState("UTC");
 
@@ -58,14 +61,41 @@ export function LearnDashboard({
     };
   }, []);
 
+  const trackScope = useMemo(
+    () =>
+      resolveActiveTrackScope({
+        stages,
+        units,
+        activeTrack,
+      }),
+    [stages, units, activeTrack],
+  );
+  const scopedStages = trackScope.stages;
+  const scopedUnits = trackScope.units;
+  const effectiveTrack = trackScope.effectiveTrack;
+  const effectiveTrackRoute = getTrackRoute(effectiveTrack, locale);
+  const effectiveCurriculumCta =
+    effectiveTrack === "jlpt-n4"
+      ? t.openCurriculumN4Cta
+      : t.openCurriculumCta;
+
   const stageSummaries = useMemo(
     () =>
-      computeStageProgressSummaries(stages, units, snapshot.unitProgress),
-    [stages, units, snapshot.unitProgress],
+      computeStageProgressSummaries(
+        scopedStages,
+        scopedUnits,
+        snapshot.unitProgress,
+      ),
+    [scopedStages, scopedUnits, snapshot.unitProgress],
   );
   const activeStage = useMemo(
-    () => resolveActiveStage({ stages, units, snapshot }),
-    [stages, units, snapshot],
+    () =>
+      resolveActiveStage({
+        stages: scopedStages,
+        units: scopedUnits,
+        snapshot,
+      }),
+    [scopedStages, scopedUnits, snapshot],
   );
   const activeStageSummary = useMemo(
     () =>
@@ -76,25 +106,37 @@ export function LearnDashboard({
     [activeStage, stageSummaries],
   );
   const nextUnit = useMemo(
-    () => recommendNextUnit(units, snapshot.unitProgress),
-    [units, snapshot.unitProgress],
+    () => recommendNextUnit(scopedUnits, snapshot.unitProgress),
+    [scopedUnits, snapshot.unitProgress],
   );
   const unresolvedWrongCount = useMemo(
     () => getActiveWrongAnswers(snapshot.wrongAnswers).length,
     [snapshot.wrongAnswers],
   );
-  const isEmpty = useMemo(() => isNewLearner(snapshot), [snapshot]);
+  const isEmpty = useMemo(
+    () => effectiveTrack === "jlpt-n5" && isNewLearner(snapshot),
+    [effectiveTrack, snapshot],
+  );
   const recommendation = useMemo(
     () =>
-      now ? computeRecommendedAction({ snapshot, units, now, locale }) : null,
-    [snapshot, units, now, locale],
+      now
+        ? computeRecommendedAction({
+            snapshot,
+            units: scopedUnits,
+            stages: scopedStages,
+            activeTrack: effectiveTrack,
+            now,
+            locale,
+          })
+        : null,
+    [snapshot, scopedUnits, scopedStages, effectiveTrack, now, locale],
   );
 
   const unitById = useMemo(() => {
     const map = new Map<string, LearningUnit>();
-    for (const unit of units) map.set(unit.id, unit);
+    for (const unit of scopedUnits) map.set(unit.id, unit);
     return map;
-  }, [units]);
+  }, [scopedUnits]);
 
   const stageByUnitId = useMemo(() => {
     const map = new Map<string, LearningStage>();
@@ -184,20 +226,58 @@ export function LearnDashboard({
     : undefined;
   const recommendedUnitLabel = recommendation.unit
     ? recommendation.unit.unitKind === "review"
-      ? t.reviewUnitLabel
-      : `${messages.unit.orderLabel} ${String(recommendation.unit.order).padStart(2, "0")}`
+      ? recommendation.unit.level === "N4"
+        ? `N4 · ${recommendedUnitStage ? `Stage ${recommendedUnitStage.order} · ` : ""}${t.reviewUnitLabel}`
+        : t.reviewUnitLabel
+      : recommendation.unit.level === "N4"
+        ? `N4 · ${recommendedUnitStage ? `Stage ${recommendedUnitStage.order} · ` : ""}${messages.unit.orderLabel} ${recommendation.unit.order}`
+        : `${messages.unit.orderLabel} ${String(recommendation.unit.order).padStart(2, "0")}`
     : null;
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1.5">
-        <p className="text-xs font-medium text-ink-muted">{t.eyebrow}</p>
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-          {t.title}
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
-          {t.subtitle}
-        </p>
+      <header className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium text-ink-muted">{t.eyebrow}</p>
+            <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              {t.title}
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+              {t.subtitle}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <TrackSwitcher
+              locale={locale}
+              currentTrack={activeTrack}
+              mode="switch"
+            />
+            <Link
+              href={effectiveTrackRoute}
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-ink-secondary transition-colors hover:bg-elevated hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:min-h-9"
+            >
+              <span>{messages.track.openFullSyllabus}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        {trackScope.fellBackToN5 ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-xs text-ink-secondary sm:text-sm"
+          >
+            <span>{messages.track.n4FallbackNotice}</span>
+            <Link
+              href={`/${locale}/n4`}
+              className="inline-flex min-h-11 items-center gap-1 font-semibold text-accent hover:underline sm:min-h-0"
+            >
+              <span>{messages.track.n4FallbackLink}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </Link>
+          </div>
+        ) : null}
       </header>
 
       <section
@@ -211,7 +291,7 @@ export function LearnDashboard({
                 ? t.continueLabel
                 : recommendation.kind === "unit" && recommendedUnitLabel
                   ? `${t.continueLabel}${
-                      recommendedUnitStage
+                      recommendedUnitStage && recommendation.unit?.level !== "N4"
                         ? ` · Stage ${recommendedUnitStage.order}`
                         : ""
                     } · ${recommendedUnitLabel}`
@@ -254,7 +334,9 @@ export function LearnDashboard({
             ) : (
               <>
                 <h2 className="text-2xl font-bold tracking-tight text-ink">
-                  {t.examsNextTitle}
+                  {effectiveTrack === "jlpt-n4"
+                    ? t.examsNextN4Title
+                    : t.examsNextTitle}
                 </h2>
                 <p className="max-w-xl text-sm leading-relaxed text-ink-secondary">
                   {t.examsNextBody}
@@ -379,11 +461,11 @@ export function LearnDashboard({
               </p>
             </div>
             <Link
-              href={`/${locale}/n5`}
+              href={effectiveTrackRoute}
               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-canvas px-4 text-sm font-semibold text-ink transition-colors hover:bg-elevated"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>{t.openCurriculumCta}</span>
+              <span>{effectiveCurriculumCta}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -439,8 +521,12 @@ export function LearnDashboard({
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-accent">
                         {isReview
-                          ? t.reviewUnitLabel
-                          : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
+                          ? unit.level === "N4"
+                            ? `N4 · Stage ${activeStageSummary.stage.order} · ${t.reviewUnitLabel}`
+                            : t.reviewUnitLabel
+                          : unit.level === "N4"
+                            ? `N4 · Stage ${activeStageSummary.stage.order} · ${messages.unit.orderLabel} ${unit.order}`
+                            : `${messages.unit.orderLabel} ${String(unit.order).padStart(2, "0")}`}
                       </span>
                       {item.isCompleted ? (
                         <span className="inline-flex items-center gap-1 font-semibold text-success">
