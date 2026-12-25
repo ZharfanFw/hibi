@@ -33,6 +33,8 @@ export interface UiMessages {
     moreDrawerClose: string;
     focusModeLabel: string;
     focusModeExit: string;
+    focusExitToHome: string;
+    focusExitToExams: string;
     badgeDueSuffix: string;
     badgeWrongSuffix: string;
     roadmap: string;
@@ -962,6 +964,8 @@ const ID_MESSAGES: UiMessages = {
     moreDrawerClose: "Tutup menu",
     focusModeLabel: "Mode Fokus",
     focusModeExit: "Tampilkan navigasi",
+    focusExitToHome: "Kembali ke Beranda",
+    focusExitToExams: "Kembali ke Ujian",
     badgeDueSuffix: "kartu jatuh tempo",
     badgeWrongSuffix: "soal belum selesai",
     roadmap: "Peta Materi",
@@ -1975,6 +1979,8 @@ const EN_MESSAGES: UiMessages = {
     moreDrawerClose: "Close menu",
     focusModeLabel: "Focus Mode",
     focusModeExit: "Show navigation",
+    focusExitToHome: "Back to Home",
+    focusExitToExams: "Back to Exams",
     badgeDueSuffix: "due cards",
     badgeWrongSuffix: "unresolved items",
     roadmap: "Roadmap",

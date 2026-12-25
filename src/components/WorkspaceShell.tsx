@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ArrowLeft,
   ChevronRight,
   Languages,
   LogIn,
@@ -30,6 +31,7 @@ import { isLandingPathname } from "@/lib/landing";
 import { getMessages } from "@/lib/messages";
 import {
   countUnresolvedWrongAnswers,
+  getFocusModeExitLink,
   getWorkspaceBreadcrumbs,
 } from "@/lib/navigation";
 import { getDueCardIds } from "@/lib/srs";
@@ -264,6 +266,7 @@ function WorkspaceShellInner({
     preferencesOpen,
     setPreferencesOpen,
     openPreferences,
+    showNavigationButtonRef,
   } = useWorkspaceShell();
 
   const [loginOpen, setLoginOpen] = useState(false);
@@ -290,6 +293,11 @@ function WorkspaceShellInner({
 
   const showFocusExitButton = isFocusMode && (!sidebarVisible || sidebarCollapsed);
 
+  const focusExitLink = useMemo(
+    () => getFocusModeExitLink(pathname, locale, messages, focusMode),
+    [pathname, locale, messages, focusMode],
+  );
+
   return (
     <div className="flex min-h-dvh bg-canvas text-ink">
       <StudySidebar
@@ -302,36 +310,48 @@ function WorkspaceShellInner({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-border bg-canvas/95 backdrop-blur-sm">
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2">
-              <Link
-                href={`/${locale}/learn`}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg pr-1 text-ink transition-colors hover:text-accent lg:hidden"
-              >
-                <span
-                  className="jp-text inline-flex h-8 w-8 shrink-0 items-center justify-center rounded border border-stamp/40 bg-stamp/10 text-xs font-bold leading-none tracking-tight text-stamp"
-                  aria-hidden="true"
+            <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+              {focusExitLink ? (
+                <Link
+                  href={focusExitLink.href}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 text-xs font-semibold whitespace-nowrap text-ink transition-colors hover:bg-elevated lg:min-h-9"
                 >
-                  {APP_CONFIG.kanjiName}
-                </span>
-                <span className="text-base font-bold tracking-tight">
-                  {APP_CONFIG.name}
-                </span>
-              </Link>
+                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="sm:hidden">{focusExitLink.shortLabel}</span>
+                  <span className="hidden sm:inline">{focusExitLink.label}</span>
+                </Link>
+              ) : (
+                <Link
+                  href={`/${locale}/learn`}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg pr-1 text-ink transition-colors hover:text-accent lg:hidden"
+                >
+                  <span
+                    className="jp-text inline-flex h-8 w-8 shrink-0 items-center justify-center rounded border border-stamp/40 bg-stamp/10 text-xs font-bold leading-none tracking-tight text-stamp"
+                    aria-hidden="true"
+                  >
+                    {APP_CONFIG.kanjiName}
+                  </span>
+                  <span className="text-base font-bold tracking-tight">
+                    {APP_CONFIG.name}
+                  </span>
+                </Link>
+              )}
 
               {showFocusExitButton ? (
                 <button
+                  ref={showNavigationButtonRef}
                   type="button"
                   onClick={expandSidebar}
-                  className="hidden min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 text-xs font-semibold text-ink transition-colors hover:bg-elevated lg:inline-flex"
+                  className="hidden min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 text-xs font-semibold whitespace-nowrap text-ink transition-colors hover:bg-elevated lg:inline-flex"
                 >
-                  <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <PanelLeftOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{messages.nav.focusModeExit}</span>
                 </button>
               ) : null}
 
               <nav
                 aria-label={messages.nav.breadcrumbLabel}
-                className="hidden min-w-0 items-center lg:flex"
+                className="hidden min-w-0 flex-1 items-center overflow-hidden lg:flex"
               >
                 <ol className="flex min-w-0 items-center gap-1 text-sm">
                   {breadcrumbs.map((crumb, idx) => {

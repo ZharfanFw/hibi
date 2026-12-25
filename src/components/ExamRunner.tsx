@@ -45,6 +45,7 @@ import {
 } from "@/lib/exam-engine";
 import { resolveBilingual, type Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { resolveExamFocusMode } from "@/lib/navigation";
 import { AnnotatedText } from "./AnnotatedText";
 import { ExamAudioPlayer } from "./ExamAudioPlayer";
 import { ExamStimulusCard } from "./ExamStimulusCard";
@@ -52,6 +53,7 @@ import { StarOrderWidget } from "./StarOrderWidget";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
 import { ExamAttemptHistory } from "./ExamAttemptHistory";
+import { useWorkspaceFocusMode } from "./WorkspaceShellContext";
 
 interface ExamRunnerProps {
   examPackage: ExamPackage;
@@ -184,6 +186,11 @@ export function ExamRunner({ examPackage, locale, crossLinks }: ExamRunnerProps)
   const activeQuestion: QuizQuestion | null =
     activeSection?.questions[session.questionIndex] ?? null;
   const remainingSec = getRemainingSeconds(session, nowMs);
+  const examFocusMode = resolveExamFocusMode(
+    activeSection && activeQuestion ? session.stage : "intro",
+    hydrated,
+  );
+  useWorkspaceFocusMode(examFocusMode);
 
   const handleStart = useCallback(
     (mode: ExamMode) => {

@@ -50,6 +50,8 @@ export function StudySidebar({
     toggleSidebar,
     openSearch,
     openPreferences,
+    sidebarRef,
+    sidebarToggleRef,
   } = useWorkspaceShell();
 
   const [tooltip, setTooltip] = useState<FloatingTooltipState | null>(null);
@@ -95,8 +97,9 @@ export function StudySidebar({
   return (
     <>
       <aside
+        ref={sidebarRef}
         aria-label={messages.nav.sidebarLabel}
-        className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 ease-out lg:flex ${
+        className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 ease-out motion-reduce:transition-none lg:flex ${
           sidebarCollapsed ? "w-[68px]" : "w-60"
         }`}
       >
@@ -123,6 +126,7 @@ export function StudySidebar({
           ) : null}
 
           <button
+            ref={sidebarToggleRef}
             type="button"
             onClick={toggleSidebar}
             onMouseEnter={(e) => showTooltip(e.currentTarget, collapseTooltip)}

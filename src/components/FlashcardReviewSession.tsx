@@ -17,6 +17,7 @@ import {
 import { N5_UNITS } from "@/data/units-n5";
 import type { Locale } from "@/lib/i18n";
 import { getMessages } from "@/lib/messages";
+import { resolveReviewFocusMode } from "@/lib/navigation";
 import {
   captureSrsUndoEntry,
   formatIntervalLabel,
@@ -34,6 +35,7 @@ import {
 } from "@/lib/study-items";
 import { useAppPreferences } from "./AppPreferencesProvider";
 import { BilingualCopy } from "./BilingualCopy";
+import { useWorkspaceFocusMode } from "./WorkspaceShellContext";
 
 interface FlashcardReviewSessionProps {
   locale: Locale;
@@ -153,6 +155,12 @@ export function FlashcardReviewSession({
     if (!activeId) return null;
     return previewNextIntervals(activeCard, new Date(clockTick));
   }, [activeCard, activeId, clockTick]);
+
+  const reviewFocusMode = resolveReviewFocusMode(
+    status,
+    Boolean(activeItem && previews),
+  );
+  useWorkspaceFocusMode(reviewFocusMode);
 
   const handleRate = useCallback(
     (rating: SrsRating) => {
@@ -323,16 +331,16 @@ export function FlashcardReviewSession({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex items-center gap-2 text-xs font-medium text-ink-secondary">
-            <span>{messages.review.filterUnitLabel}</span>
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">
+          <label className="flex min-w-0 max-w-full items-center gap-2 text-xs font-medium text-ink-secondary">
+            <span className="shrink-0">{messages.review.filterUnitLabel}</span>
             <select
               value={unitFilter}
               onChange={(e) => {
                 setUnitFilter(e.target.value);
                 setRevealed(false);
               }}
-              className="min-h-11 rounded-lg border border-border-strong bg-canvas px-2.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+              className="min-h-11 min-w-0 max-w-full flex-1 rounded-lg border border-border-strong bg-canvas px-2.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none sm:flex-none"
             >
               <option value="all">{messages.review.filterUnitAll}</option>
               {N5_UNITS.map((unit) => (

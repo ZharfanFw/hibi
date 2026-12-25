@@ -3,6 +3,7 @@ import { getMessages } from "./messages";
 import {
   SIDEBAR_COLLAPSED_STORAGE_KEY,
   countUnresolvedWrongAnswers,
+  getFocusModeExitLink,
   getMobileBottomNavSlots,
   getMoreDrawerSections,
   getSidebarNavGroups,
@@ -12,7 +13,9 @@ import {
   isNavItemActive,
   readSidebarCollapsed,
   resolveEffectiveSidebarState,
+  resolveExamFocusMode,
   resolveNavBadgeCount,
+  resolveReviewFocusMode,
   shouldToggleSidebarOnKeyDown,
   writeSidebarCollapsed,
 } from "./navigation";
@@ -420,6 +423,76 @@ describe("focus mode state resolution", () => {
       visible: true,
       collapsed: false,
       isFocusMode: true,
+    });
+  });
+
+  it("hides sidebar only while a hydrated mock exam session is actively running", () => {
+    expect(resolveExamFocusMode("intro", false)).toBe("none");
+    expect(resolveExamFocusMode("intro", true)).toBe("none");
+    expect(resolveExamFocusMode("in-section", false)).toBe("none");
+    expect(resolveExamFocusMode("in-section", true)).toBe("hidden");
+    expect(resolveExamFocusMode("section-review", true)).toBe("hidden");
+    expect(resolveExamFocusMode("submitted", true)).toBe("none");
+  });
+
+  it("auto-collapses sidebar only when SRS review is ready with an active card queue", () => {
+    expect(resolveReviewFocusMode("loading", true)).toBe("none");
+    expect(resolveReviewFocusMode("error", true)).toBe("none");
+    expect(resolveReviewFocusMode("ready", false)).toBe("none");
+    expect(resolveReviewFocusMode("ready", true)).toBe("auto-collapse");
+  });
+
+  it("derives contextual Focus Mode exit links in both locales", () => {
+    const en = getMessages("en");
+    const id = getMessages("id");
+
+    expect(
+      getFocusModeExitLink("/en/review", "en", en, "none"),
+    ).toBeNull();
+    expect(
+      getFocusModeExitLink("/en/review", "en", en, "auto-collapse"),
+    ).toEqual({
+      href: "/en/learn",
+      label: "Back to Home",
+      shortLabel: "Home",
+    });
+    expect(
+      getFocusModeExitLink("/id/review", "id", id, "auto-collapse"),
+    ).toEqual({
+      href: "/id/learn",
+      label: "Kembali ke Beranda",
+      shortLabel: "Beranda",
+    });
+    expect(
+      getFocusModeExitLink(
+        "/en/exams/jlpt-n5-mini",
+        "en",
+        en,
+        "hidden",
+      ),
+    ).toEqual({
+      href: "/en/exams",
+      label: "Back to Exams",
+      shortLabel: "Exams",
+    });
+    expect(
+      getFocusModeExitLink(
+        "/id/exams/jlpt-n5-mini",
+        "id",
+        id,
+        "hidden",
+      ),
+    ).toEqual({
+      href: "/id/exams",
+      label: "Kembali ke Ujian",
+      shortLabel: "Ujian",
+    });
+    expect(
+      getFocusModeExitLink("/en/exams", "en", en, "hidden"),
+    ).toEqual({
+      href: "/en/learn",
+      label: "Back to Home",
+      shortLabel: "Home",
     });
   });
 });

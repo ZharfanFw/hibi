@@ -1,3 +1,4 @@
+import type { ExamStage } from "./exam-engine";
 import type { Locale } from "./i18n";
 import type { UiMessages } from "./messages";
 import type { WrongAnswerEntry } from "./storage";
@@ -79,6 +80,12 @@ export interface MoreDrawerSectionConfig {
 export interface BreadcrumbItem {
   label: string;
   href?: string;
+}
+
+export interface FocusModeExitLink {
+  href: string;
+  label: string;
+  shortLabel: string;
 }
 
 export interface KeyValueStorageLike {
@@ -563,5 +570,48 @@ export function resolveEffectiveSidebarState({
     visible: true,
     collapsed: persistedCollapsed,
     isFocusMode: false,
+  };
+}
+
+export function resolveExamFocusMode(
+  stage: ExamStage,
+  hydrated: boolean,
+): WorkspaceFocusMode {
+  if (!hydrated) return "none";
+  if (stage === "in-section" || stage === "section-review") {
+    return "hidden";
+  }
+  return "none";
+}
+
+export function resolveReviewFocusMode(
+  status: BadgeLoadStatus,
+  hasActiveCard: boolean,
+): WorkspaceFocusMode {
+  if (status === "ready" && hasActiveCard) {
+    return "auto-collapse";
+  }
+  return "none";
+}
+
+export function getFocusModeExitLink(
+  pathname: string,
+  locale: Locale,
+  messages: UiMessages,
+  focusMode: WorkspaceFocusMode,
+): FocusModeExitLink | null {
+  if (focusMode === "none") return null;
+  const path = normalizePathname(pathname);
+  if (focusMode === "hidden" && path.startsWith(`/${locale}/exams/`)) {
+    return {
+      href: `/${locale}/exams`,
+      label: messages.nav.focusExitToExams,
+      shortLabel: messages.nav.examsShort,
+    };
+  }
+  return {
+    href: `/${locale}/learn`,
+    label: messages.nav.focusExitToHome,
+    shortLabel: messages.nav.home,
   };
 }

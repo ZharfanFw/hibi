@@ -6,8 +6,10 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 import {
   isEditableElement,
@@ -47,6 +49,10 @@ export interface WorkspaceShellContextValue {
   preferencesOpen: boolean;
   setPreferencesOpen: (open: boolean) => void;
   openPreferences: () => void;
+  /** Shared element refs for restoring keyboard focus across Focus Mode transitions. */
+  sidebarRef: RefObject<HTMLElement | null>;
+  sidebarToggleRef: RefObject<HTMLButtonElement | null>;
+  showNavigationButtonRef: RefObject<HTMLButtonElement | null>;
 }
 
 const WorkspaceShellContext = createContext<WorkspaceShellContextValue | null>(
@@ -64,6 +70,15 @@ export function WorkspaceShellProvider({
   const [localSidebar, setLocalSidebarState] = useState<ReactNode | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const sidebarToggleRef = useRef<HTMLButtonElement | null>(null);
+  const showNavigationButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const focusLater = useCallback((ref: RefObject<HTMLElement | null>) => {
+    requestAnimationFrame(() => {
+      ref.current?.focus();
+    });
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -91,7 +106,21 @@ export function WorkspaceShellProvider({
 
   const toggleSidebar = useCallback(() => {
     if (focusMode !== "none") {
+      const activeEl =
+        typeof document !== "undefined" ? document.activeElement : null;
+      const shouldFocusSidebarToggle =
+        activeEl !== null && activeEl === showNavigationButtonRef.current;
+      const shouldFocusShowNavigation =
+        focusMode === "hidden" &&
+        effective.visible &&
+        activeEl !== null &&
+        Boolean(sidebarRef.current?.contains(activeEl));
       setFocusExpandedOverride((prev) => !prev);
+      if (shouldFocusSidebarToggle) {
+        focusLater(sidebarToggleRef);
+      } else if (shouldFocusShowNavigation) {
+        focusLater(showNavigationButtonRef);
+      }
       return;
     }
     setPersistedCollapsed((prev) => {
@@ -101,18 +130,25 @@ export function WorkspaceShellProvider({
       }
       return next;
     });
-  }, [focusMode]);
+  }, [effective.visible, focusLater, focusMode]);
 
   const expandSidebar = useCallback(() => {
     if (focusMode !== "none") {
+      const activeEl =
+        typeof document !== "undefined" ? document.activeElement : null;
+      const shouldFocusSidebarToggle =
+        activeEl !== null && activeEl === showNavigationButtonRef.current;
       setFocusExpandedOverride(true);
+      if (shouldFocusSidebarToggle) {
+        focusLater(sidebarToggleRef);
+      }
       return;
     }
     setPersistedCollapsed(false);
     if (typeof window !== "undefined") {
       writeSidebarCollapsed(window.localStorage, false);
     }
-  }, [focusMode]);
+  }, [focusLater, focusMode]);
 
   const openSearch = useCallback(() => {
     setSearchOpen(true);
@@ -160,6 +196,9 @@ export function WorkspaceShellProvider({
       preferencesOpen,
       setPreferencesOpen,
       openPreferences,
+      sidebarRef,
+      sidebarToggleRef,
+      showNavigationButtonRef,
     }),
     [
       effective.collapsed,
